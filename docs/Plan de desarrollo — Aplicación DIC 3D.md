@@ -1,0 +1,167 @@
+# Plan de desarrollo — Aplicación DIC 3D
+
+Nov 14, 2026 · @Pablo
+
+## Resumen
+
+Objetivo: una aplicación de escritorio de DIC 3D con calidad metrológica y funciones equivalentes al núcleo de medida de ARAMIS o VIC-3D, desarrollada en unos 12 a 18 meses de dedicación parcial.
+
+- **Motor**: propio en C++ con bindings a Python (pybind11). OpenCorr (licencia MPL-2.0) y DICe se usan como referencia y como oráculos de validación cruzada, no como dependencia.
+- **Motivo**: la calidad metrológica exige controlar y documentar cada fuente de sesgo (interpolación, funciones de forma, calibración, propagación de incertidumbre).
+- **Alcance v1**: calibración, correlación estéreo, deformaciones, adquisición sincronizada, GUI e informes. Fuera de v1: comparación con FEA, multi-sensor y automatización avanzada.
+- **Método de trabajo**: prototipo de cada algoritmo en NumPy, congelado como referencia de test, y portado a C++ comprobando que ambos coinciden.
+- **Regla de avance**: ninguna etapa se cierra sin cumplir su criterio de salida.
+
+## Arquitectura
+
+Cuatro capas: el cálculo pesado en C++, todo lo demás en Python.
+
+| Capa | Tecnología | Contenido |
+| --- | --- | --- |
+| Núcleo numérico | C++17, Eigen, OpenMP/TBB, CMake | Interpolación, IC-GN, emparejamiento estéreo, triangulación, deformaciones |
+| Bindings | pybind11, scikit-build-core | Arrays NumPy sin copia; el GIL se libera en cálculos largos |
+| Aplicación | Python, PySide6, PyVista/VTK | GUI, gestión de proyecto, visualización 3D, informes |
+| Datos | HDF5 | Imágenes, calibración, resultados y metadatos trazables |
+
+## Seguimiento de etapas
+
+Cambia el estado de cada etapa en la columna Estado; las tareas detalladas están en la sección siguiente. Las duraciones son estimaciones para dedicación parcial.
+
+| # | Etapa | Duración estimada | Criterio de salida | Estado |
+| --- | --- | --- | --- | --- |
+| 0 | Especificación metrológica | 2–3 sem | Documento de requisitos con cifras objetivo | Completada |
+| 1 | Infraestructura y generador sintético | 3–4 sem | Compilación, tests y CI funcionando | En curso |
+| 2 | Núcleo de correlación 2D | 8–10 sem | DIC Challenge 2D a nivel de códigos publicados | En curso |
+| 3 | Calibración metrológica | 6–8 sem | Incertidumbre de parámetros y escala verificada | Pendiente |
+| 4 | Correlación estéreo y 3D | 8–10 sem | Stereo-DIC Challenge y traslación rígida superados | Pendiente |
+| 5 | Deformaciones y posprocesado | 5–6 sem | Deformación nula y homogénea recuperadas dentro del ruido | Pendiente |
+| 6 | Robustez | 6–8 sem | Ensayos reales hasta rotura sin pérdida de datos injustificada | Pendiente |
+| 7 | Rendimiento | 3–4 sem | Tiempos de cálculo dentro de los objetivos de la etapa 0 | Pendiente |
+| 8 | Adquisición | 4–6 sem | Captura sincronizada con señal de carga | Pendiente |
+| 9 | GUI y flujo de trabajo | 8–10 sem | Ensayo completo sin tocar código | Pendiente |
+| 10 | Validación e incertidumbre | 6–8 sem, más continuo | Informe de validación y presupuesto de incertidumbre | Pendiente |
+
+## Tareas por etapa
+
+Marca cada tarea al completarla; la etapa se cierra cuando se cumple su criterio de salida.
+
+### 0. Especificación metrológica
+
+- [x] Fijar ruido de desplazamiento objetivo (orientativo: 0,01–0,02 px)
+- [x] Fijar ruido de deformación objetivo para un tamaño de VSG dado
+- [x] Definir rango de distancias de trabajo, campos de visión y tamaños de imagen
+- [x] Definir objetivos de tiempo de cálculo
+- [x] Redactar el documento de requisitos
+
+### 1. Infraestructura y generador sintético
+
+- [x] Repositorio, estructura de paquetes y CMake
+- [ ] Extensión mínima C++ con pybind11 y scikit-build-core
+- [ ] Tests con pytest e integración continua
+- [ ] Formato de proyecto en HDF5
+- [x] Generador de imágenes de speckle con deformación analítica y ruido controlado
+
+### 2. Núcleo de correlación 2D
+
+- [ ] Criterio ZNSSD
+- [ ] IC-GN con funciones de forma de primer y segundo orden
+- [ ] Interpolación B-spline bicúbica y quíntica con prefiltrado
+- [ ] Estimación inicial por FFT o características
+- [ ] Propagación guiada por fiabilidad
+- [ ] Curvas de sesgo y desviación típica frente a desplazamiento subpíxel
+- [ ] Validación con DIC Challenge 1.0 y resolución espacial con 2.0
+
+### 3. Calibración metrológica (evolución de richelieu\_calibration)
+
+- [ ] Ajuste de haces conjunto con refinamiento de la geometría del patrón
+- [ ] Selección del modelo de distorsión por criterios estadísticos
+- [ ] Covarianzas de todos los parámetros
+- [ ] Verificación de escala con longitudes de referencia
+- [ ] Corrección de extrínsecos a partir del speckle durante el ensayo
+
+### 4. Correlación estéreo y 3D
+
+- [ ] Emparejamiento izquierda-derecha con restricción epipolar y forma de segundo orden
+- [ ] Seguimiento temporal en ambas cámaras
+- [ ] Triangulación óptima
+- [ ] Propagación de incertidumbre de calibración y correlación a cada punto 3D
+- [ ] Validación con traslaciones y rotaciones rígidas en mesa micrométrica
+- [ ] Validación con el Stereo-DIC Challenge
+
+### 5. Deformaciones y posprocesado
+
+- [ ] Ajuste local de superficie y plano tangente
+- [ ] Gradiente de deformación
+- [ ] Tensores Green-Lagrange, Hencky e ingenieril; deformaciones principales
+- [ ] Tamaño de VSG explícito y reportado
+- [ ] Extensómetros virtuales
+- [ ] Eliminación de movimiento de sólido rígido y alineación con la probeta
+
+### 6. Robustez
+
+- [ ] Actualización incremental de la referencia para grandes deformaciones
+- [ ] Tratamiento de grietas y bordes
+- [ ] Tolerancia a cambios de iluminación
+- [ ] Métricas de calidad por punto y detección de atípicos
+- [ ] Ensayos reales en CFRP, aluminio, acero y polímeros
+
+### 7. Rendimiento
+
+- [ ] Paralelización por subsets
+- [ ] Gestión de memoria para series largas
+- [ ] Evaluar GPU solo si no se alcanzan los objetivos
+
+### 8. Adquisición
+
+- [ ] Integración del SDK de The Imaging Source con trigger externo
+- [ ] Lectura sincronizada de fuerza y desplazamiento de la máquina
+- [ ] Ayudas en vivo: enfoque, exposición y calidad del speckle
+- [ ] Medida de ruido estático previa al ensayo
+
+### 9. GUI y flujo de trabajo
+
+- [ ] Flujo guiado: proyecto, calibración, ROI y máscaras, parámetros, cálculo
+- [ ] Mapas 3D y curvas
+- [ ] Exportación e informes
+- [ ] Interfaz de scripting y procesamiento por lotes
+
+### 10. Validación e incertidumbre
+
+- [ ] Ruido de fondo con imágenes estáticas
+- [ ] Movimientos rígidos conocidos
+- [ ] Comparación con extensómetro y galgas (clases ISO 9513 como referencia)
+- [ ] Comparación con OpenCorr y DICe sobre los mismos datos
+- [ ] Comparación con ARAMIS o VIC-3D, si hay acceso
+- [ ] Presupuesto de incertidumbre según GUM
+- [ ] Suite de regresión ejecutada en cada cambio
+
+## Dependencias y datos de validación
+
+- Las etapas 2 y 3 pueden avanzar en paralelo.
+- La etapa 8 puede adelantarse para generar datos reales pronto.
+- La etapa 4 necesita las etapas 2 y 3 cerradas; la 5 necesita la 4.
+- La validación es continua: cada etapa tiene su criterio de salida.
+
+| Conjunto de datos | Uso | Disponible |
+| --- | --- | --- |
+| DIC Challenge 1.0 (iDICs) | Sesgo y ruido del núcleo 2D | Sí |
+| DIC Challenge 2.0 (iDICs) | Resolución espacial y gradientes | Sí |
+| Stereo-DIC Challenge (iDICs) | Validación de la etapa 4 | Pendiente de descargar |
+| Imágenes sintéticas propias | Tests de regresión | Etapa 1 |
+| Ensayos propios | Robustez y validación final | Etapas 6 y 10 |
+
+## Registro de avance
+
+Añade una fila por hito o decisión, la más reciente arriba.
+
+| Fecha | Etapa | Hito o decisión |
+| --- | --- | --- |
+| 22-11-2026 | 1 | Código 0.1.0 integrado en el repositorio (sin commitear). Verificado en Linux: test C++ compilado con g++ (OK) y 36 tests pytest con Python 3.13, con 4 omitidos por falta de la extensión compilada y de h5py. Sin verificar: extensión pybind11, HDF5 con h5py, CI, Windows/MSVC. ZNSSD existe en NumPy y C++, pero la comparación C++–NumPy no se ha ejecutado. Convención del centro del píxel fijada en el código (centro del píxel de la fila r y la columna c en x = c, y = r); pendiente de verificar con richelieu\_calibration. Tests en `tests/` (raíz) |
+| 15-11-2026 | 1 | Código de la etapa 1 entregado (richelieu\_dic 0.1.0). Verificado: núcleo C++ con ctest, generador sintético, 36 tests pytest. Pendiente en el PC local: compilar la extensión pybind11, probar el formato HDF5 con h5py y primera ejecución de la CI |
+| 15-11-2026 | 0 | Etapa 0 cerrada: documento de requisitos con campo de 340 mm (0,0755 mm/px), especificación y SVG del patrón de calibración |
+| 14-11-2026 | — | Plan aprobado; motor propio en C++ con pybind11 |
+
+## Fuentes
+
+- [OpenCorr (GitHub)](https://www.github.com/vincentjzy/OpenCorr)
+- [DICe releases (GitHub)](https://github.com/dicengine/dice/releases)

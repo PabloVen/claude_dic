@@ -1,0 +1,39 @@
+[build-system]
+requires = ["scikit-build-core>=0.10", "pybind11>=2.12"]
+build-backend = "scikit_build_core.build"
+
+[project]
+name = "richelieu-dic"
+version = "0.1.0"
+description = "DIC 3D con calidad metrológica para ensayos mecánicos"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Propietaria" }
+dependencies = [
+    "numpy>=1.24",
+    "scipy>=1.10",
+    "h5py>=3.8",
+    "tifffile>=2023.1",
+]
+
+[project.optional-dependencies]
+test = ["pytest>=7.4"]
+dev = ["pytest>=7.4", "matplotlib>=3.7", "ruff>=0.4"]
+
+[tool.scikit-build]
+minimum-version = "0.10"
+cmake.version = ">=3.20"
+cmake.build-type = "Release"
+wheel.packages = ["src/richelieu_dic"]
+build-dir = "build/{wheel_tag}"
+
+[tool.scikit-build.cmake.define]
+RDIC_BUILD_PYTHON = "ON"
+RDIC_BUILD_TESTS = "OFF"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-ra"
+
+[tool.ruff]
+line-length = 110

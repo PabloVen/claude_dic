@@ -1,0 +1,42 @@
+cmake_minimum_required(VERSION 3.20)
+project(richelieu_dic VERSION 0.1.0 LANGUAGES CXX)
+
+option(RDIC_BUILD_PYTHON "Construir el módulo Python (pybind11)" ON)
+option(RDIC_BUILD_TESTS "Construir los tests C++ (ctest)" ON)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+
+# Reproducibilidad (R-D5): sin -ffast-math ni -march=native.
+if(MSVC)
+  set(RDIC_WARN /W4 /permissive- /fp:precise)
+else()
+  set(RDIC_WARN -Wall -Wextra -Wpedantic -fno-fast-math)
+endif()
+
+# ---- Núcleo numérico (sin dependencia de Python) ----
+add_library(rdic_core STATIC cpp/src/core.cpp)
+target_include_directories(rdic_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/cpp/include)
+target_compile_options(rdic_core PRIVATE ${RDIC_WARN})
+target_compile_definitions(rdic_core PUBLIC RDIC_VERSION="${PROJECT_VERSION}")
+
+# ---- Módulo Python ----
+if(RDIC_BUILD_PYTHON)
+  find_package(Python REQUIRED COMPONENTS Interpreter Development.Module)
+  find_package(pybind11 CONFIG REQUIRED)
+  pybind11_add_module(_core MODULE cpp/bindings/module.cpp)
+  target_link_libraries(_core PRIVATE rdic_core)
+  target_compile_options(_core PRIVATE ${RDIC_WARN})
+  install(TARGETS _core DESTINATION richelieu_dic)
+endif()
+
+# ---- Tests C++ ----
+if(RDIC_BUILD_TESTS)
+  enable_testing()
+  add_executable(test_core cpp/tests/test_core.cpp)
+  target_link_libraries(test_core PRIVATE rdic_core)
+  target_compile_options(test_core PRIVATE ${RDIC_WARN})
+  add_test(NAME test_core COMMAND test_core)
+endif()
