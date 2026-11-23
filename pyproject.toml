@@ -32,7 +32,7 @@ RDIC_BUILD_PYTHON = "ON"
 RDIC_BUILD_TESTS = "OFF"
 
 [tool.pytest.ini_options]
-testpaths = ["tests"]
+testpaths = ["src/tests"]
 addopts = "-ra"
 
 [tool.ruff]

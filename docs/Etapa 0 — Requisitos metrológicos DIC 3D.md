@@ -174,9 +174,9 @@ Una placa de unos 300 × 250 mm con una rejilla de círculos de 3 mm a paso de 1
 
 #### Plano y marcas de referencia
 
-El fichero de fabricación a escala 1:1 es `patron_calibracion_300x250_produccion.svg` (unidades en mm). El plano acotado es `patron_calibracion_300x250_plano.svg`. El origen de coordenadas de los centros está en la esquina superior izquierda de la placa; el primer círculo está en (30, 29) mm.
+El fichero de fabricación a escala 1:1 es `patron_calibracion_300x250_produccion.svg` (unidades en mm). El plano acotado es `patron_calibracion_300x250_plano.svg`. Ambos están en el Contexto del proyecto, en `claude/`. El origen de coordenadas de los centros está en la esquina superior izquierda de la placa; el primer círculo está en (30, 29) mm.
 
-&#91;image: Plano acotado del patrón de calibración de 300 × 250 mm\]
+Figura: plano acotado en `claude/patron_calibracion_300x250_plano.svg`. La figura renderizada está en el documento original de Claude.
 
 Una rejilla regular de círculos iguales tiene simetría de giro de 180°, así que sin marcas el detector no sabe qué esquina es el origen. Las tres marcas de Ø 6 mm resuelven esa ambigüedad:
 
@@ -245,7 +245,7 @@ Un requisito se da por cumplido cuando el valor medido, con su incertidumbre, es
 
 ## Decisiones tomadas
 
-Respuestas del 14-11-2026 a las preguntas abiertas.
+Respuestas del 14-11-2026 a las preguntas abiertas. El registro completo de decisiones del proyecto está en `docs/decisiones.md` (copia en `claude/decisiones.md`).
 
 | Tema | Decisión |
 | --- | --- |

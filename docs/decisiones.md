@@ -1,0 +1,286 @@
+# Registro de decisiones de richelieu_dic
+
+**Fecha:** 2026-11-22 · **Original:** `docs/decisiones.md` del repositorio; la copia va al Contexto del Proyecto (`claude/decisiones.md`).
+
+Este documento recoge **por qué** el proyecto es como es. El **qué** está en otros documentos:
+
+- Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D`.
+- Interfaces: `docs/api.md`.
+- Unidades, marcos y términos: `docs/convenciones.md`.
+- Estado de las etapas: el documento de plan.
+
+Si una decisión choca con un requisito, se dice en la propia decisión.
+
+## Cómo se usa
+
+- **Una entrada por decisión**, numerada `D-NNN`. Los números no se reutilizan.
+- **Estados:**
+  - **Vigente:** aplica.
+  - **Propuesta:** pendiente de confirmar por el usuario.
+  - **Sustituida por D-NNN:** ya no aplica; se conserva para saber por qué cambió.
+  - **Descartada.**
+- **Nunca se borra una entrada.** Para cambiar una decisión se crea otra nueva que la sustituye, y en la antigua se cambia solo el estado.
+- **Cada entrada tiene:** fecha, etapa, contexto, decisión, alternativas descartadas, consecuencias y cómo se verifica.
+- **Las cuestiones sin decidir** van en la sección final, "Pendientes de decisión", hasta que se resuelven y pasan a ser una entrada.
+- **Al cambiar este documento** se actualiza la copia `claude/decisiones.md` del Contexto.
+
+## Índice
+
+| ID | Decisión | Etapa | Estado |
+| --- | --- | --- | --- |
+| D-001 | Motor de correlación propio en C++17 con bindings pybind11 | Plan | Vigente |
+| D-002 | Cada algoritmo, primero como referencia NumPy (`_ref`) | Plan | Vigente |
+| D-003 | Aplicación en Python + PySide6 + PyVista; datos en HDF5 `.rdic.h5` | Plan | Vigente |
+| D-004 | Alcance de la v1: núcleo de medida, sin FEA ni multisensor | Plan | Vigente |
+| D-005 | Valores de los requisitos metrológicos | 0 | Vigente |
+| D-006 | Campo de 500 mm como configuración de referencia | 0 | Sustituida por D-007 |
+| D-007 | Campo de 340 mm con óptica de 35 mm a ≈ 1 m | 0 | Vigente |
+| D-008 | Ángulo estéreo de 25° y diafragma f/5,6–f/8 | 0 | Vigente |
+| D-009 | Ensayos cuasiestáticos de aluminio y CFRP; R-E4 ≥ 20 % | 0 | Vigente |
+| D-010 | Iluminación LED en continua; sin halógenos | 0 | Vigente |
+| D-011 | Cálculo offline con objetivos de tiempo orientativos | 0 | Vigente |
+| D-012 | Patrón de calibración de círculos de 300 × 250 mm con marcas O/X/Y | 0 | Vigente (compra pendiente) |
+| D-013 | Nombre `richelieu_dic` y estructura del repositorio | 1 | Vigente (la ubicación de los tests la sustituye D-019) |
+| D-014 | Generador sintético con speckle analítico, sin interpolación | 1 | Vigente |
+| D-015 | Reproducibilidad: compilación y semillas | 1 | Vigente |
+| D-016 | Centro del píxel `(fila r, columna c)` en `(x = c, y = r)` | 1 | Vigente (falta verificar con la calibración) |
+| D-017 | richelieu_calibration como dependencia externa | 1 | Vigente |
+| D-018 | Unidades: mm, px y µε; radianes en el núcleo | 1 | Vigente (con una excepción abierta) |
+| D-019 | Tests Python en `src/tests/` | 1 | Vigente |
+
+---
+
+## D-001 · Motor de correlación propio en C++17 con bindings pybind11
+
+- **Fecha:** 2026-11-14 · **Etapa:** plan · **Estado:** vigente
+- **Contexto:** para tener calidad metrológica hay que controlar y documentar cada fuente de sesgo: interpolación, funciones de forma, calibración y propagación de incertidumbre. Las candidatas eran OpenCorr (C++, licencia MPL-2.0) y DICe, cuya línea 3.0 sigue en beta y depende de Trilinos.
+- **Decisión:** núcleo numérico propio en C++17, con CMake, scikit-build-core y pybind11. OpenCorr y DICe se usan solo como referencia de lectura y como oráculos de validación cruzada, nunca como dependencia.
+- **Alternativas descartadas:**
+  - Envolver OpenCorr: habría que auditarlo igualmente línea a línea.
+  - Usar DICe: dependencia pesada y versión beta.
+  - Todo en Python con Numba: rendimiento menos predecible y peor control numérico.
+- **Consecuencias:** más trabajo de implementación, a cambio de trazabilidad completa. El usuario no ha combinado antes Python y C++, así que la curva de aprendizaje se reparte en la etapa 1.
+- **Verificación:** comparación con OpenCorr y DICe sobre los mismos datos (etapa 10).
+
+## D-002 · Cada algoritmo, primero como referencia NumPy (`_ref`)
+
+- **Fecha:** 2026-11-14 · **Etapa:** plan · **Estado:** vigente
+- **Decisión:** todo algoritmo del núcleo se escribe primero en NumPy, con sufijo `_ref`. Esa versión es la especificación. La versión C++ se valida contra ella en los tests y solo existe para ganar velocidad.
+- **Consecuencias:** cada función C++ tiene su gemela Python y un test que las compara. Ninguna optimización puede alterar el resultado (R-T3).
+- **Verificación:** tests `test_cpp_matches_reference`. En 0.1.0, ZNSSD coincide con la referencia con tolerancia relativa de 1e-12 (pendiente de ejecutar con la extensión compilada).
+
+## D-003 · Aplicación en Python + PySide6 + PyVista; datos en HDF5 `.rdic.h5`
+
+- **Fecha:** 2026-11-14 · **Etapa:** plan · **Estado:** vigente
+- **Decisión:**
+  - GUI y orquestación en Python, con PySide6 (como las aplicaciones richelieu existentes) y PyVista/VTK para la visualización 3D.
+  - Un único fichero HDF5 por proyecto, con imágenes, señales, calibración, verdad de referencia y resultados (esquema 0.1 en `docs/formato_proyecto.md`).
+- **Consecuencias:** las imágenes se guardan en `uint16` sin pérdidas (R-D1), y cada resultado guarda sus parámetros y su procedencia (R-D4).
+- **Verificación:** tests de `Project` (pendientes de ejecutar con h5py).
+
+## D-004 · Alcance de la v1: núcleo de medida, sin FEA ni multisensor
+
+- **Fecha:** 2026-11-14 · **Etapa:** plan · **Estado:** vigente
+- **Decisión:**
+  - **Entra en la v1:** calibración, correlación estéreo, deformaciones, adquisición sincronizada, GUI e informes, al nivel del núcleo de medida de ARAMIS y VIC-3D.
+  - **Queda fuera:** comparación con FEA, sistemas multisensor y automatización avanzada.
+- **Consecuencias:** plan de 11 etapas (0–10), de 12 a 18 meses a dedicación parcial (estimación).
+
+## D-005 · Valores de los requisitos metrológicos
+
+- **Fecha:** 2026-11-14 · **Etapa:** 0 · **Estado:** vigente
+- **Contexto:** el usuario no tenía criterio para fijar el ruido y lo delegó: quiere sensibilidad y precisión razonables, no el mejor sistema del mundo.
+- **Decisión (ruido 1σ sobre imágenes estáticas):**
+
+| Magnitud | Exigido | Objetivo |
+| --- | --- | --- |
+| Desplazamiento en el plano | ≤ 0,02 px | 0,01 px |
+| Desplazamiento fuera del plano | ≤ 0,08 px equivalentes | — |
+| Sesgo subpíxel | ≤ 0,01 px | — |
+| Deformación, VSG ≈ 75 px | ≤ 200 µε | 100 µε |
+| Deformación, VSG ≈ 40 px | ≤ 500 µε | — |
+| Extensómetro virtual de 50 mm | ≤ 50 µε | — |
+| Reproyección | ≤ 0,05 px | — |
+| Error de longitud | ≤ 0,01 % | — |
+
+- **Justificación:**
+  - Los valores corresponden a un sistema estéreo profesional bien configurado.
+  - El ruido de deformación se estimó ajustando un plano sobre 7 × 7 puntos con paso de 8 px: unos 90 µε con puntos independientes y unos 180 µε al tener en cuenta la correlación entre subsets.
+  - El límite fuera del plano es unas 4 veces el del plano porque la relación σz/σx ≈ 1/tan(θ/2) vale ≈ 4,5 con θ = 25°.
+- **Consecuencias:** el VSG se informa siempre (R-E6). La calibración tiene que bajar de los 0,12 px actuales a 0,05 px.
+- **Verificación:** tabla de verificación del documento de la Etapa 0. Un requisito se cumple cuando el valor medido, con su incertidumbre, queda por debajo del exigido.
+
+## D-006 · Campo de 500 mm como configuración de referencia
+
+- **Fecha:** 2026-11-14 · **Etapa:** 0 · **Estado:** sustituida por D-007
+- **Contexto:** el usuario indicó, para sus equipos, una distancia de ≈ 1 m y un campo de 50 cm de ancho.
+- **Motivo del cambio:** con la óptica de 35 mm y el sensor de 12,34 mm, el campo a 1 m es de ≈ 340 mm. Para llegar a 500 mm habría que alejar las cámaras a ≈ 1,45 m o cambiar a una óptica de 25 mm.
+
+## D-007 · Campo de 340 mm con óptica de 35 mm a ≈ 1 m
+
+- **Fecha:** 2026-11-14 · **Etapa:** 0 · **Estado:** vigente (sustituye a D-006)
+- **Decisión:**
+  - Dos cámaras DMK 38UX541 (4504 × 4504 px, 2,74 µm, 12 bit) con ópticas Computar F3526-MPT de 35 mm a ≈ 1 m.
+  - Campo de 340 × 340 mm, escala de 0,0755 mm/px.
+- **Alternativas descartadas:**
+  - Alejar a 1,45 m para cubrir 500 mm.
+  - Óptica de 25 mm a 1 m.
+- **Consecuencias:**
+  - Los requisitos en mm se recalcularon: 0,02 px equivale a 1,5 µm y un VSG de 73 px a 5,5 mm.
+  - Las motas del speckle tienen que medir 0,23–0,38 mm, difícil de lograr con spray.
+  - Las probetas tienen que caber en 340 mm.
+
+## D-008 · Ángulo estéreo de 25° y diafragma f/5,6–f/8
+
+- **Fecha:** 2026-11-14 · **Etapa:** 0 · **Estado:** vigente
+- **Decisión:**
+  - Ángulo estéreo de 25° (base ≈ 440 mm a 1 m). El montaje permite bases de 440 a 640 mm.
+  - Diafragma entre f/5,6 y f/8.
+- **Justificación:**
+  - Con esos diafragmas, el disco de Airy mide 2,7–3,9 px y la profundidad de campo 50–70 mm.
+  - Por encima de f/11 la difracción supera 5 px.
+- **Verificación:** extrínsecos de la calibración (etapa 3) y ruido fuera del plano medido con la mesa micrométrica (etapa 4).
+
+## D-009 · Ensayos cuasiestáticos de aluminio y CFRP; R-E4 ≥ 20 %
+
+- **Fecha:** 2026-11-14 · **Etapa:** 0 · **Estado:** vigente
+- **Decisión:**
+  - El uso previsto son ensayos cuasiestáticos de aluminio y CFRP, con deformaciones pequeñas.
+  - El rango de deformación medible (R-E4) baja de ≥ 50 % a ≥ 20 %; el 50 % queda como objetivo.
+  - Las rotaciones en el plano entre estados consecutivos (R-U4) se limitan a ±10°.
+- **Consecuencias:**
+  - Bastan 18 fps.
+  - Los polímeros muy deformables quedan fuera del alcance inicial.
+  - El módulo elástico y el coeficiente de Poisson se obtendrán con el extensómetro virtual y se compararán con galgas y extensómetros de contacto, que el usuario tiene disponibles.
+
+## D-010 · Iluminación LED en continua; sin halógenos
+
+- **Fecha:** 2026-11-14 · **Etapa:** 0 · **Estado:** vigente
+- **Decisión:** se usan los focos LED disponibles, alimentados en continua y con difusor. Los halógenos no se usan.
+- **Justificación:**
+  - Los halógenos calientan la probeta y el aire. Ese efecto de espejismo produce desplazamientos aparentes del orden de R-U1.
+  - Un regulador PWM provoca parpadeo.
+- **Mejora posterior:** LED azules con filtro pasabanda y polarizadores cruzados.
+- **Verificación:** R-S7, variación de intensidad media < 1 % durante el ensayo.
+
+## D-011 · Cálculo offline con objetivos de tiempo orientativos
+
+- **Fecha:** 2026-11-14 · **Etapa:** 0 · **Estado:** vigente
+- **Decisión:**
+  - El procesado es offline y sin límite de tiempo.
+  - Objetivos orientativos: ≤ 60 s por estado con la configuración estándar (≈ 160 000 puntos) y ≤ 8 h por ensayo de 500 estados.
+  - Equipo: Intel Core i9 y NVIDIA RTX 3080. La GPU solo se usará si la CPU no alcanza los objetivos (etapa 7).
+- **Regla:** ninguna optimización de velocidad puede empeorar los requisitos de precisión (R-T3).
+
+## D-012 · Patrón de calibración de círculos de 300 × 250 mm con marcas O/X/Y
+
+- **Fecha:** 2026-11-15 · **Etapa:** 0 · **Estado:** vigente; compra pendiente (prevista antes de fin de noviembre de 2026)
+- **Decisión:**
+  - Placa de ≈ 300 × 250 mm con 21 × 17 círculos de Ø 3 mm a paso de 12 mm. El área útil, 240 × 192 mm, es ≈ 70 % del campo.
+  - Exactitud de posición ±10 µm y planitud ≤ 50 µm.
+  - Certificado con las coordenadas medidas de todos los centros a 20 °C, en CSV, preferiblemente de un laboratorio ENAC.
+  - Barra de escala de ≈ 250 mm con longitud certificada.
+  - Marcas de referencia de Ø 6 mm: O en la columna 11, fila 9; X a 3 pasos a la derecha de O; Y a 2 pasos por encima de O.
+  - Ficheros: `patron_calibracion_300x250_produccion.svg` (escala 1:1, en mm) y `patron_calibracion_300x250_plano.svg` (plano acotado).
+- **Justificación:**
+  - Los círculos dan más precisión que los tableros de ajedrez.
+  - La rejilla debe llenar el campo para que la distorsión quede bien determinada.
+  - Las marcas, con brazos de distinta longitud, rompen la simetría de giro y de reflexión, así que el origen y los ejes son inequívocos.
+- **Alternativas descartadas:**
+  - Rejilla asimétrica de OpenCV y ChArUco: compatibles con OpenCV, pero menos precisos.
+  - Panel de VIC-3D: solo 140 puntos y codificación propia.
+- **Proveedores valorados:** Graticules Optics, Applied Image, Correlated Solutions, ZEISS y fabricación propia más medición en un laboratorio ENAC.
+- **Pendiente:**
+  - Comprobar que el detector de círculos distingue Ø 6 mm de Ø 3 mm.
+  - Fijar la traducción entre el marco del patrón (Y hacia arriba) y el marco de cámara (Y hacia abajo); ver `docs/convenciones.md` §2.4.
+
+## D-013 · Nombre `richelieu_dic` y estructura del repositorio
+
+- **Fecha:** 2026-11-15 · **Etapa:** 1 · **Estado:** vigente
+- **Decisión:**
+  - Paquete `richelieu_dic`, distribuido como `richelieu-dic`, coherente con richelieu_calibration y richelieu_estimation.
+  - Núcleo en `cpp/` (`include/rdic`, `src`, `bindings`, `tests`); paquete Python en `src/richelieu_dic/`; tests Python en `tests/` en la raíz (ubicación sustituida por D-019).
+  - CI con GitHub Actions en Linux y Windows.
+  - La versión está en tres sitios que deben coincidir: `CMakeLists.txt`, `pyproject.toml` y el respaldo de `__version__`.
+
+## D-014 · Generador sintético con speckle analítico, sin interpolación
+
+- **Fecha:** 2026-11-15 · **Etapa:** 1 · **Estado:** vigente
+- **Decisión:**
+  - Speckle como suma de gaussianas evaluable en cualquier punto.
+  - La imagen deformada se obtiene invirtiendo exactamente la deformación (Newton, 1e-10 px) y evaluando el patrón en la posición de referencia, sin interpolar.
+  - Después se aplican desenfoque gaussiano, integración en el píxel (5 × 5 subpíxeles), ruido de disparo y de lectura, y cuantización a 12 bit.
+- **Justificación:** el generador no puede introducir el sesgo de interpolación que se quiere medir en el DIC.
+- **Detalles fijados durante el desarrollo:**
+  - Las gaussianas se truncan en 5σ, igual en el render que en la evaluación directa. Antes eran distintas, y lo detectó un test.
+  - `coverage` por defecto es 0,34, que da ≈ 50 % de área oscura. El valor inicial de 0,5 daba ≈ 68 %, fuera de R-S2.
+- **Limitación conocida:** el pozo lleno (10 000 e⁻) y el ruido de lectura (2,5 e⁻) son orientativos y hay que medirlos en las DMK 38UX541.
+- **Verificación:** 36 tests en Linux. Entre ellos, deformar la imagen equivale a mover las motas, con diferencias por debajo de 1e-10.
+
+## D-015 · Reproducibilidad: compilación y semillas
+
+- **Fecha:** 2026-11-15 · **Etapa:** 1 · **Estado:** vigente
+- **Decisión:**
+  - Compilación sin `-ffast-math` ni `-march=native`: `/fp:precise` en MSVC y `-fno-fast-math` en los demás compiladores.
+  - Sumas compensadas (Kahan) en el núcleo.
+  - Semillas explícitas en todo el código. Cada imagen de una serie deriva su semilla con `SeedSequence.spawn`, así que la imagen k no cambia si cambia la longitud de la serie.
+- **Requisito:** R-D5, mismo resultado bit a bit en la misma máquina.
+- **Verificación:** test de series reproducibles. Falta la doble ejecución de un ensayo completo.
+
+## D-016 · Centro del píxel `(fila r, columna c)` en `(x = c, y = r)`
+
+- **Fecha:** 2026-11-15 · **Etapa:** 1 · **Estado:** vigente; falta verificarla con la calibración
+- **Decisión:**
+  - `x` es la columna e `y` es la fila.
+  - El centro del píxel superior izquierdo es `(0, 0)` y la imagen ocupa `[−0,5; w − 0,5] × [−0,5; h − 0,5]`.
+  - La fijan el código 0.1.0 (generador y render) y `docs/formato_proyecto.md`.
+- **Riesgo:** richelieu_calibration 2.3.0 no tiene esta convención fijada para `cornerSubPix`. Medio píxel de diferencia sería un sesgo sistemático frente a R-U3 (≤ 0,01 px).
+- **Verificación pendiente:** comprobarla en la calibración y en el detector de círculos.
+
+## D-017 · richelieu_calibration como dependencia externa
+
+- **Fecha:** 2026-11-22 · **Etapa:** 1 · **Estado:** vigente
+- **Origen:** instrucciones del proyecto.
+- **Decisión:**
+  - richelieu_calibration (Python, repositorio aparte) es una dependencia externa.
+  - Sus `api.md` y `convenciones.md` (v2.3.0) son copias de solo lectura en el Contexto y no se editan desde richelieu_dic.
+  - La geometría 3D hereda sus convenciones: marco global = cámara 1 (izquierda), `X2 = R·X1 + T` con `T` en mm, y distorsión Brown-Conrady `(k1, k2, p1, p2, k3)`.
+- **Consecuencias:** si la calibración cambia sus convenciones, hay que revisar `docs/convenciones.md`.
+- **Pendiente antes de la etapa 4:** la calibración 2.3.0 no da covarianza (R-C6), incertidumbre real ni escala verificable (R-C2); ver `docs/api.md` §5.
+
+## D-018 · Unidades: mm, px y µε; radianes en el núcleo
+
+- **Fecha:** 2026-11-22 · **Etapa:** 1 · **Estado:** vigente, con una excepción abierta
+- **Decisión:**
+  - Milímetros en el espacio y píxeles en la imagen.
+  - Deformación adimensional en el código (0,005 = 5000 µε) y en µε en requisitos e informes.
+  - Ángulos en radianes en el núcleo y en grados solo en la GUI.
+- **Excepción abierta:** el generador sintético 0.1.0 usa grados (`rotation_deg`, `angle_deg`). Hay que pasarlo a radianes o aceptar la excepción con una entrada nueva (ver Pendientes).
+
+## D-019 · Tests Python en `src/tests/`
+
+- **Fecha:** 2026-11-23 · **Etapa:** 1 · **Estado:** vigente (sustituye la ubicación de los tests de D-013)
+- **Contexto:** la 0.1.0 dejó los tests Python en `tests/`, en la raíz, por decisión de Claude y no del usuario; el usuario prefería `src/tests/`.
+- **Decisión:** los tests Python viven en `src/tests/`. Los tests C++ siguen en `cpp/tests/`.
+- **Consecuencias:**
+  - Cambian `testpaths` en `pyproject.toml`, la ruta de pytest en `.github/workflows/ci.yml`, el árbol del README, `CLAUDE.md` y `docs/convenciones.md`.
+  - `src/tests/` no entra en el paquete: `wheel.packages` solo incluye `src/richelieu_dic`.
+  - Los tests no usan rutas relativas al fichero, así que no hay que tocar su código.
+- **Verificación:** `pytest` ejecutado sobre `src/tests/` (ver el registro de avance del Plan); falta la CI.
+
+---
+
+## Pendientes de decisión
+
+| # | Cuestión | Necesaria para | Documento |
+| --- | --- | --- | --- |
+| P-1 | Grados o radianes en el generador sintético | Antes de ampliar la API de `synthetic` | `convenciones.md` §1 |
+| P-2 | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión | Etapa 3 | `convenciones.md` §2.4 |
+| P-3 | Ejes, origen y eje de carga del marco de la probeta | Etapa 5 | `convenciones.md` §2.5 |
+| P-4 | Funciones de forma y orden de sus parámetros | Etapa 2 | `convenciones.md` §6 |
+| P-5 | Esquema definitivo de `.rdic.h5` y formato versionado de intercambio con la calibración, con covarianza | Etapas 3 y 4 | `api.md` §5 |
+| P-6 | Qué cuenta como API pública | Antes de la 0.2.0 | `api.md` §1 |
+| P-7 | Guardar el patrón de speckle completo con la verdad de referencia | Etapa 2 | `api.md` §3.4 |
+| P-8 | Proveedor del patrón de calibración y de la barra | Compra antes de fin de mes | D-012 |
+| P-9 | Valores reales de ruido de las DMK 38UX541 (caracterización tipo EMVA 1288) | Etapa 2 (validación con sintéticas realistas) | D-014 |
+| P-10 | Comportamiento de `append_frames` cuando `timestamps` no tiene la misma longitud que las imágenes | Antes de la etapa 8 | `api.md` §4.2 |

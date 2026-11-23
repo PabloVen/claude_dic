@@ -8,7 +8,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 
 | Afirmación | Cómo se ha comprobado |
 |---|---|
-| Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.1.0 (`cpp/`, `src/richelieu_dic/`, `tests/`, `examples/`) |
+| Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.1.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Test C++ (`cpp/tests/test_core.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. **No** con CMake, ctest ni MSVC |
 | Tests Python | `pytest`: **36 pasan y 4 se omiten**, en Linux con Python 3.13, NumPy 2.5, SciPy 1.18 y tifffile, usando el árbol de fuentes sin instalar. Los 4 omitidos: 2 comparan C++ con la referencia NumPy (no había extensión compilada) y 2 prueban el proyecto HDF5 (no había h5py) |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |

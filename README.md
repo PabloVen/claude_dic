@@ -16,11 +16,12 @@ richelieu_dic/
 │   ├── src/                  implementación (sin dependencia de Python)
 │   ├── bindings/module.cpp   módulo richelieu_dic._core (pybind11)
 │   └── tests/                tests C++ (ctest)
-├── src/richelieu_dic/
-│   ├── core.py               acceso al núcleo C++ + referencias NumPy
-│   ├── synthetic/            generador de imágenes sintéticas con verdad de referencia
-│   └── io/                   proyecto HDF5 y TIFF
-├── tests/                    pytest
+├── src/
+│   ├── richelieu_dic/
+│   │   ├── core.py           acceso al núcleo C++ + referencias NumPy
+│   │   ├── synthetic/        generador de imágenes sintéticas con verdad de referencia
+│   │   └── io/               proyecto HDF5 y TIFF
+│   └── tests/                pytest
 ├── examples/                 scripts de uso
 ├── docs/formato_proyecto.md  esquema del fichero de proyecto
 └── .github/workflows/ci.yml  integración continua (Linux y Windows)

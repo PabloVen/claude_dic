@@ -156,6 +156,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 23-11-2026 | 1 | Tests Python movidos de `tests/` a `src/tests/` (D-019); actualizados `pyproject.toml`, la CI, el README y la documentación. Verificado: 36 tests pasan y 4 se omiten, con el mismo resultado que antes (Linux, Python 3.13). La CI no se ha ejecutado con la nueva ruta. Documentos de `docs/` solo en el repositorio, con `decisiones.md` nuevo; en el Contexto quedan las copias de la calibración y los SVG del patrón |
 | 22-11-2026 | 1 | Código 0.1.0 integrado en el repositorio (sin commitear). Verificado en Linux: test C++ compilado con g++ (OK) y 36 tests pytest con Python 3.13, con 4 omitidos por falta de la extensión compilada y de h5py. Sin verificar: extensión pybind11, HDF5 con h5py, CI, Windows/MSVC. ZNSSD existe en NumPy y C++, pero la comparación C++–NumPy no se ha ejecutado. Convención del centro del píxel fijada en el código (centro del píxel de la fila r y la columna c en x = c, y = r); pendiente de verificar con richelieu\_calibration. Tests en `tests/` (raíz) |
 | 15-11-2026 | 1 | Código de la etapa 1 entregado (richelieu\_dic 0.1.0). Verificado: núcleo C++ con ctest, generador sintético, 36 tests pytest. Pendiente en el PC local: compilar la extensión pybind11, probar el formato HDF5 con h5py y primera ejecución de la CI |
 | 15-11-2026 | 0 | Etapa 0 cerrada: documento de requisitos con campo de 340 mm (0,0755 mm/px), especificación y SVG del patrón de calibración |

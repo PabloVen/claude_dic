@@ -41,4 +41,4 @@ jobs:
       - name: Tests
         # Desde un directorio ajeno para probar el paquete instalado, no el árbol de fuentes
         working-directory: ${{ runner.temp }}
-        run: python -m pytest ${{ github.workspace }}/tests -ra
+        run: python -m pytest ${{ github.workspace }}/src/tests -ra

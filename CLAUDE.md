@@ -12,7 +12,7 @@ cpp/src/                  implementación, sin dependencia de Python (core.cpp)
 cpp/bindings/module.cpp   módulo richelieu_dic._core (pybind11)
 cpp/tests/                tests C++ (ctest)
 src/richelieu_dic/        paquete Python: core.py (+ referencias _ref), synthetic/, io/
-tests/                    pytest (en la raíz, no en src/)
+src/tests/                pytest (dentro de src/, junto al paquete; no se empaqueta)
 examples/                 generar_serie_traccion.py
 .github/workflows/ci.yml  CI en Linux y Windows
 docs/                     api.md, convenciones.md y formato_proyecto.md (de richelieu_dic),
@@ -26,7 +26,7 @@ Aún por crear: `docs/decisiones.md` (registro de decisiones con fecha y motivo)
 Según el README (Windows). Ver «Estado» para lo que se ha probado y lo que no.
 - Instalar y compilar la extensión: `python -m pip install -e ".[dev]"` (tras cambiar C++, repetirlo).
 - Comprobar el núcleo: `python -c "import richelieu_dic.core as c; print(c.HAVE_CORE, c._core.version())"`
-- Tests Python: `python -m pytest` (`testpaths = ["tests"]`).
+- Tests Python: `python -m pytest` (`testpaths = ["src/tests"]`).
 - Solo el núcleo C++: `cmake -S . -B build\cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build build\cpp --config Release`, `ctest --test-dir build\cpp -C Release --output-on-failure`.
 - Serie sintética de ejemplo: `python examples\generar_serie_traccion.py salida --size 512 --seed 42`.
 
@@ -70,11 +70,10 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 1. Verificar con richelieu_calibration la convención del centro del píxel en `cornerSubPix` (en richelieu_dic está fijada en el código y en `docs/formato_proyecto.md`).
 2. Traducción entre el marco del patrón de círculos y el marco de pose; marco de la probeta; resto en `docs/convenciones.md`, sección 9.
 3. Valores de ruido de cámara del generador sintético (pozo lleno 10 000 e⁻, lectura 2,5 e⁻): orientativos, medir en las cámaras reales.
-4. Ubicación de los tests: hoy `tests/` en la raíz (lo exigen `pyproject.toml`, el README y la CI). Moverlos a `src/tests/` obligaría a cambiar esos tres sitios.
 
-## Estado (22-11-2026)
+## Estado (23-11-2026)
 Fase actual: 1, infraestructura y generador sintético. El plan marca también la 2 en curso, aunque solo existe ZNSSD. Etapa 0 completada.
-- Código 0.1.0 integrado en el árbol de trabajo, sin commitear (el repositorio solo tiene el commit inicial).
+- Código 0.1.0 en el repositorio. Los tests Python están en `src/tests/` (D-019); la CI aún no se ha ejecutado con esa ruta.
 - Comprobado: test C++ compilado a mano con g++ (OK) y 36 tests pytest en Linux con Python 3.13; 4 omitidos por falta de la extensión compilada y de h5py.
 - Pendiente en Windows: compilar la extensión pybind11, ejecutar los 40 tests completos, probar HDF5 con h5py y la primera ejecución de la CI.
 Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.

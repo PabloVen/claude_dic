@@ -98,7 +98,7 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 
 - Sin `-ffast-math` ni `-march=native`; `/fp:precise` en MSVC y `-fno-fast-math` en los demás (en `CMakeLists.txt`). Mismo resultado bit a bit con los mismos datos y parámetros, en la misma máquina (R-D5). **No comprobado todavía con una doble ejecución.**
 - Núcleo en C++17; aplicación en Python ≥ 3.10 (CI en 3.11, 3.12 y 3.13). Cada algoritmo se escribe primero en NumPy con sufijo `_ref` y la versión C++ se valida contra él.
-- **Los tests están en `tests/`**, en la raíz del repositorio, y los tests C++ en `cpp/tests/`. Lo exigen `pyproject.toml` (`testpaths`), el README y la CI.
+- **Los tests Python están en `src/tests/`** y los tests C++ en `cpp/tests/` (D-019). Lo fijan `pyproject.toml` (`testpaths`), el README y la CI. `src/tests/` no se empaqueta: `wheel.packages` solo incluye `src/richelieu_dic`.
 - La versión está en tres sitios (`CMakeLists.txt`, `pyproject.toml` y el respaldo de `__version__`) y debe coincidir.
 - Estilo: `ruff` con longitud de línea 110.
 - Cualquier cambio de API se anota en `docs/api.md` y las decisiones en `docs/decisiones.md` (aún por crear).
@@ -111,4 +111,3 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 4. Grados frente a radianes en el generador sintético (sección 1): pasar a radianes o aceptar la excepción por escrito.
 5. Orden de los parámetros de las funciones de forma (etapa 2).
 6. Esquema final de `.rdic.h5` (hoy 0.1) y formato de intercambio de la calibración.
-7. Ubicación de los tests: el repositorio usa `tests/` en la raíz, no `src/tests/` (ver `CLAUDE.md`).
