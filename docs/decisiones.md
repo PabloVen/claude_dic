@@ -48,6 +48,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-018 | Unidades: mm, px y µε; radianes en el núcleo | 1 | Vigente (con una excepción abierta) |
 | D-019 | Tests Python en `src/tests/` | 1 | Vigente |
 | D-020 | Calibración 2.4.1: contrato de entrada y conflicto con R-C2 | 3 | Propuesta |
+| D-021 | Visual Studio 2026 (MSVC 14.52) como compilador de referencia en Windows | 1 | Vigente |
 
 ---
 
@@ -283,6 +284,20 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - **Sistema de cámaras:** las DMK 38UX541 (las de DIC) no tienen dataset en la calibración, y los parámetros en píxeles se fijaron con las DFK 33GX264e.
 - **Consecuencias:** sin escala verificable y sin covarianza no se puede cerrar la etapa 3 ni propagar incertidumbre en la etapa 4 con garantías. No cambia ningún código de la 0.1.0.
 - **Verificación:** documental (lectura de las tres copias); nada ejecutado. Para cerrarlo: calibrar con las DMK y la placa certificada, medir la barra de ≈ 250 mm y comparar con su incertidumbre.
+
+## D-021 · Visual Studio 2026 (MSVC 14.52) como compilador de referencia en Windows
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente
+- **Contexto:** el plan de la etapa 1 (C-1, T-01), `CLAUDE.md` y el README daban Visual Studio 2022. En el PC de trabajo solo está instalado Visual Studio Community 2026 (v18.12, conjunto de herramientas MSVC 14.52, compilador 19.52.37029, Windows SDK 10.0.26100). El CMake del sistema (3.31.1) no tiene generador para VS 2026: elige «NMake Makefiles» y falla al no encontrar `nmake`.
+- **Decisión:**
+  - El compilador de referencia en Windows es MSVC de Visual Studio 2026; las condiciones del plan que dicen «MSVC 2022» se leen como «MSVC de VS 2026».
+  - Para compilar el núcleo con CMake fuera de pip hace falta CMake ≥ 4.2 (generador «Visual Studio 18 2026»): el que incluye VS 2026 (4.3.1-msvc1, desde un *Developer PowerShell for VS 2026*) o un CMake 4.x instalado aparte.
+  - Las opciones de compilación no cambian (D-015): `/W4 /permissive- /fp:precise`, sin `/arch`.
+- **Alternativas descartadas:** instalar además VS 2022 o sus herramientas v143. No aporta nada: R-D5 exige reproducibilidad en la misma máquina, no entre versiones del compilador.
+- **Consecuencias:**
+  - La CI (`windows-latest`) puede usar otra versión de MSVC; los resultados entre máquinas no tienen por qué coincidir bit a bit (R-D5 no lo exige).
+  - T-02: scikit-build-core usa el CMake del sistema si cumple la versión mínima de `pyproject.toml`, y el 3.31.1 no sirve con VS 2026. T-02 tiene que resolverlo (versión mínima de CMake, actualizar el del sistema o compilar desde el *Developer PowerShell*).
+- **Verificación (T-01, 2026-12-08):** CMake 4.3.1-msvc1, configuración y compilación en Release con `0 Advertencia(s), 0 Errores` tras recompilar desde cero; `/W4 /permissive- /fp:precise` en la línea de `CL.exe`, sin `/arch` ni opciones de *fast math*; `ctest`: `100% tests passed, 0 tests failed out of 1` (`test_core: OK`).
 
 ---
 

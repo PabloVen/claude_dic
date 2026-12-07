@@ -6,7 +6,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta
 `Plan de desarrollo — Aplicación DIC 3D.md`, cuyo criterio de salida es «Compilación, tests y CI funcionando».
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md` (R-D5 se verifica por primera vez en esta etapa).
-- Decisiones: `decisiones.md` (D-001 a D-020; pendientes P-1 a P-11).
+- Decisiones: `decisiones.md` (D-001 a D-021; pendientes P-1 a P-11).
 - API: `api.md` (§0 «Qué está comprobado», §4.2 `Project`, §8 registro de cambios).
 - Formato: `formato_proyecto.md`.
 
@@ -19,7 +19,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta
 - Al terminar una tarea: marcar su casilla, rellenar una fila en §9 (registro de ejecución) y decir qué se ha
   probado y qué no, con la salida de los comandos.
 - Las tareas marcadas **[usuario]** necesitan una acción o decisión del usuario (cuenta de GitHub, decisión de
-  diseño). Las marcadas **[Windows]** se ejecutan en el PC con Windows y Visual Studio 2022.
+  diseño). Las marcadas **[Windows]** se ejecutan en el PC con Windows y Visual Studio 2026 (D-021).
 - Si una tarea choca con un requisito o una decisión vigente, se para y se avisa antes de seguir.
 
 ## 2. Estado de partida (07-12-2026)
@@ -42,7 +42,7 @@ La etapa 1 se cierra cuando se cumplen **todas** estas condiciones, con la evide
 
 | ID | Condición | Cómo se verifica | Tareas |
 | --- | --- | --- | --- |
-| C-1 | El núcleo C++ compila con CMake y MSVC 2022 en Release, sin avisos de `/W4` en código propio, y `ctest` pasa | `cmake -S . -B build\cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build build\cpp --config Release`, `ctest --test-dir build\cpp -C Release --output-on-failure` | T-01 |
+| C-1 | El núcleo C++ compila con CMake y MSVC de VS 2026 (D-021) en Release, sin avisos de `/W4` en código propio, y `ctest` pasa | `cmake -S . -B build\cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build build\cpp --config Release`, `ctest --test-dir build\cpp -C Release --output-on-failure` | T-01 |
 | C-2 | La extensión se compila e importa en Windows | `python -m pip install -e ".[dev]"` y `python -c "import richelieu_dic.core as c; print(c.HAVE_CORE, c._core.version())"` imprime `True` y la versión de `pyproject.toml` | T-02 |
 | C-3 | Todos los tests Python pasan con **0 omitidos** en Windows (local) y en Linux; C++ coincide con la referencia NumPy con tolerancia relativa 1e-12 | `RDIC_REQUIRE_CORE=1 python -m pytest -ra` | T-03, T-04 |
 | C-4 | `Project` funciona con h5py, incluida una serie sintética completa con verdad de referencia, y no deja el fichero incoherente ante errores de entrada | Tests de `test_io.py` y `test_project_synthetic.py` | T-05 a T-08 |
@@ -56,7 +56,7 @@ porque la etapa 2 amplía la API de `synthetic` y de `core`.
 ## 4. Decisiones previas del usuario
 
 Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada nueva en `decisiones.md`
-(la siguiente libre es D-021).
+(la siguiente libre es D-022).
 
 | ID | Cuestión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
@@ -72,11 +72,11 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 
 ### Bloque A — Núcleo C++ y extensión en Windows
 
-#### [ ] T-01 · Núcleo C++ con CMake, MSVC y ctest **[Windows]**
+#### [x] T-01 · Núcleo C++ con CMake, MSVC y ctest **[Windows]**
 - **Cubre:** C-1 · **Depende de:** nada.
 - **Ficheros:** `CMakeLists.txt`, `cpp/src/core.cpp`, `cpp/include/rdic/core.hpp`, `cpp/tests/test_core.cpp` (solo si hay avisos que corregir).
 - **Pasos:**
-  1. En un *Developer PowerShell for VS 2022*, configurar, compilar y ejecutar `ctest` con los comandos de C-1.
+  1. En un *Developer PowerShell for VS 2026* (CMake ≥ 4.2, D-021), configurar, compilar y ejecutar `ctest` con los comandos de C-1.
   2. Comprobar que `/W4 /permissive- /fp:precise` llegan a la línea de compilación (`cmake --build build\cpp --config Release -- /v:n` o el `.vcxproj`).
   3. Corregir los avisos de código propio (probables: conversiones `size_t`/`double`). No desactivar avisos globalmente.
 - **Aceptación:** `ctest` 100 % OK; cero avisos en `cpp/src` y `cpp/tests`; `/fp:precise` presente; sin `/arch` ni opciones de *fast math*.
@@ -249,4 +249,5 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-01 | C-1 | Windows 11, VS Community 2026 18.12, MSVC 19.52.37029 (14.52), SDK 10.0.26100, CMake 4.3.1-msvc1 (el de VS) | Compilación Release desde cero: `0 Advertencia(s), 0 Errores`. `CL.exe` con `/W4 /permissive- /fp:precise`, sin `/arch` ni *fast math*. `ctest`: `100% tests passed, 0 tests failed out of 1` (`test_core: OK`). El CMake del sistema (3.31.1) no sirve con VS 2026: D-021. `ctest` tarda ≈ 10 s y el ejecutable 0,02 s (arranque del proceso, no el test) | C-1 cumplida. T-02 debe resolver qué CMake usa scikit-build-core |
 | 07-12-2026 | — | — | — | Creado este documento. Ninguna tarea ejecutada | Todo |

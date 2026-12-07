@@ -27,7 +27,7 @@ Según el README (Windows). Ver «Estado» para lo que se ha probado y lo que no
 - Instalar y compilar la extensión: `python -m pip install -e ".[dev]"` (tras cambiar C++, repetirlo).
 - Comprobar el núcleo: `python -c "import richelieu_dic.core as c; print(c.HAVE_CORE, c._core.version())"`
 - Tests Python: `python -m pytest` (`testpaths = ["src/tests"]`).
-- Solo el núcleo C++: `cmake -S . -B build\cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build build\cpp --config Release`, `ctest --test-dir build\cpp -C Release --output-on-failure`.
+- Solo el núcleo C++: `cmake -S . -B build\cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build build\cpp --config Release`, `ctest --test-dir build\cpp -C Release --output-on-failure`. Necesita CMake ≥ 4.2 (el de VS 2026 en un *Developer PowerShell*); el del sistema, 3.31.1, no reconoce VS 2026.
 - Serie sintética de ejemplo: `python examples\generar_serie_traccion.py salida --size 512 --seed 42`.
 
 ## Arquitectura
@@ -35,7 +35,7 @@ Según el README (Windows). Ver «Estado» para lo que se ha probado y lo que no
 - Cada algoritmo se escribe primero en NumPy (sufijo `_ref`, en `core.py`) y la versión C++ se valida contra él en los tests. Sin extensión compilada, `core` usa la referencia (`HAVE_CORE = False`).
 - App en Python con PySide6 y PyVista/VTK (aún sin código). Datos en HDF5 (`.rdic.h5`, formato 0.1).
 - OpenCorr y DICe solo como referencia y validación cruzada, no como dependencia.
-- Entorno: Windows, Visual Studio 2022, Intel i9, RTX 3080. Cálculo offline (objetivo orientativo: 60 s por estado). GPU solo si no se alcanzan los objetivos.
+- Entorno: Windows, Visual Studio 2026 (MSVC 14.52, D-021), Intel i9, RTX 3080. Cálculo offline (objetivo orientativo: 60 s por estado). GPU solo si no se alcanzan los objetivos.
 
 ## Convenciones
 Detalle en `docs/convenciones.md`. Resumen:

@@ -34,8 +34,9 @@ versión C++ se valida contra ella en los tests y solo existe para ganar velocid
 
 ## Instalación (Windows)
 
-Requisitos: Python ≥ 3.10, CMake ≥ 3.20 y Visual Studio 2022 con "Desarrollo para el
-escritorio con C++".
+Requisitos: Python ≥ 3.10 y Visual Studio 2026 con "Desarrollo para el escritorio con C++".
+Para compilar el núcleo con CMake a mano hace falta CMake ≥ 4.2, que es el primero que reconoce
+Visual Studio 2026; el que trae Visual Studio sirve desde un *Developer PowerShell for VS 2026*.
 
 ```bat
 python -m venv .venv
