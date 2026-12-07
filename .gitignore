@@ -9,3 +9,4 @@ __pycache__/
 .venv/
 *.rdic.h5
 salida/
+datasets/

@@ -1,0 +1,252 @@
+# Plan de la etapa 1 — Infraestructura y generador sintético
+
+**Fecha:** 2026-12-07 · **Etapa:** 1 · **Estado:** en curso · **Código de partida:** 0.1.0 (commit `9d23fc1`; desde entonces solo cambian documentos)
+
+Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta la fila de la etapa 1 del
+`Plan de desarrollo — Aplicación DIC 3D.md`, cuyo criterio de salida es «Compilación, tests y CI funcionando».
+
+- Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md` (R-D5 se verifica por primera vez en esta etapa).
+- Decisiones: `decisiones.md` (D-001 a D-020; pendientes P-1 a P-11).
+- API: `api.md` (§0 «Qué está comprobado», §4.2 `Project`, §8 registro de cambios).
+- Formato: `formato_proyecto.md`.
+
+## 1. Cómo usar este documento
+
+- Cada tarea tiene un identificador `T-NN`, las condiciones de salida que cubre (`C-N`), sus dependencias, los
+  ficheros que toca, el criterio de aceptación y cómo se verifica. El criterio de aceptación se escribe **antes**
+  del cambio (regla de `CLAUDE.md`).
+- Una tarea = una sesión de Claude Code en modo Plan = uno o varios commits pequeños.
+- Al terminar una tarea: marcar su casilla, rellenar una fila en §9 (registro de ejecución) y decir qué se ha
+  probado y qué no, con la salida de los comandos.
+- Las tareas marcadas **[usuario]** necesitan una acción o decisión del usuario (cuenta de GitHub, decisión de
+  diseño). Las marcadas **[Windows]** se ejecutan en el PC con Windows y Visual Studio 2022.
+- Si una tarea choca con un requisito o una decisión vigente, se para y se avisa antes de seguir.
+
+## 2. Estado de partida (07-12-2026)
+
+| Elemento | Estado | Evidencia |
+| --- | --- | --- |
+| Estructura del repositorio y CMake | Hecho | D-013, D-019 |
+| Generador sintético | Hecho y probado en Linux | D-014; 36 tests pytest |
+| Núcleo C++ (ZNSSD, ZNCC) | Compilado a mano con g++ en Linux; **nunca con CMake, ctest ni MSVC** | `api.md` §0 |
+| Extensión pybind11 (`richelieu_dic._core`) | **Nunca compilada**; `HAVE_CORE` nunca ha valido `True` | `api.md` §0 |
+| Tests Python | 36 pasan, **4 omitidos** (2 por falta de extensión, 2 por falta de h5py) | Registro de avance, 23-11-2026 |
+| Formato `.rdic.h5` 0.1 | **Nunca ejecutado** con h5py | `api.md` §0 y §4.2 |
+| CI (`.github/workflows/ci.yml`) | **Nunca ejecutada**: el repositorio local no tiene remoto | `git remote -v` vacío |
+| Windows / VS 2022 / `/fp:precise` | **Nada probado** | `api.md` §0 |
+| R-D5 (reproducibilidad bit a bit) | Solo test de series reproducibles; sin doble ejecución con hash | D-015 |
+
+## 3. Criterio de salida
+
+La etapa 1 se cierra cuando se cumplen **todas** estas condiciones, con la evidencia registrada en §9.
+
+| ID | Condición | Cómo se verifica | Tareas |
+| --- | --- | --- | --- |
+| C-1 | El núcleo C++ compila con CMake y MSVC 2022 en Release, sin avisos de `/W4` en código propio, y `ctest` pasa | `cmake -S . -B build\cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build build\cpp --config Release`, `ctest --test-dir build\cpp -C Release --output-on-failure` | T-01 |
+| C-2 | La extensión se compila e importa en Windows | `python -m pip install -e ".[dev]"` y `python -c "import richelieu_dic.core as c; print(c.HAVE_CORE, c._core.version())"` imprime `True` y la versión de `pyproject.toml` | T-02 |
+| C-3 | Todos los tests Python pasan con **0 omitidos** en Windows (local) y en Linux; C++ coincide con la referencia NumPy con tolerancia relativa 1e-12 | `RDIC_REQUIRE_CORE=1 python -m pytest -ra` | T-03, T-04 |
+| C-4 | `Project` funciona con h5py, incluida una serie sintética completa con verdad de referencia, y no deja el fichero incoherente ante errores de entrada | Tests de `test_io.py` y `test_project_synthetic.py` | T-05 a T-08 |
+| C-5 | La CI de GitHub Actions está en verde en Ubuntu y Windows (job C++ y job Python con toda la matriz), sin tests omitidos | Enlace al run en §9 | T-10 a T-12 |
+| C-6 | R-D5: dos ejecuciones con la misma semilla dan imágenes, datasets HDF5 y resultados del núcleo idénticos bit a bit | `test_reproducibility.py`, ejecutado también por la CI | T-09 |
+| C-7 | Documentación al día: Plan, `api.md`, `decisiones.md`, `CLAUDE.md` y este documento reflejan lo verificado | Revisión del diff de cierre | T-15 |
+
+Las decisiones P-1 y P-6 (T-13, T-14) no son condición de salida, pero se recomienda cerrarlas en esta etapa
+porque la etapa 2 amplía la API de `synthetic` y de `core`.
+
+## 4. Decisiones previas del usuario
+
+Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada nueva en `decisiones.md`
+(la siguiente libre es D-021).
+
+| ID | Cuestión | Recomendación | Bloquea |
+| --- | --- | --- | --- |
+| DE-1 | Plataforma y repositorio remoto para la CI | Repositorio **privado** en GitHub (la CI ya está escrita para GitHub Actions). Los minutos de Windows cuentan doble en la cuota gratuita; con esta matriz cabe sin problema | T-10 a T-12 |
+| DE-2 | Versión mínima de Python: `requires-python = ">=3.10"`, pero la matriz de la CI empieza en 3.11 | Añadir 3.10 a la matriz (coincide con las instrucciones del proyecto: Python ≥ 3.10) | T-11 |
+| DE-3 | Modo de instalación editable con C++ | Repetir `pip install -e ".[dev]"` tras cada cambio C++ (lo que ya dice `CLAUDE.md`). Alternativa: `editable.rebuild = true` con `--no-build-isolation`, más rápido pero exige tener las dependencias de compilación en el entorno | T-02 |
+| DE-4 | Forma de las entradas de `_core.znssd`/`zncc`: hoy solo se comprueba el número de elementos | Aceptar formas distintas con igual número de elementos (como la referencia NumPy, que aplana) y fijarlo con un test y en `api.md` | T-04 |
+| DE-5 | P-1: grados o radianes en el generador sintético | Radianes (D-018): `Affine.from_strain(..., rotation=...)` y `Affine.rotation(angle, ...)`, sin alias en grados (no hay usuarios externos) | T-13 |
+| DE-6 | P-6: qué cuenta como API pública | Confirmar la propuesta de `api.md` §1 | T-14 |
+| DE-7 | Versión al cerrar la etapa | 0.2.0 si entran cambios de API (T-06, T-07, T-13); 0.1.1 si no | T-15 |
+
+## 5. Tareas
+
+### Bloque A — Núcleo C++ y extensión en Windows
+
+#### [ ] T-01 · Núcleo C++ con CMake, MSVC y ctest **[Windows]**
+- **Cubre:** C-1 · **Depende de:** nada.
+- **Ficheros:** `CMakeLists.txt`, `cpp/src/core.cpp`, `cpp/include/rdic/core.hpp`, `cpp/tests/test_core.cpp` (solo si hay avisos que corregir).
+- **Pasos:**
+  1. En un *Developer PowerShell for VS 2022*, configurar, compilar y ejecutar `ctest` con los comandos de C-1.
+  2. Comprobar que `/W4 /permissive- /fp:precise` llegan a la línea de compilación (`cmake --build build\cpp --config Release -- /v:n` o el `.vcxproj`).
+  3. Corregir los avisos de código propio (probables: conversiones `size_t`/`double`). No desactivar avisos globalmente.
+- **Aceptación:** `ctest` 100 % OK; cero avisos en `cpp/src` y `cpp/tests`; `/fp:precise` presente; sin `/arch` ni opciones de *fast math*.
+- **Registro:** versión de MSVC, de CMake y salida de `ctest`.
+
+#### [ ] T-02 · Extensión pybind11 con scikit-build-core **[Windows]**
+- **Cubre:** C-2 · **Depende de:** T-01, DE-3.
+- **Ficheros:** `pyproject.toml`, `CMakeLists.txt`, `cpp/bindings/module.cpp` (solo si falla), `README.md` y `CLAUDE.md` (modo editable elegido).
+- **Pasos:**
+  1. Entorno virtual limpio con Python ≥ 3.10.
+  2. `python -m pip install -e ".[dev]"`; si CMake no encuentra MSVC, ejecutar desde el Developer PowerShell.
+  3. Comprobar que el `.pyd` queda en `richelieu_dic/` y que `HAVE_CORE` es `True`.
+  4. Comprobar que `_core.version()`, `pyproject.toml`, `CMakeLists.txt` y `richelieu_dic.__version__` coinciden (D-013).
+- **Aceptación:** el comando de C-2 imprime `True 0.1.0`; `richelieu_dic.__version__ == "0.1.0"` (no `0.1.0+src`).
+- **Registro:** versiones de Python, pybind11, scikit-build-core y salida del comando.
+
+### Bloque B — Tests sin omisiones
+
+#### [ ] T-03 · Ejecución completa y modo estricto `RDIC_REQUIRE_CORE`
+- **Cubre:** C-3 · **Depende de:** T-02.
+- **Ficheros:** `src/tests/conftest.py` (nuevo), `src/tests/test_core.py`, `README.md`.
+- **Problema:** si la extensión no compila, los tests de C++ se omiten y la ejecución sale en verde.
+- **Cambio:** con la variable de entorno `RDIC_REQUIRE_CORE=1`, un `conftest.py` hace fallar la sesión si `core.HAVE_CORE` es `False` o si `h5py` no se puede importar. Sin la variable, el comportamiento actual no cambia (útil en Linux sin compilar).
+- **Aceptación:**
+  - Con `RDIC_REQUIRE_CORE=1` y la extensión compilada: todos los tests pasan, **0 omitidos**.
+  - Test del propio mecanismo: con `RDIC_REQUIRE_CORE=1` y `HAVE_CORE` forzado a `False` (monkeypatch o subproceso), la sesión falla.
+  - `test_cpp_matches_reference` pasa con `rel=1e-12`.
+- **Registro:** salida de `pytest -ra` (número de tests, 0 omitidos).
+
+#### [ ] T-04 · Forma de las entradas en los bindings **[usuario: DE-4]**
+- **Cubre:** C-3 · **Depende de:** T-02, DE-4.
+- **Ficheros:** `src/tests/test_core.py`, `cpp/bindings/module.cpp` (solo si se decide rechazar formas distintas), `docs/api.md` §2 y §8.
+- **Aceptación (con la recomendación de DE-4):** test que comprueba que `(4, 4)` frente a `(16,)` da el mismo valor en C++ y en la referencia; test de que tamaños distintos lanzan `ValueError` en ambos; comportamiento descrito en `api.md` §2.
+
+### Bloque C — Formato HDF5
+
+#### [ ] T-05 · `Project` con h5py
+- **Cubre:** C-4 · **Depende de:** T-02 (entorno con h5py).
+- **Ficheros:** ninguno si pasa; `src/richelieu_dic/io/project.py` si falla.
+- **Aceptación:** `test_project_roundtrip` y `test_project_rejects_non_uint16` pasan en Windows y Linux.
+
+#### [ ] T-06 · `append_frames` atómico ante `timestamps` erróneos (resuelve P-10)
+- **Cubre:** C-4 · **Depende de:** T-05.
+- **Ficheros:** `src/richelieu_dic/io/project.py`, `src/tests/test_io.py`, `docs/api.md` §4.2 y §8, `docs/decisiones.md` (P-10 pasa a entrada D-NNN).
+- **Problema:** `append_frames` amplía y escribe `/images/<cam>` antes de comprobar `timestamps`; si su longitud no es `N`, el fichero queda con más imágenes que marcas de tiempo.
+- **Cambio:** validar `timestamps` (forma `(N,)`, convertible a `float64`) antes de tocar ningún dataset; `ValueError` si no cuadra.
+- **Aceptación:** test que añade 2 imágenes, intenta añadir 2 más con 1 marca de tiempo, recibe `ValueError` y comprueba que `n_frames == 2` y que `cam0_timestamps` tiene longitud 2. Los tests existentes siguen pasando.
+
+#### [ ] T-07 · Numeración de `new_result` sin colisiones
+- **Cubre:** C-4 · **Depende de:** T-05.
+- **Ficheros:** `src/richelieu_dic/io/project.py`, `src/tests/test_io.py`, `docs/api.md` §4.2 y §8.
+- **Problema:** el índice se calcula contando grupos `<kind>_*`. Si se borra `dic2d_001` de tres resultados, el siguiente intenta crear `dic2d_002`, que ya existe, y h5py lanza error.
+- **Cambio:** índice = máximo índice existente + 1 (ignorando nombres que no sigan `<kind>_<nnn>`).
+- **Aceptación:** test con tres resultados, borrado del intermedio y creación de uno nuevo, que debe llamarse `dic2d_003`.
+
+#### [ ] T-08 · Serie sintética completa en `.rdic.h5`
+- **Cubre:** C-4 · **Depende de:** T-05.
+- **Ficheros:** `src/tests/test_project_synthetic.py` (nuevo).
+- **Contenido:** generar una serie pequeña (p. ej. 128 × 128 px, referencia + 3 estados de tracción con `Affine.from_strain`) con `generate_series` y semilla fija; guardarla con `append_frames`, `set_ground_truth` (deformación con `describe()` y generador con semilla y parámetros) y `set_signal`; cerrar, reabrir con `Project.open` y comprobar:
+  - imágenes idénticas a las generadas (`np.array_equal`);
+  - `deformation_from_dict(...)` reconstruye la deformación y `ground_truth()` da `u`, `v` y `grad` iguales a la original con tolerancia 1e-12 en una rejilla de puntos;
+  - atributos de raíz `format = "richelieu_dic"`, `format_version = "0.1"` y procedencia presente.
+- **Aceptación:** el test pasa en Windows y Linux.
+
+### Bloque D — Reproducibilidad (R-D5)
+
+#### [ ] T-09 · Doble ejecución bit a bit
+- **Cubre:** C-6 · **Depende de:** T-02, T-05.
+- **Ficheros:** `src/tests/test_reproducibility.py` (nuevo); `docs/decisiones.md` (verificación de D-015).
+- **Contenido:**
+  1. `generate_series` dos veces con la misma semilla: SHA-256 de cada imagen idéntico.
+  2. Guardar la serie en dos `.rdic.h5` distintos: SHA-256 de cada dataset de imágenes y de verdad de referencia idéntico. **No** se compara el fichero completo: la procedencia lleva la fecha UTC y HDF5 guarda metadatos internos.
+  3. `_core.znssd` y `_core.zncc` dos veces sobre los mismos arrays: igualdad exacta (`==`, no `approx`).
+  4. Imagen k de una serie de longitud 3 idéntica a la imagen k de una serie de longitud 5 con la misma semilla (D-015).
+- **Aceptación:** el test pasa en local y en la CI (Linux y Windows). R-D5 solo exige la misma máquina; la igualdad entre sistemas no se exige.
+
+### Bloque E — Integración continua
+
+#### [ ] T-10 · Repositorio remoto y primer push **[usuario: DE-1]**
+- **Cubre:** C-5 · **Depende de:** DE-1.
+- **Pasos:** crear el repositorio privado en GitHub; `git remote add origin ...`; `git push -u origin master` (o renombrar la rama a `main` antes, si se prefiere; anotarlo). Comprobar antes que `.gitignore` excluye `build/`, `salida/` y cualquier dato de los DIC Challenge.
+- **Aceptación:** el repositorio remoto contiene los commits locales; Actions arranca solo.
+
+#### [ ] T-11 · Ajustes de `ci.yml`
+- **Cubre:** C-5, C-6 · **Depende de:** T-03, DE-2.
+- **Ficheros:** `.github/workflows/ci.yml`.
+- **Cambios:**
+  1. Matriz de Python según DE-2 (recomendado: 3.10, 3.11, 3.12 y 3.13).
+  2. `RDIC_REQUIRE_CORE: "1"` como variable de entorno del paso de tests.
+  3. Paso `ruff check src examples` en un job ligero (solo Ubuntu, una versión de Python). Corregir lo que salga en un commit aparte.
+  4. `test_reproducibility.py` ya entra con `pytest`; no hace falta paso propio.
+- **Aceptación:** el YAML es válido y los cambios están en un commit propio.
+
+#### [ ] T-12 · CI en verde
+- **Cubre:** C-5 · **Depende de:** T-10, T-11 y todas las tareas de código anteriores.
+- **Aceptación:** run en verde en `ubuntu-latest` y `windows-latest`, job C++ y job Python con toda la matriz, 0 tests omitidos, `ruff` sin errores. Enlace del run en §9.
+
+### Bloque F — Decisiones pendientes que conviene cerrar ahora
+
+#### [ ] T-13 · Ángulos en radianes en el generador (resuelve P-1) **[usuario: DE-5]**
+- **Cubre:** coherencia con D-018 (no es condición de salida) · **Depende de:** DE-5, T-03.
+- **Ficheros:** `src/richelieu_dic/synthetic/deformation.py` (`Affine.from_strain(rotation_deg=...)`, `Affine.rotation(angle_deg)`), `src/tests/test_deformation.py`, `src/tests/test_render.py`, `examples/generar_serie_traccion.py` (si los usa), `docs/api.md` §3.3 y §8, `docs/convenciones.md` §1, `docs/decisiones.md` (D-018 sin excepción abierta; nueva entrada), `CLAUDE.md` (Convenciones).
+- **Aceptación:** no queda ningún parámetro `*_deg` en `src/` ni `examples/` (`grep -rn "_deg" src examples` vacío); test de equivalencia: `Affine.rotation(np.pi / 2)` gira `(1, 0)` a `(0, 1)` respecto al centro; `describe()` y `deformation_from_dict` siguen haciendo el viaje de ida y vuelta.
+
+#### [ ] T-14 · Definición de API pública (resuelve P-6) **[usuario: DE-6]**
+- **Depende de:** DE-6.
+- **Ficheros:** `docs/api.md` §1, `docs/decisiones.md`.
+- **Aceptación:** §1 deja de decir «propuesta, por confirmar»; nueva entrada D-NNN; P-6 marcado como resuelto.
+
+### Bloque G — Cierre
+
+#### [ ] T-15 · Documentación y cierre de la etapa
+- **Cubre:** C-7 · **Depende de:** todas las anteriores que entren en la etapa.
+- **Ficheros y cambios:**
+  - `Plan de desarrollo — Aplicación DIC 3D.md`: marcar las tareas de la etapa 1, pasar la etapa 1 a «Completada», fila en el registro de avance. Revisar el estado de la etapa 2, que figura «En curso» sin ninguna tarea hecha: pasarla a «Pendiente» o marcar «Criterio ZNSSD» si se da por validado con C-3.
+  - `api.md`: §0 «Qué está comprobado» con lo verificado (Windows, MSVC, extensión, h5py, CI) y §8 con los cambios de API.
+  - `decisiones.md`: verificaciones de D-002, D-003, D-015 y D-019 actualizadas; entradas nuevas de DE-1 a DE-7 que se hayan decidido; P-1, P-6 y P-10 resueltos si procede.
+  - `CLAUDE.md`: quitar «Aún por crear: `docs/decisiones.md`» (ya existe), añadir `plan_etapa1.md` a la estructura, actualizar «Estado» y, si cambia, el modo editable.
+  - Versión según DE-7 en los tres sitios (`CMakeLists.txt`, `pyproject.toml`, respaldo de `__version__`).
+  - Este documento: estado «Completada» y §9 completo.
+- **Aceptación:** todas las condiciones C-1 a C-7 con evidencia en §9; diff revisado por el usuario.
+
+### Opcional (no es condición de salida)
+
+#### [ ] T-16 · Coste de una imagen de tamaño real en `.rdic.h5`
+- Escribir y leer una imagen sintética de 4504 × 4504 px en `uint16` (12 bit) con la compresión actual (gzip 4 + shuffle) y medir tamaño y tiempo. Sirve para dimensionar R-D2 (≈ 81 MB por par sin comprimir) y la etapa 8. Se registra en §9; no es un test de la suite.
+
+## 6. Orden recomendado
+
+```
+DE-1..DE-7 (decisiones, en paralelo con todo)
+T-01 → T-02 → T-03 → T-04
+              ├──→ T-05 → T-06, T-07, T-08
+              └──→ T-09
+T-10 (en cuanto exista DE-1; puede ir al principio)
+T-11 → T-12 (tras el código de los bloques B, C y D)
+T-13, T-14 (tras T-03)
+T-15 (al final)
+```
+
+T-01 y T-02 son las de más riesgo (primera combinación Python + C++ en Windows) y van primero. T-10 puede
+adelantarse: tener la CI corriendo desde el principio detecta pronto los fallos de Linux frente a Windows.
+
+## 7. Fuera de alcance
+
+No entran en la etapa 1, aunque aparezcan en documentos relacionados:
+
+- IC-GN, interpolación, estimación inicial y cualquier función de correlación (etapa 2).
+- Guardar el patrón de speckle completo con la verdad de referencia (P-7, etapa 2).
+- Valores reales de ruido de las DMK 38UX541 (P-9, etapa 2).
+- Verificación del centro del píxel frente a la calibración (D-016, etapas 2–3).
+- Lector del `.npz` de calibración, D-020 y P-11 (etapa 3).
+- Esquema definitivo de `.rdic.h5` (P-5, etapas 3 y 4).
+
+## 8. Reglas para la ejecución con Claude Code
+
+- Leer antes `CLAUDE.md`, este documento y la tarea concreta; empezar en modo Plan.
+- Escribir el criterio de aceptación (el de la tarea o uno más preciso) antes de cambiar código.
+- Código como ficheros completos y con tests; los tests Python en `src/tests/`, los C++ en `cpp/tests/`.
+- Todo algoritmo nuevo del núcleo, primero en NumPy (`_ref`) y la versión C++ validada contra él (D-002). En esta etapa no se añade ninguno.
+- Sin `-ffast-math`, `-march=native` ni `/arch` adicionales; `/fp:precise` en MSVC (D-015).
+- Commits pequeños, uno por tarea o subtarea, con mensajes que citen el `T-NN`.
+- Cambios de API en `api.md` §8; decisiones en `decisiones.md` como entradas nuevas (nunca se borra una entrada).
+- richelieu_calibration no se edita desde este repositorio (D-017).
+- Al terminar cada tarea, informar con claridad de qué se ha probado (con la salida de los comandos) y qué no.
+
+## 9. Registro de ejecución
+
+Una fila por tarea terminada o por evidencia de una condición de salida, la más reciente arriba.
+
+| Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
+| --- | --- | --- | --- | --- | --- |
+| 07-12-2026 | — | — | — | Creado este documento. Ninguna tarea ejecutada | Todo |
