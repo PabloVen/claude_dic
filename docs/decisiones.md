@@ -1,6 +1,6 @@
 # Registro de decisiones de richelieu_dic
 
-**Fecha:** 2026-11-22 · **Original:** `docs/decisiones.md` del repositorio; la copia va al Contexto del Proyecto (`claude/decisiones.md`).
+**Fecha:** 2026-12-07 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 Este documento recoge **por qué** el proyecto es como es. El **qué** está en otros documentos:
 
@@ -22,7 +22,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Nunca se borra una entrada.** Para cambiar una decisión se crea otra nueva que la sustituye, y en la antigua se cambia solo el estado.
 - **Cada entrada tiene:** fecha, etapa, contexto, decisión, alternativas descartadas, consecuencias y cómo se verifica.
 - **Las cuestiones sin decidir** van en la sección final, "Pendientes de decisión", hasta que se resuelven y pasan a ser una entrada.
-- **Al cambiar este documento** se actualiza la copia `claude/decisiones.md` del Contexto.
+- **Este documento vive solo en `docs/`.** No hay copia en el Contexto; las sesiones sin el repositorio piden el documento al usuario.
 
 ## Índice
 
@@ -44,9 +44,10 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-014 | Generador sintético con speckle analítico, sin interpolación | 1 | Vigente |
 | D-015 | Reproducibilidad: compilación y semillas | 1 | Vigente |
 | D-016 | Centro del píxel `(fila r, columna c)` en `(x = c, y = r)` | 1 | Vigente (falta verificar con la calibración) |
-| D-017 | richelieu_calibration como dependencia externa | 1 | Vigente |
+| D-017 | richelieu_calibration como dependencia externa | 1 | Vigente (copias actualizadas por D-020) |
 | D-018 | Unidades: mm, px y µε; radianes en el núcleo | 1 | Vigente (con una excepción abierta) |
 | D-019 | Tests Python en `src/tests/` | 1 | Vigente |
+| D-020 | Calibración 2.4.1: contrato de entrada y conflicto con R-C2 | 3 | Propuesta |
 
 ---
 
@@ -239,7 +240,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-017 · richelieu_calibration como dependencia externa
 
-- **Fecha:** 2026-11-22 · **Etapa:** 1 · **Estado:** vigente
+- **Fecha:** 2026-11-22 · **Etapa:** 1 · **Estado:** vigente (las copias del Contexto son ahora la 2.4.1 de 2026-12-07; ver D-020)
 - **Origen:** instrucciones del proyecto.
 - **Decisión:**
   - richelieu_calibration (Python, repositorio aparte) es una dependencia externa.
@@ -268,6 +269,21 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Los tests no usan rutas relativas al fichero, así que no hay que tocar su código.
 - **Verificación:** `pytest` ejecutado sobre `src/tests/` (ver el registro de avance del Plan); falta la CI.
 
+## D-020 · Calibración 2.4.1: contrato de entrada y conflicto con R-C2
+
+- **Fecha:** 2026-12-07 · **Etapa:** 3 · **Estado:** propuesta (actualiza lo que D-017 dice de la versión de las copias; D-017 sigue vigente)
+- **Contexto:** el usuario actualizó el 2026-12-07 las copias del Contexto: `richelieu calibration api.md`, `richelieu calibration convenciones.md` y `richelieu calibration decisiones.md` (calibración 2.4.1, con la 2.5.0 en desarrollo). Respecto a la 2.3.0, el `.npz` gana `format_version` (= 1), `image_set_sha256` y `richelieu_version`; las claves de la 2.3.0 no cambian. El proyecto `.rcproj` (JSON, esquema 1) es API pública de la calibración.
+- **Decisión (propuesta):**
+  - richelieu_dic consume el `.npz`, no el `.rcproj`. Rechaza un fichero sin `format_version` o con una versión distinta de 1, y guarda `richelieu_version`, `format_version` e `image_set_sha256` junto a la calibración leída (`docs/api.md` §5).
+  - Las copias del Contexto no llevan prefijo `claude/` y llevan la fecha de la copia. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
+- **Conflicto con los requisitos (hay que decidirlo):**
+  - **R-C2 (error de longitud ≤ 0,01 % = 100 ppm):** en la calibración la escala depende del paso tecleado; con un tablero anisótropo (f12) la ambigüedad es de ≈ 53 ppm si el paso tecleado es el de X y ≈ 150 ppm si es el de Y, sin contar la incertidumbre del propio paso.
+  - **Referencias:** la cruz PONTOS tiene certificado de 2012 sin incertidumbre; el patrón de círculos de la calibración está impreso y verificado con calibre, no certificado. La especificación de compra de DIC exige ±10 µm y barra certificada (D-012), y esa placa sigue pendiente de compra. Mientras tanto, una comparación mide el acuerdo, no la conformidad.
+  - **R-C6:** la covarianza está decidida (D7 de la calibración) y no implementada; las `std_*` son formales y optimistas.
+  - **Sistema de cámaras:** las DMK 38UX541 (las de DIC) no tienen dataset en la calibración, y los parámetros en píxeles se fijaron con las DFK 33GX264e.
+- **Consecuencias:** sin escala verificable y sin covarianza no se puede cerrar la etapa 3 ni propagar incertidumbre en la etapa 4 con garantías. No cambia ningún código de la 0.1.0.
+- **Verificación:** documental (lectura de las tres copias); nada ejecutado. Para cerrarlo: calibrar con las DMK y la placa certificada, medir la barra de ≈ 250 mm y comparar con su incertidumbre.
+
 ---
 
 ## Pendientes de decisión
@@ -278,9 +294,10 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | P-2 | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión | Etapa 3 | `convenciones.md` §2.4 |
 | P-3 | Ejes, origen y eje de carga del marco de la probeta | Etapa 5 | `convenciones.md` §2.5 |
 | P-4 | Funciones de forma y orden de sus parámetros | Etapa 2 | `convenciones.md` §6 |
-| P-5 | Esquema definitivo de `.rdic.h5` y formato versionado de intercambio con la calibración, con covarianza | Etapas 3 y 4 | `api.md` §5 |
+| P-5 | Esquema definitivo de `.rdic.h5` y cómo se intercambia la covarianza de la calibración (el `.npz` ya está versionado) | Etapas 3 y 4 | `api.md` §5 |
 | P-6 | Qué cuenta como API pública | Antes de la 0.2.0 | `api.md` §1 |
 | P-7 | Guardar el patrón de speckle completo con la verdad de referencia | Etapa 2 | `api.md` §3.4 |
 | P-8 | Proveedor del patrón de calibración y de la barra | Compra antes de fin de mes | D-012 |
 | P-9 | Valores reales de ruido de las DMK 38UX541 (caracterización tipo EMVA 1288) | Etapa 2 (validación con sintéticas realistas) | D-014 |
 | P-10 | Comportamiento de `append_frames` cuando `timestamps` no tiene la misma longitud que las imágenes | Antes de la etapa 8 | `api.md` §4.2 |
+| P-11 | Cómo cumplir R-C2 con la escala de la calibración (paso tecleado, referencias sin incertidumbre certificada) y confirmar D-020 | Etapa 3 | D-020, `api.md` §5 |

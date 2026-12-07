@@ -1,8 +1,8 @@
 # Convenciones de richelieu_dic
 
-**Versión documentada:** 0.1.0 · **Fecha:** 2026-11-22 · **Original:** `docs/convenciones.md` del repositorio; la copia va al Contexto del Proyecto (`claude/convenciones.md`).
+**Versión documentada:** 0.1.0 · **Fecha:** 2026-12-07 · **Original:** `docs/convenciones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
-Fuentes: código 0.1.0, `docs/formato_proyecto.md`, instrucciones del proyecto, Plan, Etapa 0 y convenciones de richelieu_calibration 2.3.0 (copia de solo lectura en el Contexto, `claude/richelieu_calibration_convenciones.md`). Cada convención indica su estado: **fijada** (por el proyecto o por el código 0.1.0), **heredada** de la calibración o **abierta**. Los detalles de interfaz están en `api.md`.
+Fuentes: código 0.1.0, `docs/formato_proyecto.md`, instrucciones del proyecto, Plan, Etapa 0 y convenciones de richelieu_calibration 2.4.1 (copia de solo lectura de 2026-12-07 en el Contexto, `richelieu calibration convenciones.md`; si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración). Cada convención indica su estado: **fijada** (por el proyecto o por el código 0.1.0), **heredada** de la calibración o **abierta**. Los detalles de interfaz están en `api.md`.
 
 La geometría 3D hereda las convenciones de la calibración. Si allí cambian, aquí hay que revisarlas.
 
@@ -27,7 +27,7 @@ Marco de OpenCV: X hacia la derecha de la imagen, Y hacia abajo, Z hacia delante
 ### 2.2 Imagen (fijada en el código 0.1.0; pendiente de verificar con la calibración)
 - `x` es la columna e `y` es la fila. El **centro del píxel de la fila `r` y la columna `c` está en `(x = c, y = r)`**: el centro del píxel superior izquierdo es `(0, 0)` y la imagen ocupa `[−0,5; w − 0,5] × [−0,5; h − 0,5]`.
 - La fijan `synthetic/deformation.py`, el dominio del speckle (`−0,5 − margen`), la integración subpíxel del render y `docs/formato_proyecto.md`. Los tests de render pasan con esta convención.
-- richelieu_calibration 2.3.0 declara que esta convención **no está fijada ni comprobada** para las esquinas de `cornerSubPix`. Hay que comprobarla allí y, con el detector de círculos, en richelieu_dic: medio píxel de diferencia es un sesgo sistemático frente al requisito de ≤ 0,01 px.
+- richelieu_calibration (copia de 2026-12-07) sigue declarando que esta convención **no está fijada ni comprobada** para las esquinas de `cornerSubPix` (P4, D17): su proyecto `.rcproj`, `coverage` y el diagnóstico usan las coordenadas tal como las da OpenCV. Hay que comprobarla allí y, con el detector de círculos, en richelieu_dic: medio píxel de diferencia es un sesgo sistemático frente al requisito de ≤ 0,01 px.
 
 ### 2.3 Marco global: cámara 1 = izquierda (heredada)
 Todo se expresa en el marco de la cámara 1, la izquierda vista desde el sistema hacia la escena. La cámara 2 queda descrita por:
@@ -38,9 +38,10 @@ X2 = R · X1 + T
 
 `R` es `(3, 3)` y `T` es `(3, 1)` en mm. Con cámaras casi paralelas se espera `T_x < 0`; `T_x > 0` indica cámaras o ficheros cruzados. En la configuración de referencia la base es ≈ 440 mm (ángulo estéreo de 25°). richelieu_dic 0.1.0 no usa todavía este marco: solo trabaja en imagen.
 
-### 2.4 Patrón de calibración de círculos (fijada por la especificación de compra)
+### 2.4 Patrón de calibración de círculos (fijada por la especificación de compra; abierta en la calibración)
 - 21 × 17 círculos de Ø 3 mm, paso 12,00 mm, placa de ≈ 300 × 250 mm. Origen de las coordenadas certificadas en la esquina superior izquierda de la placa; el primer círculo está en (30, 29) mm.
 - Marcas de Ø 6 mm: **O** en la columna 11, fila 9; **X** a 3 pasos a la derecha de O; **Y** a 2 pasos por encima de O.
+- La calibración describe el mismo diseño (D27 de su registro): rejilla de 21 × 17 círculos de Ø 3 mm, paso 12 mm, primer centro en (30, 29) mm y tres círculos de Ø 6 mm en L, en (columna, fila) = (10, 6), (10, 8) y (13, 8) contando desde 0 (equivalen a Y, O y X de arriba). Su placa real está impresa a tamaño real, verificada con calibre y pegada sobre CFRP, **no certificada**; no es la placa de ±10 µm de la especificación de compra. Allí el marco del patrón y la numeración de los círculos siguen sin definir.
 - **Abierta:** en el plano del patrón Y apunta «hacia arriba» y en el marco de cámara hacia abajo. Hay que fijar la traducción al marco de pose (`X1 = Rb·Xb + t`) y comprobar que no introduce una reflexión. El marco del tablero de ajedrez de la calibración no sirve tal cual.
 
 ### 2.5 Marco de la probeta (abierta)
@@ -90,7 +91,7 @@ Configuraciones de referencia (Etapa 0): estándar 25 px / paso 8 / ventana 7 ×
 | Ruido (desplazamiento, deformación) | Desviación típica 1σ sobre imágenes estáticas | No incluye el sesgo |
 | Sesgo subpíxel | Error medio frente a la verdad de referencia en traslación subpíxel | Se mide con sintéticas y DIC Challenge 1.0 |
 | RMS de reproyección | Heredada de la calibración | **No mide la exactitud** |
-| Error de longitud | Diferencia relativa con una barra o distancia certificada (R-C2) | Con la calibración 2.3.0 no es verificable |
+| Error de longitud | Diferencia relativa con una barra o distancia certificada (R-C2) | La escala de la calibración depende del paso tecleado (ambigüedad de ≈ 53–150 ppm en f12 con un tablero anisótropo) y las referencias disponibles no tienen incertidumbre certificada: de momento mide acuerdo, no conformidad (D-020) |
 
 Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano ≤ 0,08 px; sesgo ≤ 0,01 px; deformación ≤ 200 µε con VSG ≈ 75 px; reproyección ≤ 0,05 px; error de longitud ≤ 0,01 %. Un requisito se da por cumplido cuando el valor medido, con su incertidumbre, está por debajo del exigido.
 
@@ -101,7 +102,7 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 - **Los tests Python están en `src/tests/`** y los tests C++ en `cpp/tests/` (D-019). Lo fijan `pyproject.toml` (`testpaths`), el README y la CI. `src/tests/` no se empaqueta: `wheel.packages` solo incluye `src/richelieu_dic`.
 - La versión está en tres sitios (`CMakeLists.txt`, `pyproject.toml` y el respaldo de `__version__`) y debe coincidir.
 - Estilo: `ruff` con longitud de línea 110.
-- Cualquier cambio de API se anota en `docs/api.md` y las decisiones en `docs/decisiones.md` (aún por crear).
+- Cualquier cambio de API se anota en `docs/api.md` y las decisiones en `docs/decisiones.md`.
 
 ## 9. Puntos abiertos
 
@@ -110,4 +111,5 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 3. Ejes y origen del marco de la probeta (sección 2.5).
 4. Grados frente a radianes en el generador sintético (sección 1): pasar a radianes o aceptar la excepción por escrito.
 5. Orden de los parámetros de las funciones de forma (etapa 2).
-6. Esquema final de `.rdic.h5` (hoy 0.1) y formato de intercambio de la calibración.
+6. Esquema final de `.rdic.h5` (hoy 0.1) y cómo se intercambia la covarianza de la calibración (D7 de la calibración: decidida, no implementada).
+7. Escala absoluta y referencias de longitud frente a R-C2 (D-020, P-11).

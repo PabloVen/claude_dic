@@ -79,6 +79,8 @@ Marca cada tarea al completarla; la etapa se cierra cuando se cumple su criterio
 - [ ] Verificación de escala con longitudes de referencia
 - [ ] Corrección de extrínsecos a partir del speckle durante el ensayo
 
+Nota (2026-12-07, D-020): la calibración 2.4.1 ya exporta el `.npz` con `format_version`, pero sigue sin covarianza, con la escala ligada al paso tecleado (≈ 53–150 ppm de ambigüedad en f12 frente a un requisito de 100 ppm) y con referencias de longitud sin incertidumbre certificada. Las DMK 38UX541 no tienen dataset de calibración. Esta etapa no se puede cerrar hasta resolverlo.
+
 ### 4. Correlación estéreo y 3D
 
 - [ ] Emparejamiento izquierda-derecha con restricción epipolar y forma de segundo orden
@@ -156,6 +158,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 07-12-2026 | 1 y 3 | Copias de la calibración actualizadas en el Contexto (2.4.1, con la 2.5.0 en desarrollo; ahora también `decisiones.md`). `docs/` actualizado: `api.md` §5 (claves `format_version`, `image_set_sha256` y `richelieu_version`; limitaciones vigentes), `convenciones.md`, `decisiones.md` (D-020 propuesta y P-11) y el Plan. Conflicto señalado con R-C2 (escala y referencias de longitud). Solo documentación: sin cambios de código ni ejecución de nada |
 | 23-11-2026 | 1 | Tests Python movidos de `tests/` a `src/tests/` (D-019); actualizados `pyproject.toml`, la CI, el README y la documentación. Verificado: 36 tests pasan y 4 se omiten, con el mismo resultado que antes (Linux, Python 3.13). La CI no se ha ejecutado con la nueva ruta. Documentos de `docs/` solo en el repositorio, con `decisiones.md` nuevo; en el Contexto quedan las copias de la calibración y los SVG del patrón |
 | 22-11-2026 | 1 | Código 0.1.0 integrado en el repositorio (sin commitear). Verificado en Linux: test C++ compilado con g++ (OK) y 36 tests pytest con Python 3.13, con 4 omitidos por falta de la extensión compilada y de h5py. Sin verificar: extensión pybind11, HDF5 con h5py, CI, Windows/MSVC. ZNSSD existe en NumPy y C++, pero la comparación C++–NumPy no se ha ejecutado. Convención del centro del píxel fijada en el código (centro del píxel de la fila r y la columna c en x = c, y = r); pendiente de verificar con richelieu\_calibration. Tests en `tests/` (raíz) |
 | 15-11-2026 | 1 | Código de la etapa 1 entregado (richelieu\_dic 0.1.0). Verificado: núcleo C++ con ctest, generador sintético, 36 tests pytest. Pendiente en el PC local: compilar la extensión pybind11, probar el formato HDF5 con h5py y primera ejecución de la CI |

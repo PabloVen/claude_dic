@@ -18,7 +18,7 @@ examples/                 generar_serie_traccion.py
 docs/                     api.md, convenciones.md y formato_proyecto.md (de richelieu_dic),
                           más el Plan, la Etapa 0 e instrucciones_proyecto.md
 ```
-`docs/api.md` y `docs/convenciones.md` son los de **richelieu_dic**. Los de richelieu_calibration no están en este repositorio: viven en su propio repositorio y, como copia de solo lectura, en el Contexto del Proyecto de Claude.
+`docs/api.md` y `docs/convenciones.md` son los de **richelieu_dic**. Los de richelieu_calibration no están en este repositorio: viven en su propio repositorio y, como copia de solo lectura (de 2026-12-07), en el Contexto del Proyecto de Claude. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
 Aún por crear: `docs/decisiones.md` (registro de decisiones con fecha y motivo).
 
@@ -42,7 +42,7 @@ Detalle en `docs/convenciones.md`. Resumen:
 - Longitudes en mm, imagen en px, ángulos en radianes en el núcleo (el generador sintético usa grados: excepción abierta), deformación adimensional en el código y µε en informes.
 - Imagen: `x` = columna, `y` = fila; el centro del píxel `(fila r, columna c)` está en `(x = c, y = r)`.
 - Descripción lagrangiana: `x = X + u(X)`, `H = ∂u/∂X`, `F = I + H`. Tracción positiva.
-- Geometría 3D heredada de richelieu_calibration 2.3.0: marco global = cámara 1 = izquierda, `X2 = R·X1 + T` (se espera `T_x < 0`), Brown-Conrady `(k1, k2, p1, p2, k3)`.
+- Geometría 3D heredada de richelieu_calibration 2.4.1: marco global = cámara 1 = izquierda, `X2 = R·X1 + T` (se espera `T_x < 0`), Brown-Conrady `(k1, k2, p1, p2, k3)`.
 - ZNSSD = `2 (1 − ZNCC)`, en [0, 4].
 - Arrays del núcleo en `float64`; imágenes `uint16` sin pérdidas.
 - Reproducibilidad: sin `-ffast-math` ni `-march=native`; `/fp:precise` en MSVC; semillas explícitas.
@@ -52,9 +52,9 @@ Detalle en `docs/convenciones.md`. Resumen:
 Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08 px; sesgo subpíxel ≤ 0,01 px; deformación ≤ 200 µε con VSG ≈ 75 px; extensómetro virtual de 50 mm ≤ 50 µε; reproyección RMS ≤ 0,05 px; error de longitud ≤ 0,01 %. Detalle en `docs/Etapa 0 — Requisitos metrológicos DIC 3D.md`. El VSG se informa siempre.
 
 ## Calibración (dependencia externa)
-- richelieu_calibration es Python, con su repositorio y su API. Aquí solo se consume. Su `api.md` y su `convenciones.md` son copias de solo lectura en el Contexto del Proyecto (`claude/richelieu_calibration_*.md`); si cambian, se reemplazan por la copia nueva.
+- richelieu_calibration es Python, con su repositorio y su API. Aquí solo se consume. Su `api.md`, su `convenciones.md` y su `decisiones.md` son copias de solo lectura en el Contexto del Proyecto (`richelieu calibration *.md`, copia de 2026-12-07, versión 2.4.1 con la 2.5.0 en desarrollo); si cambian, se reemplazan por la copia nueva y se revisa `docs/`. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 - richelieu_dic 0.1.0 todavía no lee la calibración: el contrato de entrada está propuesto en `docs/api.md`, sección 5.
-- Limitaciones de la 2.3.0 que afectan a los requisitos: la escala depende del paso tecleado y no se puede verificar; no exporta covarianza; el `.npz` no tiene `format_version`; el RMS no mide exactitud; las `std_*` son formales y optimistas; el flujo completo exige la GUI.
+- Limitaciones de la calibración que afectan a los requisitos (D-020): la escala depende del paso tecleado (≈ 53–150 ppm de ambigüedad en f12 frente a R-C2 ≤ 100 ppm); la covarianza está decidida pero no se exporta; el `.npz` ya tiene `format_version = 1` desde la 2.4.0; el RMS no mide exactitud; las `std_*` son formales y optimistas; las referencias de longitud (cruz PONTOS de 2012, placa impresa) no tienen incertidumbre certificada; las DMK 38UX541 no tienen dataset; la convención del centro del píxel sigue abierta.
 - Sus datos de prueba (tablero de ajedrez 9 × 7, 2448 × 2048 px) no son los de este sistema (círculos 21 × 17, 4504 × 4504 px). Falta el detector de dianas circulares.
 
 ## Reglas

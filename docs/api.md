@@ -1,8 +1,8 @@
 # API pública de richelieu_dic
 
-**Versión documentada:** 0.1.0 (código del repositorio, leído completo) · **Fecha:** 2026-11-22 · **Original:** `docs/api.md` del repositorio; la copia va al Contexto del Proyecto (`claude/api.md`).
+**Versión documentada:** 0.1.0 (código del repositorio, leído completo) · **Fecha:** 2026-12-07 · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
-La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia de solo lectura está en el Contexto (`claude/richelieu_calibration_api.md`) y no se edita aquí.
+La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia de solo lectura (2026-12-07; versión 2.4.1, con la 2.5.0 en desarrollo) está en el Contexto (`richelieu calibration api.md`) y no se edita aquí. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
 ## 0. Qué está comprobado y qué no
 
@@ -149,7 +149,7 @@ Observaciones por lectura del código, sin ejecutar (sin h5py):
 
 ## 5. Entrada desde richelieu_calibration (contrato propuesto; no implementado)
 
-richelieu_dic 0.1.0 **no lee** todavía el `.npz` de calibración. Con la 2.3.0, las claves necesarias para triangular son:
+richelieu_dic 0.1.0 **no lee** todavía el `.npz` de calibración. Referencia: richelieu_calibration 2.4.1, con la 2.5.0 en desarrollo (copia de solo lectura de 2026-12-07 en el Contexto; si hay duda, manda `docs/` del proyecto Fotogrametría Calibración). Las claves necesarias para triangular no han cambiado de nombre, forma ni valor desde la 2.3.0:
 
 | Clave | Forma | Unidad | Nota |
 |---|---|---|---|
@@ -158,10 +158,20 @@ richelieu_dic 0.1.0 **no lee** todavía el `.npz` de calibración. Con la 2.3.0,
 | `R` | `(3, 3)` | — | `X2 = R·X1 + T`, marco de la cámara 1 (izquierda) |
 | `T` | `(3, 1)` | mm | Se espera `T_x < 0` |
 | `image_size` | `(2,)` int32 | px | `(ancho, alto)` |
+| `format_version` | escalar int32 | — | Nuevo en la 2.4.0: vale `1`. Si falta, el fichero es anterior a la 2.4.0 |
+| `image_set_sha256` | escalar str | — | Nuevo en la 2.4.0: huella del conjunto de pares usado en el ajuste estéreo |
+| `richelieu_version` | escalar str | — | Versión de la aplicación, **no** del formato |
 
-Condiciones propuestas: cargar con `allow_pickle=False`, rechazar si falta una clave, avisar si `T_x > 0` y guardar la calibración leída en `/calibration` (R-D4).
+Condiciones propuestas: cargar con `allow_pickle=False`, rechazar si falta una clave o si `format_version` no es `1`, avisar si `T_x > 0` y guardar la calibración leída en `/calibration` junto con `richelieu_version`, `format_version` e `image_set_sha256` para trazarla (R-D4). La calibración solo exporta el `.npz` con el estéreo calculado con la configuración actual; hasta la 2.3.0 podía escribir arrays de objeto que `np.load` rechaza.
 
-Lo que la 2.3.0 no da y la etapa 3 debe resolver antes de la 4: `format_version`, covarianza (R-C6), incertidumbre real (las `std_*` son formales) y escala verificable (R-C2).
+Además, la calibración guarda su proyecto en `.rcproj` (JSON, esquema 1, API pública desde la 2.4.0). richelieu_dic no lo lee: el contrato de entrada es el `.npz`.
+
+Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (ver D-020):
+- **Covarianza (R-C6):** decidida (D7: submatriz de cámara 24 × 24 con formato versionado) pero no implementada; el `.npz` solo guarda desviaciones típicas formales (`std_*`), que son optimistas.
+- **Escala verificable (R-C2):** la escala depende del paso tecleado y, con un tablero anisótropo, hay una ambigüedad de ≈ 53–150 ppm en f12; el requisito es ≤ 100 ppm.
+- **Incertidumbre de las referencias de longitud:** la cruz PONTOS no tiene incertidumbre certificada (certificado de 2012) y el patrón de círculos de la calibración está impreso y verificado con calibre, no certificado.
+- **Sistema de cámaras:** las DMK 38UX541 (las de DIC, sistema B) no tienen todavía ningún dataset en la calibración; sus parámetros en píxeles se fijaron con las DFK 33GX264e (sistema A).
+- **Convención del píxel:** la calibración no ha fijado si el centro del píxel superior izquierdo es `(0, 0)` o `(0,5; 0,5)` en `cornerSubPix` (P4, D17).
 
 ## 6. Compilación y entrega
 
@@ -175,7 +185,7 @@ Lo que la 2.3.0 no da y la etapa 3 debe resolver antes de la 4: `format_version`
 1. Compilar la extensión y ejecutar los 40 tests completos en Windows; probar `Project` con h5py.
 2. Primera ejecución de la CI.
 3. Confirmar la definición de «API pública» (sección 1).
-4. Lector de calibración y formato de intercambio versionado, con covarianza (sección 5).
+4. Lector del `.npz` de la calibración (con `format_version`) y, cuando exista, de su covarianza (sección 5).
 5. Guardar el patrón de speckle (o todos sus parámetros) con la verdad de referencia.
 6. Comprobar el desajuste de longitudes en `append_frames` (sección 4.2).
 7. Funciones de la etapa 2 y siguientes (IC-GN, interpolación, estéreo, deformaciones): sin implementar.
@@ -185,3 +195,4 @@ Lo que la 2.3.0 no da y la etapa 3 debe resolver antes de la 4: `format_version`
 | Fecha | Versión | Cambio |
 |---|---|---|
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
+| 2026-12-07 | 0.1.0 | Sin cambios de código. Sección 5 actualizada con la calibración 2.4.1: claves `format_version`, `image_set_sha256` y `richelieu_version`, `.rcproj` y limitaciones vigentes (D-020) |

@@ -12,17 +12,22 @@ STACK Y ENTORNO
 
 DOCUMENTOS
 - Repositorio claude_dic, carpeta docs/ (originales): api.md (API propia de richelieu_dic), convenciones.md, decisiones.md (registro D-NNN y pendientes P-N), formato_proyecto.md, Etapa 0 — Requisitos metrológicos DIC 3D.md, Plan de desarrollo — Aplicación DIC 3D.md e instrucciones_proyecto.md. También CLAUDE.md en la raíz.
-- Contexto del Proyecto (claude/): solo las copias de solo lectura de richelieu_calibration v2.3.0 (richelieu_calibration_api.md y richelieu_calibration_convenciones.md) y los dos SVG del patrón de calibración (patron_calibracion_300x250_plano.svg y _produccion.svg). Los documentos de richelieu_dic ya no están en el Contexto.
-- richelieu_calibration (Python, repositorio aparte) es una dependencia externa: no se edita aquí. Si sus convenciones cambian, se revisa docs/convenciones.md.
+- Contexto del Proyecto: solo copias. Tres copias de solo lectura de richelieu_calibration, hechas el 2026-12-07 (versión 2.4.1, con la 2.5.0 en desarrollo): richelieu calibration api.md, richelieu calibration convenciones.md y richelieu calibration decisiones.md. En claude/, los dos SVG del patrón de calibración (patron_calibracion_300x250_plano.svg y _produccion.svg). Los documentos de richelieu_dic no están en el Contexto.
+- Si hay duda sobre la calibración, la referencia es docs/ del proyecto Fotogrametría Calibración, no la copia: la copia puede estar desfasada.
+- richelieu_calibration (Python, repositorio aparte) es una dependencia externa: no se edita aquí. Si sus convenciones cambian, se reemplaza la copia y se revisa docs/convenciones.md.
 - Las sesiones con el repositorio conectado (app de escritorio) leen docs/ directamente. Si una sesión no tiene el repositorio (web, móvil) y necesita un documento de docs/, pídelo al usuario en lugar de suponer su contenido.
 
 CONVENCIONES (compatibles con la calibración)
 - mm en el espacio, px en imagen, µε en informes (deformación adimensional en el código). Ángulos en radianes en el núcleo, grados solo en la GUI (excepción abierta: el generador sintético usa grados).
 - Marco global = cámara 1 = izquierda; X2 = R·X1 + T (T en mm, se espera T_x < 0). Distorsión Brown-Conrady (k1, k2, p1, p2, k3).
-- Imagen: el centro del píxel (fila r, columna c) está en (x = c, y = r); pendiente de verificar con la calibración.
+- Imagen: el centro del píxel (fila r, columna c) está en (x = c, y = r); pendiente de verificar con la calibración, que tampoco la tiene fijada para cornerSubPix (P4, D17).
 - Cinemática lagrangiana: x = X + u(X), H = ∂u/∂X, F = I + H; tensores Green-Lagrange, Hencky e ingenieril, tracción positiva. ZNSSD = 2(1 − ZNCC) en [0, 4].
 - Imágenes uint16 sin pérdidas (12 bit); nunca 8 bit.
 - Reproducibilidad: sin -ffast-math ni -march=native (/fp:precise en MSVC, -fno-fast-math en el resto), semillas explícitas, sumas compensadas.
+
+CALIBRACIÓN (dependencia externa; copia del 2026-12-07)
+- richelieu_dic consume el .npz (format_version = 1, image_set_sha256); no lee el .rcproj.
+- Pendiente en la calibración: covarianza decidida pero no exportada; escala ligada al paso tecleado (≈ 53–150 ppm de ambigüedad en f12 frente al requisito de 100 ppm); cruz PONTOS (certificado de 2012) y placa impresa sin incertidumbre certificada; las DMK 38UX541 no tienen dataset. Aviso: choca con R-C2 (D-020, P-11).
 
 REQUISITOS CLAVE (ruido 1σ sobre imágenes estáticas)
 - Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08 px equivalentes; sesgo subpíxel ≤ 0,01 px.
@@ -44,7 +49,7 @@ USUARIO
 
 PLAN
 - Etapas: 0 especificación · 1 infraestructura y generador sintético · 2 núcleo 2D IC-GN · 3 calibración · 4 estéreo · 5 deformaciones · 6 robustez · 7 rendimiento · 8 adquisición · 9 GUI · 10 validación e incertidumbre (GUM).
-- Estado (23-11-2026): etapa 0 completada; etapa 1 en curso con el código 0.1.0 (ZNSSD/ZNCC en C++ y NumPy, generador sintético, formato HDF5 0.1, CI). Verificado en Linux: test C++ con g++ y 36 tests pytest (4 omitidos). Sin verificar: extensión pybind11, HDF5 con h5py, CI, Windows/MSVC.
+- Estado (07-12-2026): etapa 0 completada; etapa 1 en curso con el código 0.1.0, sin cambios de código desde el 23-11-2026 (ZNSSD/ZNCC en C++ y NumPy, generador sintético, formato HDF5 0.1, CI). Verificado en Linux: test C++ con g++ y 36 tests pytest (4 omitidos). Sin verificar: extensión pybind11, HDF5 con h5py, CI, Windows/MSVC.
 - Plan y seguimiento: https://claude.ai/artifact/3d4XdC89T5PiDoEqH3oZ7H · Requisitos de la etapa 0: https://claude.ai/artifact/C7uTCCYmd5T2KZ9PWNQ4x8
 
 REGLAS

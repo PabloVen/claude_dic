@@ -245,7 +245,7 @@ Un requisito se da por cumplido cuando el valor medido, con su incertidumbre, es
 
 ## Decisiones tomadas
 
-Respuestas del 14-11-2026 a las preguntas abiertas. El registro completo de decisiones del proyecto está en `docs/decisiones.md` (copia en `claude/decisiones.md`).
+Respuestas del 14-11-2026 a las preguntas abiertas. El registro completo de decisiones del proyecto está en `docs/decisiones.md` (solo en `docs/`).
 
 | Tema | Decisión |
 | --- | --- |
