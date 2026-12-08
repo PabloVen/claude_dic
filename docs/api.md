@@ -132,7 +132,7 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
 | `Project.open(path, mode="r")` | `ValueError` si no es un proyecto de richelieu_dic o si la versión mayor del formato difiere. **Para escribir hay que pasar `mode="r+"`** |
 | `close()`, gestor de contexto | |
 | `add_camera(name, **attrs)` | Grupo de cámara con atributos libres |
-| `append_frames(camera, frames, timestamps=None)` | `(N, H, W)` o `(H, W)`, `uint16`. `KeyError` si la cámara no está registrada; `TypeError` si no es `uint16`; `ValueError` si el tamaño difiere de la serie. Sin marcas de tiempo se guarda NaN |
+| `append_frames(camera, frames, timestamps=None)` | `(N, H, W)` o `(H, W)`, `uint16`. `KeyError` si la cámara no está registrada; `TypeError` si no es `uint16`; `ValueError` si `frames` no tiene 2 o 3 dimensiones, si el tamaño difiere de la serie o si `timestamps` no tiene forma `(N,)` o no es convertible a `float64`. Sin marcas de tiempo se guarda NaN. Todo se valida antes de escribir: tras una excepción el fichero queda como estaba (D-024) |
 | `n_frames(camera)`, `frame(camera, index)` | |
 | `set_signal(name, values, unit, time=None)` | Señal de la máquina; sustituye la anterior del mismo nombre |
 | `set_ground_truth(frame_index, deformation, generator)` | Diccionarios guardados como JSON |
@@ -141,8 +141,8 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
 
 Constantes: `FORMAT_NAME = "richelieu_dic"`, `FORMAT_VERSION = "0.1"`.
 
-Observaciones por lectura del código, sin ejecutar (sin h5py):
-- `append_frames` escribe las imágenes antes que las marcas de tiempo. Si `timestamps` tiene longitud distinta de `N`, h5py fallará con las imágenes ya añadidas y la serie de tiempos desajustada.
+Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.0 desde el 2026-12-08, T-05):
+- Resuelto (T-06, D-024): `append_frames` escribía las imágenes antes de comprobar `timestamps`; una longitud distinta de `N` dejaba la serie de tiempos desajustada y un escalar se repetía en las `N` imágenes.
 - La compatibilidad solo compara la versión mayor del formato; con la mayor en 0, cualquier `0.y` se abre.
 - El grupo `/calibration` se crea vacío; no hay lectura ni escritura de calibración en 0.1.0.
 - `new_result` numera contando los grupos existentes; borrar uno puede repetir un número.
@@ -195,5 +195,6 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 | Fecha | Versión | Cambio |
 |---|---|---|
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
+| 2026-12-08 | 0.1.0 | `Project.append_frames` (D-024): `timestamps` debe tener forma `(N,)` y ser convertible a `float64`, y `frames` 2 o 3 dimensiones; si no, `ValueError` antes de escribir nada. Antes un escalar se repetía en todas las imágenes y una longitud errónea dejaba el fichero incoherente (sección 4.2) |
 | 2026-12-08 | 0.1.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
 | 2026-12-07 | 0.1.0 | Sin cambios de código. Sección 5 actualizada con la calibración 2.4.1: claves `format_version`, `image_set_sha256` y `richelieu_version`, `.rcproj` y limitaciones vigentes (D-020) |

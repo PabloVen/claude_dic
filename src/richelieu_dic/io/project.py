@@ -98,16 +98,34 @@ class Project:
             g.attrs[k] = v
 
     def append_frames(self, camera: str, frames, timestamps=None) -> None:
-        """Añade imágenes (N, H, W) o (H, W) uint16 sin pérdidas a /images/<camera>."""
+        """Añade imágenes (N, H, W) o (H, W) uint16 sin pérdidas a /images/<camera>.
+
+        ``timestamps``: ``None`` (se guarda NaN) o un array de forma ``(N,)`` convertible a
+        ``float64``. Todas las entradas se validan antes de tocar el fichero: si algo no cuadra
+        se lanza la excepción y el proyecto queda como estaba (D-024).
+        """
         if camera not in self.f["cameras"]:
             raise KeyError(f"cámara no registrada: {camera}")
         frames = np.asarray(frames)
         if frames.ndim == 2:
             frames = frames[None]
+        if frames.ndim != 3:
+            raise ValueError(f"las imágenes deben ser (N, H, W) o (H, W); forma recibida {frames.shape}")
         if frames.dtype != np.uint16:
             raise TypeError("las imágenes se guardan como uint16 (R-D1)")
         n, h, w = frames.shape
+        if timestamps is None:
+            ts_new = np.full(n, np.nan)
+        else:
+            try:
+                ts_new = np.asarray(timestamps, dtype=np.float64)
+            except (TypeError, ValueError) as e:
+                raise ValueError("timestamps debe ser convertible a float64") from e
+            if ts_new.shape != (n,):
+                raise ValueError(f"timestamps debe tener forma ({n},); forma recibida {ts_new.shape}")
         g = self.f["images"]
+        if camera in g and g[camera].shape[1:] != (h, w):
+            raise ValueError("tamaño de imagen distinto al de la serie existente")
         if camera not in g:
             g.create_dataset(
                 camera, shape=(0, h, w), maxshape=(None, h, w), dtype=np.uint16,
@@ -115,14 +133,12 @@ class Project:
             )
             g.create_dataset(f"{camera}_timestamps", shape=(0,), maxshape=(None,), dtype=np.float64)
         ds = g[camera]
-        if ds.shape[1:] != (h, w):
-            raise ValueError("tamaño de imagen distinto al de la serie existente")
         k = ds.shape[0]
         ds.resize(k + n, axis=0)
         ds[k:] = frames
         ts = g[f"{camera}_timestamps"]
         ts.resize(k + n, axis=0)
-        ts[k:] = np.full(n, np.nan) if timestamps is None else np.asarray(timestamps, dtype=np.float64)
+        ts[k:] = ts_new
 
     def n_frames(self, camera: str) -> int:
         return int(self.f["images"][camera].shape[0]) if camera in self.f["images"] else 0

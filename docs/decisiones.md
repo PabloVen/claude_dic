@@ -51,6 +51,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-021 | Visual Studio 2026 (MSVC 14.52) como compilador de referencia en Windows | 1 | Vigente |
 | D-022 | Instalación editable: repetir `pip install -e` tras cambiar C++; CMake ≥ 4.2 en `pyproject.toml` | 1 | Vigente |
 | D-023 | ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos | 1 | Vigente |
+| D-024 | `append_frames` valida todo antes de escribir; `timestamps` con forma `(N,)` | 1 | Vigente |
 
 ---
 
@@ -323,6 +324,18 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Consecuencias:** sin cambios de código; `docs/api.md` §2 lo describe.
 - **Verificación (T-04, 2026-12-08):** `test_reference_accepts_different_shapes`, `test_cpp_accepts_different_shapes` (formas `(4, 4)`/`(16,)`, `(16,)`/`(2, 8)`, `(2, 2, 4)`/`(4, 4)`: igualdad exacta con los arrays aplanados y C++ igual a la referencia con `rel=1e-12`) y `test_size_mismatch_rejected_everywhere` (`ValueError` en las tres versiones). Windows: 63 tests pasan con `RDIC_REQUIRE_CORE=1`.
 
+## D-024 · `append_frames` valida todo antes de escribir; `timestamps` con forma `(N,)`
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente (resuelve P-10)
+- **Contexto:** `Project.append_frames` ampliaba y escribía `/images/<cam>` antes de comprobar `timestamps`. Con una longitud distinta de `N`, h5py fallaba con las imágenes ya añadidas y `<cam>_timestamps` desajustado; un escalar o una lista de longitud 1 se repetía en las `N` imágenes sin error. Un fichero así incumple R-D4 (trazabilidad).
+- **Decisión:**
+  - Todas las entradas se validan antes de tocar el fichero; si algo no cuadra, se lanza la excepción y el proyecto queda como estaba (tampoco se crean los datasets de una cámara nueva).
+  - `timestamps` es `None` (se guarda NaN) o un array de forma exactamente `(N,)` convertible a `float64`; si no, `ValueError`. Un escalar se rechaza aunque `N = 1`.
+  - `frames` debe tener 2 o 3 dimensiones (`ValueError` con un mensaje claro, en lugar del error de desempaquetado).
+- **Alternativas descartadas:** escribir y deshacer si falla (más complejo y no cubre un fallo a medias de h5py); repetir un escalar en todas las imágenes (oculta errores del llamador).
+- **Consecuencias:** cambio de comportamiento con entradas erróneas, anotado en `docs/api.md` §4.2 y §8. Las llamadas correctas no cambian. Un fallo de E/S de HDF5 a mitad de escritura sigue sin estar cubierto.
+- **Verificación (T-06, 2026-12-08):** `test_append_frames_bad_timestamps_leave_file_unchanged` (longitud 1 y 3, forma `(1, 2)`, escalar y texto, tras 2 imágenes: `ValueError`, `n_frames == 2`, 2 marcas de tiempo e imágenes intactas tras reabrir), `test_append_frames_bad_timestamps_on_first_append_create_nothing` y `test_append_frames_without_timestamps_stores_nan`. Los 6 primeros fallaban con el código anterior. Windows: 70 tests pasan con `RDIC_REQUIRE_CORE=1`.
+
 ---
 
 ## Pendientes de decisión
@@ -338,5 +351,5 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | P-7 | Guardar el patrón de speckle completo con la verdad de referencia | Etapa 2 | `api.md` §3.4 |
 | P-8 | Proveedor del patrón de calibración y de la barra | Compra antes de fin de mes | D-012 |
 | P-9 | Valores reales de ruido de las DMK 38UX541 (caracterización tipo EMVA 1288) | Etapa 2 (validación con sintéticas realistas) | D-014 |
-| P-10 | Comportamiento de `append_frames` cuando `timestamps` no tiene la misma longitud que las imágenes | Antes de la etapa 8 | `api.md` §4.2 |
+| ~~P-10~~ | Comportamiento de `append_frames` cuando `timestamps` no tiene la misma longitud que las imágenes. **Resuelto por D-024** | Antes de la etapa 8 | `api.md` §4.2 |
 | P-11 | Cómo cumplir R-C2 con la escala de la calibración (paso tecleado, referencias sin incertidumbre certificada) y confirmar D-020 | Etapa 3 | D-020, `api.md` §5 |

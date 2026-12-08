@@ -50,3 +50,58 @@ def test_project_rejects_non_uint16(tmp_path):
         p.add_camera("cam0")
         with pytest.raises(TypeError):
             p.append_frames("cam0", np.zeros((2, 4, 4)))
+
+
+# ---- append_frames atómico ante timestamps erróneos (T-06, D-024) ----
+
+BAD_TIMESTAMPS = [
+    [0.0],  # longitud 1 para 2 imágenes
+    [0.0, 1.0, 2.0],  # longitud 3
+    [[0.0, 1.0]],  # forma (1, 2)
+    0.0,  # escalar
+    ["a", "b"],  # no convertible a float64
+]
+
+
+@pytest.mark.parametrize("bad", BAD_TIMESTAMPS)
+def test_append_frames_bad_timestamps_leave_file_unchanged(tmp_path, bad):
+    pytest.importorskip("h5py")
+    from richelieu_dic.io import Project
+
+    path = tmp_path / "p.rdic.h5"
+    frames = np.random.default_rng(2).integers(0, 4096, size=(4, 16, 24), dtype=np.uint16)
+    with Project.create(path) as p:
+        p.add_camera("cam0")
+        p.append_frames("cam0", frames[:2], timestamps=[0.0, 0.5])
+        with pytest.raises(ValueError):
+            p.append_frames("cam0", frames[2:], timestamps=bad)
+        assert p.n_frames("cam0") == 2
+        assert p.f["images/cam0_timestamps"].shape == (2,)
+    with Project.open(path) as p:
+        assert p.n_frames("cam0") == 2
+        assert p.f["images/cam0_timestamps"][:].tolist() == [0.0, 0.5]
+        assert np.array_equal(p.f["images/cam0"][:], frames[:2])
+
+
+def test_append_frames_bad_timestamps_on_first_append_create_nothing(tmp_path):
+    pytest.importorskip("h5py")
+    from richelieu_dic.io import Project
+
+    frames = np.zeros((2, 8, 8), dtype=np.uint16)
+    with Project.create(tmp_path / "p.rdic.h5") as p:
+        p.add_camera("cam0")
+        with pytest.raises(ValueError):
+            p.append_frames("cam0", frames, timestamps=[0.0])
+        assert p.n_frames("cam0") == 0
+        assert "cam0" not in p.f["images"] and "cam0_timestamps" not in p.f["images"]
+
+
+def test_append_frames_without_timestamps_stores_nan(tmp_path):
+    pytest.importorskip("h5py")
+    from richelieu_dic.io import Project
+
+    with Project.create(tmp_path / "p.rdic.h5") as p:
+        p.add_camera("cam0")
+        p.append_frames("cam0", np.zeros((3, 8, 8), dtype=np.uint16))
+        assert np.isnan(p.f["images/cam0_timestamps"][:]).all()
+        assert p.f["images/cam0_timestamps"].shape == (3,)

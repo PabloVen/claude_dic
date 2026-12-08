@@ -6,7 +6,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta
 `Plan de desarrollo — Aplicación DIC 3D.md`, cuyo criterio de salida es «Compilación, tests y CI funcionando».
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md` (R-D5 se verifica por primera vez en esta etapa).
-- Decisiones: `decisiones.md` (D-001 a D-023; pendientes P-1 a P-11).
+- Decisiones: `decisiones.md` (D-001 a D-024; pendientes P-1 a P-11).
 - API: `api.md` (§0 «Qué está comprobado», §4.2 `Project`, §8 registro de cambios).
 - Formato: `formato_proyecto.md`.
 
@@ -56,7 +56,7 @@ porque la etapa 2 amplía la API de `synthetic` y de `core`.
 ## 4. Decisiones previas del usuario
 
 Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada nueva en `decisiones.md`
-(la siguiente libre es D-024).
+(la siguiente libre es D-025).
 
 | ID | Cuestión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
@@ -113,12 +113,12 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 
 ### Bloque C — Formato HDF5
 
-#### [ ] T-05 · `Project` con h5py
+#### [x] T-05 · `Project` con h5py
 - **Cubre:** C-4 · **Depende de:** T-02 (entorno con h5py).
 - **Ficheros:** ninguno si pasa; `src/richelieu_dic/io/project.py` si falla.
 - **Aceptación:** `test_project_roundtrip` y `test_project_rejects_non_uint16` pasan en Windows y Linux.
 
-#### [ ] T-06 · `append_frames` atómico ante `timestamps` erróneos (resuelve P-10)
+#### [x] T-06 · `append_frames` atómico ante `timestamps` erróneos (resuelve P-10)
 - **Cubre:** C-4 · **Depende de:** T-05.
 - **Ficheros:** `src/richelieu_dic/io/project.py`, `src/tests/test_io.py`, `docs/api.md` §4.2 y §8, `docs/decisiones.md` (P-10 pasa a entrada D-NNN).
 - **Problema:** `append_frames` amplía y escribe `/images/<cam>` antes de comprobar `timestamps`; si su longitud no es `N`, el fichero queda con más imágenes que marcas de tiempo.
@@ -249,6 +249,8 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-06 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0, HDF5 2.0.0 | Tests escritos antes del cambio: 6 de 8 fallaban (`DID NOT RAISE` incluido: un escalar o una lista de longitud 1 se repetía en las N imágenes). `append_frames` valida `frames` y `timestamps` (forma `(N,)`, `float64`) antes de escribir (D-024, resuelve P-10). `RDIC_REQUIRE_CORE=1 pytest -ra`: `70 passed`, 0 omitidos. `ruff` en `project.py`: 2 avisos UP037 previos (comillas en `-> "Project"`), para T-11 | Linux en la CI |
+| 08-12-2026 | T-05 | C-4 (Windows) | Windows 11, h5py 3.16.0, HDF5 2.0.0, NumPy 2.4.6 | Sin cambios: `test_project_roundtrip` y `test_project_rejects_non_uint16` pasan (`test_io.py`: 4 passed, con `RDIC_REQUIRE_CORE=1`) | Linux en la CI |
 | 08-12-2026 | T-04 | C-3 (Windows) | Windows 11, Python 3.11.9, extensión de T-02 | DE-4 → D-023: se aceptan formas distintas con igual número de elementos; sin cambios de código. Tests nuevos en `test_core.py` (18): referencia y C++ dan con `(4, 4)` frente a `(16,)` (y otros dos pares) exactamente el mismo valor que con los arrays aplanados, C++ igual a la referencia con `rel=1e-12`; tamaños distintos lanzan `ValueError` en la referencia, en `core.znssd`/`zncc` y en `_core`. `RDIC_REQUIRE_CORE=1 pytest -ra`: `63 passed`, 0 omitidos. `ruff` sin errores. `api.md` §2 y §8 | Linux en la CI |
 | 08-12-2026 | T-03 | C-3 (Windows) | Windows 11, Python 3.11.9, NumPy 2.4.6, h5py 3.16.0, pytest 9.2.0, extensión de T-02 | `src/tests/conftest.py`: con `RDIC_REQUIRE_CORE=1` la sesión termina con `pytest.exit` (código 4) si `HAVE_CORE` es `False` o falta h5py. `src/tests/test_require_core.py` (5 tests, en subproceso): falla con extensión, h5py o ambos ausentes; sin la variable o con `0`, pasa. `RDIC_REQUIRE_CORE=1 pytest -ra`: `45 passed`, 0 omitidos; `test_cpp_matches_reference` pasa con `rel=1e-12`. Prueba manual con `HAVE_CORE=False`: salida 4, `RDIC_REQUIRE_CORE=1 y falta: extensión C++ richelieu_dic._core (HAVE_CORE = False)`. `ruff` sin errores en los dos ficheros nuevos | C-3 en Linux pendiente (CI, T-11/T-12). La CI aún no define la variable (T-11) |
 | 08-12-2026 | T-02 | C-2 | Windows 11, venv limpio con Python 3.11.9, scikit-build-core 1.1.2, pybind11 3.1.0, CMake 4.5.1 (PyPI), MSVC 19.52.37029 | Primer intento fallido: scikit-build-core usó el CMake 3.31.1 del sistema (`Building for: NMake Makefiles`, `CMAKE_CXX_COMPILER not set`). Con `cmake.version = ">=4.2"` (D-022): `module.cpp` con `/fp:precise`, `0 Advertencia(s)`. Comando de C-2: `True 0.1.0`; `__version__` = `0.1.0`; `.pyd` en `.venv\Lib\site-packages
