@@ -6,7 +6,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta
 `Plan de desarrollo — Aplicación DIC 3D.md`, cuyo criterio de salida es «Compilación, tests y CI funcionando».
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md` (R-D5 se verifica por primera vez en esta etapa).
-- Decisiones: `decisiones.md` (D-001 a D-026; pendientes P-1 a P-11).
+- Decisiones: `decisiones.md` (D-001 a D-027; pendientes P-1 a P-11).
 - API: `api.md` (§0 «Qué está comprobado», §4.2 `Project`, §8 registro de cambios).
 - Formato: `formato_proyecto.md`.
 
@@ -56,7 +56,7 @@ porque la etapa 2 amplía la API de `synthetic` y de `core`.
 ## 4. Decisiones previas del usuario
 
 Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada nueva en `decisiones.md`
-(la siguiente libre es D-027).
+(la siguiente libre es D-028).
 
 | ID | Cuestión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
@@ -65,7 +65,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 | DE-3 | Modo de instalación editable con C++ (**decidida: D-022**, repetir `pip install -e`) | Repetir `pip install -e ".[dev]"` tras cada cambio C++ (lo que ya dice `CLAUDE.md`). Alternativa: `editable.rebuild = true` con `--no-build-isolation`, más rápido pero exige tener las dependencias de compilación en el entorno | T-02 |
 | DE-4 | Forma de las entradas de `_core.znssd`/`zncc`: hoy solo se comprueba el número de elementos (**decidida: D-023**, aceptar formas distintas) | Aceptar formas distintas con igual número de elementos (como la referencia NumPy, que aplana) y fijarlo con un test y en `api.md` | T-04 |
 | DE-5 | P-1: grados o radianes en el generador sintético (**decidida: D-026**, radianes) | Radianes (D-018): `Affine.from_strain(..., rotation=...)` y `Affine.rotation(angle, ...)`, sin alias en grados (no hay usuarios externos) | T-13 |
-| DE-6 | P-6: qué cuenta como API pública | Confirmar la propuesta de `api.md` §1 | T-14 |
+| DE-6 | P-6: qué cuenta como API pública (**decidida: D-027**, se confirma con dos precisiones) | Confirmar la propuesta de `api.md` §1 | T-14 |
 | DE-7 | Versión al cerrar la etapa | 0.2.0 si entran cambios de API (T-06, T-07, T-13); 0.1.1 si no | T-15 |
 
 ## 5. Tareas
@@ -181,7 +181,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 - **Ficheros:** `src/richelieu_dic/synthetic/deformation.py` (`Affine.from_strain(rotation_deg=...)`, `Affine.rotation(angle_deg)`), `src/tests/test_deformation.py`, `src/tests/test_render.py`, `examples/generar_serie_traccion.py` (si los usa), `docs/api.md` §3.3 y §8, `docs/convenciones.md` §1, `docs/decisiones.md` (D-018 sin excepción abierta; nueva entrada), `CLAUDE.md` (Convenciones).
 - **Aceptación:** no queda ningún parámetro `*_deg` en `src/` ni `examples/` (`grep -rn "_deg" src examples` vacío); test de equivalencia: `Affine.rotation(np.pi / 2)` gira `(1, 0)` a `(0, 1)` respecto al centro; `describe()` y `deformation_from_dict` siguen haciendo el viaje de ida y vuelta.
 
-#### [ ] T-14 · Definición de API pública (resuelve P-6) **[usuario: DE-6]**
+#### [x] T-14 · Definición de API pública (resuelve P-6) **[usuario: DE-6]**
 - **Depende de:** DE-6.
 - **Ficheros:** `docs/api.md` §1, `docs/decisiones.md`.
 - **Aceptación:** §1 deja de decir «propuesta, por confirmar»; nueva entrada D-NNN; P-6 marcado como resuelto.
@@ -249,6 +249,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-14 | — | — | DE-6 → D-027: se confirma `api.md` §1 con dos precisiones (`core` es un módulo: cuentan sus nombres sin `_` inicial; `FORMAT_NAME`/`FORMAT_VERSION` de `io.project` no son API). §1 deja de decir «propuesta, por confirmar»; P-6 resuelto; fila en `api.md` §8 | — |
 | 08-12-2026 | T-13 | — (coherencia con D-018) | Windows 11, Python 3.11.9 | DE-5 → D-026. `Affine.from_strain(rotation=...)` y `Affine.rotation(angle)` en radianes, sin alias. 3 tests nuevos escritos antes (fallaban); los existentes pasan los mismos ángulos con `np.deg2rad`. `grep -rn "_deg" src examples` vacío. `RDIC_REQUIRE_CORE=1 pytest -ra`: `82 passed`, 0 omitidos; `ruff` sin avisos; `examples/generar_serie_traccion.py --size 128` funciona. `api.md` §3.3 y §8, `convenciones.md` §1 y §9, D-018 y P-1, `CLAUDE.md` | CI con este cambio (próximo push) |
 | 08-12-2026 | T-12 | C-5, C-6 (Linux y Windows) | GitHub Actions, run #7, commit `77e0da1`: https://github.com/PabloVen/claude_dic/actions/runs/48004981388 | **Success** en 2 min 34 s, 11 jobs. Python (`RDIC_REQUIRE_CORE=1`): `79 passed`, 0 omitidos en los 8 jobs: Ubuntu con 3.10.22, 3.11.18, 3.12.16 y 3.13.18; Windows con 3.10.11, 3.11.9, 3.12.10 y 3.13.17 (incluye `test_reproducibility.py`). C++ Windows: `Visual Studio 18 2026`, MSVC 19.52.37029 (el mismo que en local, D-021), sin avisos C4xxx, `ctest` 1/1. C++ Ubuntu: compila y `ctest` 1/1. `ruff`: `All checks passed!`. Avisos no bloqueantes: Node.js 20 obsoleto en `actions/checkout@v4` y `actions/setup-python@v5`; `CMAKE_BUILD_TYPE` sin usar con el generador multiconfiguración de VS | Subir de versión mayor `checkout`/`setup-python` cuando haga falta. Los avisos de Ubuntu (g++) no se han revisado línea a línea |
 | 08-12-2026 | T-10 | C-5 | GitHub, `origin` = `github.com/PabloVen/claude_dic` (privado), rama `main` | El remoto ya existía y el usuario había subido hasta `1f2661d`; `git push origin main` sube `1f2661d..77e0da1`. Actions arranca solo con cada push: runs #1 a #7, todos en verde (los #1 a #6 con el `ci.yml` anterior). `.gitignore` excluye `build/`, `salida/` y `datasets/` | — |

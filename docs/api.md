@@ -18,16 +18,18 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 | CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde (2026-12-08, run #7, commit `77e0da1`): C++ y Python en Ubuntu y Windows, Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, 79 tests sin omitidos en cada job, `ruff` sin avisos |
 | Windows, Visual Studio 2026 (D-021), `/fp:precise` | Núcleo C++ y `ctest` compilados con `/W4 /permissive- /fp:precise` (T-01). Extensión y tests Python **no probados** |
 
-## 1. Qué cuenta como API pública (propuesta, por confirmar)
+## 1. Qué cuenta como API pública (D-027)
 
 Cualquier cambio en ella se anota en la sección 8.
 
-1. Módulos `richelieu_dic.core`, `richelieu_dic.synthetic` y `richelieu_dic.io` (nombres exportados en sus `__init__`, más `core.HAVE_CORE`).
+1. Módulos `richelieu_dic.core`, `richelieu_dic.synthetic` y `richelieu_dic.io`:
+   - `synthetic` e `io` son paquetes: cuentan los nombres exportados en su `__init__` (`__all__`).
+   - `core` es un módulo (`core.py`, sin `__init__`): cuentan las funciones y constantes que define sin `_` inicial, es decir, `zncc`, `znssd`, `zncc_ref`, `znssd_ref` y `HAVE_CORE`. Los módulos que importa (`np`) no cuentan.
 2. Funciones de `rdic` en `cpp/include/rdic/core.hpp`.
 3. Formato `.rdic.h5` (`docs/formato_proyecto.md`) y su versión de formato.
 4. Parámetros de cálculo que fija el usuario (todavía ninguno: no hay correlación en 0.1.0).
 
-No es API: `richelieu_dic._core` (la extensión; se llama desde `core`, aunque los tests la usan directamente para comparar) y todo nombre con `_` inicial, salvo el sufijo `_ref`, que es parte del contrato de test.
+No es API: `richelieu_dic._core` (la extensión; se llama desde `core`, aunque los tests la usan directamente para comparar), todo nombre con `_` inicial (el sufijo `_ref` no es un `_` inicial: las referencias son API y parte del contrato de test) y los submódulos internos de los paquetes (`io.project`, `io.images`, `synthetic.render`, etc.) salvo por lo que exporta su `__init__`. En particular, `FORMAT_NAME` y `FORMAT_VERSION` de `io.project` no son API: el formato sí lo es (punto 3), con su versión en el atributo `format_version` del fichero.
 
 ## 2. Núcleo: `richelieu_dic.core` y `rdic` (C++)
 
@@ -196,6 +198,7 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 | Fecha | Versión | Cambio |
 |---|---|---|
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
+| 2026-12-08 | 0.1.0 | Sección 1 confirmada (D-027): qué cuenta como API pública, con `core` como módulo y `FORMAT_NAME`/`FORMAT_VERSION` fuera de la API. Sin cambios de código |
 | 2026-12-08 | 0.1.0 | **Incompatible:** `Affine.from_strain(rotation_deg=...)` pasa a `rotation=...` y `Affine.rotation(angle_deg)` a `Affine.rotation(angle)`, en radianes, sin alias en grados (D-026). `describe()` no cambia (guarda `F`) |
 | 2026-12-08 | 0.1.0 | `Project.new_result`: el índice es el mayor existente + 1 en lugar del número de grupos con el prefijo; ya no repite nombres tras un borrado ni cuenta grupos de otro `kind` (sección 4.2) |
 | 2026-12-08 | 0.1.0 | `Project.append_frames` (D-024): `timestamps` debe tener forma `(N,)` y ser convertible a `float64`, y `frames` 2 o 3 dimensiones; si no, `ValueError` antes de escribir nada. Antes un escalar se repetía en todas las imágenes y una longitud errónea dejaba el fichero incoherente (sección 4.2) |

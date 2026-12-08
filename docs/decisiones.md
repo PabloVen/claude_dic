@@ -54,6 +54,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-024 | `append_frames` valida todo antes de escribir; `timestamps` con forma `(N,)` | 1 | Vigente |
 | D-025 | CI: Python 3.10–3.13, modo estricto y `ruff` fijado | 1 | Vigente |
 | D-026 | Ángulos en radianes también en el generador sintético | 1 | Vigente |
+| D-027 | Definición de la API pública | 1 | Vigente |
 
 ---
 
@@ -360,6 +361,16 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Consecuencias:** cambio incompatible de la API de `synthetic` (`docs/api.md` §3.3 y §8). Los datos guardados no cambian: `describe()` guarda la matriz `F`, no el ángulo, así que la verdad de referencia de un `.rdic.h5` existente sigue leyéndose igual. `examples/` no usaba rotaciones.
 - **Verificación (T-13, 2026-12-08):** `grep -rn "_deg" src examples` vacío; `test_rotation_in_radians_quarter_turn` (`Affine.rotation(np.pi / 2)` lleva `(1, 0)` a `(0, 1)` respecto al centro, que no se mueve), `test_from_strain_rotation_in_radians` y `test_angle_parameters_in_radians`; los tests anteriores pasan los mismos ángulos con `np.deg2rad` y `test_describe_roundtrip` sigue pasando. Los 3 tests nuevos fallaban con el código anterior. Windows: 82 tests con `RDIC_REQUIRE_CORE=1`.
 
+## D-027 · Definición de la API pública
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente (resuelve P-6 y DE-6 del plan de la etapa 1)
+- **Contexto:** `docs/api.md` §1 tenía una propuesta «por confirmar». Hace falta saber qué cambios son de API (se anotan en §8 y cuentan para la versión) antes de la 0.2.0.
+- **Decisión:** se confirma la propuesta de `api.md` §1, con dos precisiones:
+  - Es API: los nombres exportados en `__init__` de `richelieu_dic.synthetic` y `richelieu_dic.io`; en `richelieu_dic.core`, que es un módulo y no un paquete, las funciones y constantes sin `_` inicial (`zncc`, `znssd`, `zncc_ref`, `znssd_ref`, `HAVE_CORE`); las funciones de `rdic` en `cpp/include/rdic/core.hpp`; el formato `.rdic.h5` con su versión; y los parámetros de cálculo que fije el usuario (aún ninguno).
+  - No es API: `richelieu_dic._core`, los nombres con `_` inicial y los submódulos internos salvo lo que exporte su `__init__`. `FORMAT_NAME` y `FORMAT_VERSION` (en `io.project`) quedan fuera; el formato y su atributo `format_version` sí son API.
+- **Consecuencias:** los cambios de T-06, T-07 y T-13 son de API (anotados en `api.md` §8). Exportar `FORMAT_NAME`/`FORMAT_VERSION` en el futuro sería una ampliación de API.
+- **Verificación:** documental (`api.md` §1 y §8).
+
 ---
 
 ## Pendientes de decisión
@@ -371,7 +382,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | P-3 | Ejes, origen y eje de carga del marco de la probeta | Etapa 5 | `convenciones.md` §2.5 |
 | P-4 | Funciones de forma y orden de sus parámetros | Etapa 2 | `convenciones.md` §6 |
 | P-5 | Esquema definitivo de `.rdic.h5` y cómo se intercambia la covarianza de la calibración (el `.npz` ya está versionado) | Etapas 3 y 4 | `api.md` §5 |
-| P-6 | Qué cuenta como API pública | Antes de la 0.2.0 | `api.md` §1 |
+| ~~P-6~~ | Qué cuenta como API pública. **Resuelto por D-027** | Antes de la 0.2.0 | `api.md` §1 |
 | P-7 | Guardar el patrón de speckle completo con la verdad de referencia | Etapa 2 | `api.md` §3.4 |
 | P-8 | Proveedor del patrón de calibración y de la barra | Compra antes de fin de mes | D-012 |
 | P-9 | Valores reales de ruido de las DMK 38UX541 (caracterización tipo EMVA 1288) | Etapa 2 (validación con sintéticas realistas) | D-014 |
