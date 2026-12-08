@@ -125,14 +125,14 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 - **Cambio:** validar `timestamps` (forma `(N,)`, convertible a `float64`) antes de tocar ningún dataset; `ValueError` si no cuadra.
 - **Aceptación:** test que añade 2 imágenes, intenta añadir 2 más con 1 marca de tiempo, recibe `ValueError` y comprueba que `n_frames == 2` y que `cam0_timestamps` tiene longitud 2. Los tests existentes siguen pasando.
 
-#### [ ] T-07 · Numeración de `new_result` sin colisiones
+#### [x] T-07 · Numeración de `new_result` sin colisiones
 - **Cubre:** C-4 · **Depende de:** T-05.
 - **Ficheros:** `src/richelieu_dic/io/project.py`, `src/tests/test_io.py`, `docs/api.md` §4.2 y §8.
 - **Problema:** el índice se calcula contando grupos `<kind>_*`. Si se borra `dic2d_001` de tres resultados, el siguiente intenta crear `dic2d_002`, que ya existe, y h5py lanza error.
 - **Cambio:** índice = máximo índice existente + 1 (ignorando nombres que no sigan `<kind>_<nnn>`).
 - **Aceptación:** test con tres resultados, borrado del intermedio y creación de uno nuevo, que debe llamarse `dic2d_003`.
 
-#### [ ] T-08 · Serie sintética completa en `.rdic.h5`
+#### [x] T-08 · Serie sintética completa en `.rdic.h5`
 - **Cubre:** C-4 · **Depende de:** T-05.
 - **Ficheros:** `src/tests/test_project_synthetic.py` (nuevo).
 - **Contenido:** generar una serie pequeña (p. ej. 128 × 128 px, referencia + 3 estados de tracción con `Affine.from_strain`) con `generate_series` y semilla fija; guardarla con `append_frames`, `set_ground_truth` (deformación con `describe()` y generador con semilla y parámetros) y `set_signal`; cerrar, reabrir con `Project.open` y comprobar:
@@ -249,6 +249,8 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-08 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0, HDF5 2.0.0 | `src/tests/test_project_synthetic.py`: serie 128 × 128 (referencia + 3 estados de tracción, exx = 0,001–0,003, ν = 0,33, semilla 20261208) guardada con `append_frames`, `set_ground_truth` y `set_signal`, reabierta con `Project.open`: imágenes `uint16` idénticas (`np.array_equal`), `u`, `v` y `grad` reconstruidos con `deformation_from_dict` iguales con `rtol = atol = 1e-12` en una rejilla de 15 × 15 puntos, diccionario del generador igual, atributos `format`, `format_version` y procedencia presentes. Sin cambios en `project.py`. `RDIC_REQUIRE_CORE=1 pytest -ra`: `73 passed`, 0 omitidos | C-4 en Linux en la CI. `FORMAT_NAME`/`FORMAT_VERSION` no se exportan desde `richelieu_dic.io` (el test los importa de `io.project`) |
+| 08-12-2026 | T-07 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0 | Tests escritos antes del cambio (2, fallaban): tras borrar `dic2d_001` de tres, el siguiente es `dic2d_003`; los nombres que no siguen `<kind>_<nnn>` (`dic2d_extra`, `dic2d_7b`) y los de otro `kind` (`dic2d_x_005`) no cuentan. `new_result` usa máximo índice + 1 con `re.fullmatch` | Linux en la CI |
 | 08-12-2026 | T-06 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0, HDF5 2.0.0 | Tests escritos antes del cambio: 6 de 8 fallaban (`DID NOT RAISE` incluido: un escalar o una lista de longitud 1 se repetía en las N imágenes). `append_frames` valida `frames` y `timestamps` (forma `(N,)`, `float64`) antes de escribir (D-024, resuelve P-10). `RDIC_REQUIRE_CORE=1 pytest -ra`: `70 passed`, 0 omitidos. `ruff` en `project.py`: 2 avisos UP037 previos (comillas en `-> "Project"`), para T-11 | Linux en la CI |
 | 08-12-2026 | T-05 | C-4 (Windows) | Windows 11, h5py 3.16.0, HDF5 2.0.0, NumPy 2.4.6 | Sin cambios: `test_project_roundtrip` y `test_project_rejects_non_uint16` pasan (`test_io.py`: 4 passed, con `RDIC_REQUIRE_CORE=1`) | Linux en la CI |
 | 08-12-2026 | T-04 | C-3 (Windows) | Windows 11, Python 3.11.9, extensión de T-02 | DE-4 → D-023: se aceptan formas distintas con igual número de elementos; sin cambios de código. Tests nuevos en `test_core.py` (18): referencia y C++ dan con `(4, 4)` frente a `(16,)` (y otros dos pares) exactamente el mismo valor que con los arrays aplanados, C++ igual a la referencia con `rel=1e-12`; tamaños distintos lanzan `ValueError` en la referencia, en `core.znssd`/`zncc` y en `_core`. `RDIC_REQUIRE_CORE=1 pytest -ra`: `63 passed`, 0 omitidos. `ruff` sin errores. `api.md` §2 y §8 | Linux en la CI |

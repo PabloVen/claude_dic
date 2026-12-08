@@ -105,3 +105,32 @@ def test_append_frames_without_timestamps_stores_nan(tmp_path):
         p.append_frames("cam0", np.zeros((3, 8, 8), dtype=np.uint16))
         assert np.isnan(p.f["images/cam0_timestamps"][:]).all()
         assert p.f["images/cam0_timestamps"].shape == (3,)
+
+
+# ---- Numeración de new_result sin colisiones (T-07) ----
+
+
+def test_new_result_numbering_after_deleting_one(tmp_path):
+    pytest.importorskip("h5py")
+    from richelieu_dic.io import Project
+
+    with Project.create(tmp_path / "p.rdic.h5") as p:
+        names = [p.new_result("dic2d", {"i": i}).name.rsplit("/", 1)[-1] for i in range(3)]
+        assert names == ["dic2d_000", "dic2d_001", "dic2d_002"]
+        del p.f["results/dic2d_001"]
+        assert p.new_result("dic2d", {"i": 3}).name.endswith("/dic2d_003")
+
+
+def test_new_result_numbering_ignores_other_names(tmp_path):
+    pytest.importorskip("h5py")
+    from richelieu_dic.io import Project
+
+    with Project.create(tmp_path / "p.rdic.h5") as p:
+        p.new_result("dic2d", {})  # dic2d_000
+        p.new_result("stereo", {})  # stereo_000: otro tipo
+        p.f["results"].create_group("dic2d_extra")  # no sigue <kind>_<nnn>
+        p.f["results"].create_group("dic2d_7b")
+        p.f["results"].create_group("dic2d_x_005")  # otro tipo: "dic2d_x"
+        assert p.new_result("dic2d", {}).name.endswith("/dic2d_001")
+        assert p.new_result("dic2d_x", {}).name.endswith("/dic2d_x_006")
+        assert p.new_result("strain", {}).name.endswith("/strain_000")

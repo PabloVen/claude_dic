@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import json
 import platform
+import re
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -171,9 +172,16 @@ class Project:
 
     # -- resultados --------------------------------------------------------------------------
     def new_result(self, kind: str, parameters: dict, inputs: dict | None = None):
-        """Crea /results/<kind>_<n> con parámetros, entradas y procedencia. Devuelve el grupo."""
+        """Crea /results/<kind>_<nnn> con parámetros, entradas y procedencia. Devuelve el grupo.
+
+        El índice es el mayor de los ``<kind>_<nnn>`` existentes más 1 (0 si no hay ninguno), así
+        que borrar un resultado no hace repetir un nombre. Los nombres que no siguen el patrón
+        se ignoran.
+        """
         g = self.f["results"]
-        n = sum(1 for k in g if k.startswith(kind + "_"))
+        pattern = re.compile(re.escape(kind) + r"_(\d{3,})")
+        indices = [int(m.group(1)) for k in g if (m := pattern.fullmatch(k))]
+        n = max(indices) + 1 if indices else 0
         r = g.create_group(f"{kind}_{n:03d}")
         r.attrs["kind"] = kind
         r.attrs["parameters"] = json.dumps(parameters, sort_keys=True)

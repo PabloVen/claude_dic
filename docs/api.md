@@ -137,7 +137,7 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
 | `set_signal(name, values, unit, time=None)` | Señal de la máquina; sustituye la anterior del mismo nombre |
 | `set_ground_truth(frame_index, deformation, generator)` | Diccionarios guardados como JSON |
 | `ground_truth(frame_index)` | Devuelve `(deformation, generator)` |
-| `new_result(kind, parameters, inputs=None)` | Crea `/results/<kind>_<nnn>` con parámetros, entradas y procedencia; devuelve el grupo |
+| `new_result(kind, parameters, inputs=None)` | Crea `/results/<kind>_<nnn>` con parámetros, entradas y procedencia; devuelve el grupo. `nnn` = mayor índice existente de ese `kind` + 1 (0 si no hay); los nombres que no siguen `<kind>_<nnn>` se ignoran |
 
 Constantes: `FORMAT_NAME = "richelieu_dic"`, `FORMAT_VERSION = "0.1"`.
 
@@ -145,7 +145,8 @@ Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.
 - Resuelto (T-06, D-024): `append_frames` escribía las imágenes antes de comprobar `timestamps`; una longitud distinta de `N` dejaba la serie de tiempos desajustada y un escalar se repetía en las `N` imágenes.
 - La compatibilidad solo compara la versión mayor del formato; con la mayor en 0, cualquier `0.y` se abre.
 - El grupo `/calibration` se crea vacío; no hay lectura ni escritura de calibración en 0.1.0.
-- `new_result` numera contando los grupos existentes; borrar uno puede repetir un número.
+- Resuelto (T-07): `new_result` numeraba contando los grupos con prefijo `<kind>_` (incluidos los de otro `kind` como `<kind>_x_005`); tras borrar uno intentaba crear un nombre existente y h5py fallaba.
+- Una serie sintética completa (referencia + 3 estados) hace el viaje de ida y vuelta: imágenes idénticas y verdad de referencia reconstruida con `deformation_from_dict` (`test_project_synthetic.py`, T-08).
 
 ## 5. Entrada desde richelieu_calibration (contrato propuesto; no implementado)
 
@@ -195,6 +196,7 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 | Fecha | Versión | Cambio |
 |---|---|---|
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
+| 2026-12-08 | 0.1.0 | `Project.new_result`: el índice es el mayor existente + 1 en lugar del número de grupos con el prefijo; ya no repite nombres tras un borrado ni cuenta grupos de otro `kind` (sección 4.2) |
 | 2026-12-08 | 0.1.0 | `Project.append_frames` (D-024): `timestamps` debe tener forma `(N,)` y ser convertible a `float64`, y `frames` 2 o 3 dimensiones; si no, `ValueError` antes de escribir nada. Antes un escalar se repetía en todas las imágenes y una longitud errónea dejaba el fichero incoherente (sección 4.2) |
 | 2026-12-08 | 0.1.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
 | 2026-12-07 | 0.1.0 | Sin cambios de código. Sección 5 actualizada con la calibración 2.4.1: claves `format_version`, `image_set_sha256` y `richelieu_version`, `.rcproj` y limitaciones vigentes (D-020) |
