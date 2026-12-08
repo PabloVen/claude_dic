@@ -75,6 +75,6 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 Etapas 0 y 1 completadas; siguiente: etapa 2 (núcleo de correlación 2D), pendiente. Código 0.2.0.
 - Etapa 1 cerrada con el criterio C-1 a C-7 de `docs/plan_etapa1.md` (evidencia en su §9). Decisiones D-021 a D-029.
 - Comprobado en Windows (VS 2026, MSVC 19.52, Python 3.11.9): núcleo C++ con CMake y `ctest`, 0 avisos con `/W4`; extensión compilada (`True 0.2.0`); 82 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos; `ruff` sin avisos.
-- Comprobado en la CI (GitHub Actions, run #7 sobre el commit `77e0da1`): C++ y Python en Ubuntu y Windows con Python 3.10–3.13, 79 tests por job sin omitidos, `ruff` OK.
+- Comprobado en la CI (GitHub Actions, run #8 sobre el commit `4eee884`, etiqueta `Version-0.2.0`): C++ y Python en Ubuntu y Windows con Python 3.10–3.13, 82 tests por job sin omitidos, `ruff` OK.
 - Sin comprobar: correlación (no existe), lectura de la calibración, ensayo real completo para R-D5, imagen de 4504 × 4504 px en `.rdic.h5` (T-16, opcional).
 Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.
