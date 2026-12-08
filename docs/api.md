@@ -1,6 +1,6 @@
 # API pública de richelieu_dic
 
-**Versión documentada:** 0.1.0 (código del repositorio, leído completo) · **Fecha:** 2026-12-07 · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Versión documentada:** 0.2.0 (código del repositorio, leído completo) · **Fecha:** 2026-12-08 · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia de solo lectura (2026-12-07; versión 2.4.1, con la 2.5.0 en desarrollo) está en el Contexto (`richelieu calibration api.md`) y no se edita aquí. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
@@ -8,7 +8,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 
 | Afirmación | Cómo se ha comprobado |
 |---|---|
-| Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.1.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
+| Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Test C++ (`cpp/tests/test_core.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK |
 | Tests Python | `pytest`: **36 pasan y 4 se omiten**, en Linux con Python 3.13, NumPy 2.5, SciPy 1.18 y tifffile, usando el árbol de fuentes sin instalar. Los 4 omitidos: 2 comparan C++ con la referencia NumPy (no había extensión compilada) y 2 prueban el proyecto HDF5 (no había h5py). En Windows (2026-12-08, T-03), con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1`: **45 pasan, 0 omitidos** (los 40 anteriores más 5 del modo estricto) |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
@@ -27,7 +27,7 @@ Cualquier cambio en ella se anota en la sección 8.
    - `core` es un módulo (`core.py`, sin `__init__`): cuentan las funciones y constantes que define sin `_` inicial, es decir, `zncc`, `znssd`, `zncc_ref`, `znssd_ref` y `HAVE_CORE`. Los módulos que importa (`np`) no cuentan.
 2. Funciones de `rdic` en `cpp/include/rdic/core.hpp`.
 3. Formato `.rdic.h5` (`docs/formato_proyecto.md`) y su versión de formato.
-4. Parámetros de cálculo que fija el usuario (todavía ninguno: no hay correlación en 0.1.0).
+4. Parámetros de cálculo que fija el usuario (todavía ninguno: no hay correlación en 0.2.0).
 
 No es API: `richelieu_dic._core` (la extensión; se llama desde `core`, aunque los tests la usan directamente para comparar), todo nombre con `_` inicial (el sufijo `_ref` no es un `_` inicial: las referencias son API y parte del contrato de test) y los submódulos internos de los paquetes (`io.project`, `io.images`, `synthetic.render`, etc.) salvo por lo que exporta su `__init__`. En particular, `FORMAT_NAME` y `FORMAT_VERSION` de `io.project` no son API: el formato sí lo es (punto 3), con su versión en el atributo `format_version` del fichero.
 
@@ -146,13 +146,13 @@ Constantes: `FORMAT_NAME = "richelieu_dic"`, `FORMAT_VERSION = "0.1"`.
 Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.0 desde el 2026-12-08, T-05):
 - Resuelto (T-06, D-024): `append_frames` escribía las imágenes antes de comprobar `timestamps`; una longitud distinta de `N` dejaba la serie de tiempos desajustada y un escalar se repetía en las `N` imágenes.
 - La compatibilidad solo compara la versión mayor del formato; con la mayor en 0, cualquier `0.y` se abre.
-- El grupo `/calibration` se crea vacío; no hay lectura ni escritura de calibración en 0.1.0.
+- El grupo `/calibration` se crea vacío; no hay lectura ni escritura de calibración en 0.2.0.
 - Resuelto (T-07): `new_result` numeraba contando los grupos con prefijo `<kind>_` (incluidos los de otro `kind` como `<kind>_x_005`); tras borrar uno intentaba crear un nombre existente y h5py fallaba.
 - Una serie sintética completa (referencia + 3 estados) hace el viaje de ida y vuelta: imágenes idénticas y verdad de referencia reconstruida con `deformation_from_dict` (`test_project_synthetic.py`, T-08).
 
 ## 5. Entrada desde richelieu_calibration (contrato propuesto; no implementado)
 
-richelieu_dic 0.1.0 **no lee** todavía el `.npz` de calibración. Referencia: richelieu_calibration 2.4.1, con la 2.5.0 en desarrollo (copia de solo lectura de 2026-12-07 en el Contexto; si hay duda, manda `docs/` del proyecto Fotogrametría Calibración). Las claves necesarias para triangular no han cambiado de nombre, forma ni valor desde la 2.3.0:
+richelieu_dic 0.2.0 **no lee** todavía el `.npz` de calibración. Referencia: richelieu_calibration 2.4.1, con la 2.5.0 en desarrollo (copia de solo lectura de 2026-12-07 en el Contexto; si hay duda, manda `docs/` del proyecto Fotogrametría Calibración). Las claves necesarias para triangular no han cambiado de nombre, forma ni valor desde la 2.3.0:
 
 | Clave | Forma | Unidad | Nota |
 |---|---|---|---|
@@ -198,9 +198,10 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 | Fecha | Versión | Cambio |
 |---|---|---|
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
-| 2026-12-08 | 0.1.0 | Sección 1 confirmada (D-027): qué cuenta como API pública, con `core` como módulo y `FORMAT_NAME`/`FORMAT_VERSION` fuera de la API. Sin cambios de código |
-| 2026-12-08 | 0.1.0 | **Incompatible:** `Affine.from_strain(rotation_deg=...)` pasa a `rotation=...` y `Affine.rotation(angle_deg)` a `Affine.rotation(angle)`, en radianes, sin alias en grados (D-026). `describe()` no cambia (guarda `F`) |
-| 2026-12-08 | 0.1.0 | `Project.new_result`: el índice es el mayor existente + 1 en lugar del número de grupos con el prefijo; ya no repite nombres tras un borrado ni cuenta grupos de otro `kind` (sección 4.2) |
-| 2026-12-08 | 0.1.0 | `Project.append_frames` (D-024): `timestamps` debe tener forma `(N,)` y ser convertible a `float64`, y `frames` 2 o 3 dimensiones; si no, `ValueError` antes de escribir nada. Antes un escalar se repetía en todas las imágenes y una longitud errónea dejaba el fichero incoherente (sección 4.2) |
-| 2026-12-08 | 0.1.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
+| 2026-12-08 | 0.2.0 | **Versión 0.2.0** (D-029), cierre de la etapa 1. Reúne los cambios de las filas siguientes con fecha 2026-12-08 |
+| 2026-12-08 | 0.2.0 | Sección 1 confirmada (D-027): qué cuenta como API pública, con `core` como módulo y `FORMAT_NAME`/`FORMAT_VERSION` fuera de la API. Sin cambios de código |
+| 2026-12-08 | 0.2.0 | **Incompatible:** `Affine.from_strain(rotation_deg=...)` pasa a `rotation=...` y `Affine.rotation(angle_deg)` a `Affine.rotation(angle)`, en radianes, sin alias en grados (D-026). `describe()` no cambia (guarda `F`) |
+| 2026-12-08 | 0.2.0 | `Project.new_result`: el índice es el mayor existente + 1 en lugar del número de grupos con el prefijo; ya no repite nombres tras un borrado ni cuenta grupos de otro `kind` (sección 4.2) |
+| 2026-12-08 | 0.2.0 | `Project.append_frames` (D-024): `timestamps` debe tener forma `(N,)` y ser convertible a `float64`, y `frames` 2 o 3 dimensiones; si no, `ValueError` antes de escribir nada. Antes un escalar se repetía en todas las imágenes y una longitud errónea dejaba el fichero incoherente (sección 4.2) |
+| 2026-12-08 | 0.2.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
 | 2026-12-07 | 0.1.0 | Sin cambios de código. Sección 5 actualizada con la calibración 2.4.1: claves `format_version`, `image_set_sha256` y `richelieu_version`, `.rcproj` y limitaciones vigentes (D-020) |

@@ -30,8 +30,8 @@ Cambia el estado de cada etapa en la columna Estado; las tareas detalladas está
 | # | Etapa | Duración estimada | Criterio de salida | Estado |
 | --- | --- | --- | --- | --- |
 | 0 | Especificación metrológica | 2–3 sem | Documento de requisitos con cifras objetivo | Completada |
-| 1 | Infraestructura y generador sintético | 3–4 sem | Compilación, tests y CI funcionando | En curso |
-| 2 | Núcleo de correlación 2D | 8–10 sem | DIC Challenge 2D a nivel de códigos publicados | En curso |
+| 1 | Infraestructura y generador sintético | 3–4 sem | Compilación, tests y CI funcionando | Completada |
+| 2 | Núcleo de correlación 2D | 8–10 sem | DIC Challenge 2D a nivel de códigos publicados | Pendiente |
 | 3 | Calibración metrológica | 6–8 sem | Incertidumbre de parámetros y escala verificada | Pendiente |
 | 4 | Correlación estéreo y 3D | 8–10 sem | Stereo-DIC Challenge y traslación rígida superados | Pendiente |
 | 5 | Deformaciones y posprocesado | 5–6 sem | Deformación nula y homogénea recuperadas dentro del ruido | Pendiente |
@@ -58,9 +58,9 @@ Marca cada tarea al completarla; la etapa se cierra cuando se cumple su criterio
 Tareas detalladas y criterio de salida concretado (C-1 a C-7): `docs/plan_etapa1.md`.
 
 - [x] Repositorio, estructura de paquetes y CMake
-- [ ] Extensión mínima C++ con pybind11 y scikit-build-core
-- [ ] Tests con pytest e integración continua
-- [ ] Formato de proyecto en HDF5
+- [x] Extensión mínima C++ con pybind11 y scikit-build-core
+- [x] Tests con pytest e integración continua
+- [x] Formato de proyecto en HDF5
 - [x] Generador de imágenes de speckle con deformación analítica y ruido controlado
 
 ### 2. Núcleo de correlación 2D
@@ -160,6 +160,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 08-12-2026 | 1 y 2 | **Etapa 1 completada; versión 0.2.0.** Criterio de salida C-1 a C-7 cumplido con evidencia en `docs/plan_etapa1.md` §9: núcleo C++ con MSVC de VS 2026 (D-021) y CMake, 0 avisos, `ctest` OK; extensión pybind11 compilada (D-022); 82 tests pytest en Windows con `RDIC_REQUIRE_CORE=1` y 0 omitidos; CI en verde en Ubuntu y Windows con Python 3.10–3.13 (D-025); `Project` con h5py, `append_frames` atómico (D-024) y `new_result` sin colisiones; serie sintética completa en `.rdic.h5`; R-D5 con doble ejecución en procesos distintos. Decisiones D-021 a D-029; P-1, P-6 y P-10 resueltos. Cambios de API: `append_frames`, `new_result` y ángulos en radianes en `synthetic` (incompatible, D-026). La etapa 2 pasa de «En curso» a «Pendiente»: ZNSSD existe en NumPy y C++ y coincide con `rel = 1e-12`, pero ninguna tarea de la etapa 2 está hecha. T-16 (opcional) no se ha hecho |
 | 07-12-2026 | 1 | Creado `docs/plan_etapa1.md`: tareas T-01 a T-16, criterio de salida concretado en C-1 a C-7 y decisiones previas DE-1 a DE-7. Solo documentación |
 | 07-12-2026 | 1 y 3 | Copias de la calibración actualizadas en el Contexto (2.4.1, con la 2.5.0 en desarrollo; ahora también `decisiones.md`). `docs/` actualizado: `api.md` §5 (claves `format_version`, `image_set_sha256` y `richelieu_version`; limitaciones vigentes), `convenciones.md`, `decisiones.md` (D-020 propuesta y P-11) y el Plan. Conflicto señalado con R-C2 (escala y referencias de longitud). Solo documentación: sin cambios de código ni ejecución de nada |
 | 23-11-2026 | 1 | Tests Python movidos de `tests/` a `src/tests/` (D-019); actualizados `pyproject.toml`, la CI, el README y la documentación. Verificado: 36 tests pasan y 4 se omiten, con el mismo resultado que antes (Linux, Python 3.13). La CI no se ha ejecutado con la nueva ruta. Documentos de `docs/` solo en el repositorio, con `decisiones.md` nuevo; en el Contexto quedan las copias de la calibración y los SVG del patrón |

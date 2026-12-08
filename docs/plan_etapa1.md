@@ -1,12 +1,12 @@
 # Plan de la etapa 1 — Infraestructura y generador sintético
 
-**Fecha:** 2026-12-07 · **Etapa:** 1 · **Estado:** en curso · **Código de partida:** 0.1.0 (commit `9d23fc1`; desde entonces solo cambian documentos)
+**Fecha:** 2026-12-07 · **Etapa:** 1 · **Estado:** completada (2026-12-08, versión 0.2.0) · **Código de partida:** 0.1.0 (commit `9d23fc1`; desde entonces solo cambian documentos)
 
 Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta la fila de la etapa 1 del
 `Plan de desarrollo — Aplicación DIC 3D.md`, cuyo criterio de salida es «Compilación, tests y CI funcionando».
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md` (R-D5 se verifica por primera vez en esta etapa).
-- Decisiones: `decisiones.md` (D-001 a D-027; pendientes P-1 a P-11).
+- Decisiones: `decisiones.md` (D-001 a D-029; pendientes P-1 a P-11).
 - API: `api.md` (§0 «Qué está comprobado», §4.2 `Project`, §8 registro de cambios).
 - Formato: `formato_proyecto.md`.
 
@@ -56,17 +56,17 @@ porque la etapa 2 amplía la API de `synthetic` y de `core`.
 ## 4. Decisiones previas del usuario
 
 Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada nueva en `decisiones.md`
-(la siguiente libre es D-028).
+(la siguiente libre es D-030).
 
 | ID | Cuestión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
-| DE-1 | Plataforma y repositorio remoto para la CI | Repositorio **privado** en GitHub (la CI ya está escrita para GitHub Actions). Los minutos de Windows cuentan doble en la cuota gratuita; con esta matriz cabe sin problema | T-10 a T-12 |
+| DE-1 | Plataforma y repositorio remoto para la CI (**decidida: D-028**, GitHub privado, rama `main`) | Repositorio **privado** en GitHub (la CI ya está escrita para GitHub Actions). Los minutos de Windows cuentan doble en la cuota gratuita; con esta matriz cabe sin problema | T-10 a T-12 |
 | DE-2 | Versión mínima de Python: `requires-python = ">=3.10"`, pero la matriz de la CI empieza en 3.11 (**decidida: D-025**, añadir 3.10) | Añadir 3.10 a la matriz (coincide con las instrucciones del proyecto: Python ≥ 3.10) | T-11 |
 | DE-3 | Modo de instalación editable con C++ (**decidida: D-022**, repetir `pip install -e`) | Repetir `pip install -e ".[dev]"` tras cada cambio C++ (lo que ya dice `CLAUDE.md`). Alternativa: `editable.rebuild = true` con `--no-build-isolation`, más rápido pero exige tener las dependencias de compilación en el entorno | T-02 |
 | DE-4 | Forma de las entradas de `_core.znssd`/`zncc`: hoy solo se comprueba el número de elementos (**decidida: D-023**, aceptar formas distintas) | Aceptar formas distintas con igual número de elementos (como la referencia NumPy, que aplana) y fijarlo con un test y en `api.md` | T-04 |
 | DE-5 | P-1: grados o radianes en el generador sintético (**decidida: D-026**, radianes) | Radianes (D-018): `Affine.from_strain(..., rotation=...)` y `Affine.rotation(angle, ...)`, sin alias en grados (no hay usuarios externos) | T-13 |
 | DE-6 | P-6: qué cuenta como API pública (**decidida: D-027**, se confirma con dos precisiones) | Confirmar la propuesta de `api.md` §1 | T-14 |
-| DE-7 | Versión al cerrar la etapa | 0.2.0 si entran cambios de API (T-06, T-07, T-13); 0.1.1 si no | T-15 |
+| DE-7 | Versión al cerrar la etapa (**decidida: D-029**, 0.2.0) | 0.2.0 si entran cambios de API (T-06, T-07, T-13); 0.1.1 si no | T-15 |
 
 ## 5. Tareas
 
@@ -188,7 +188,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 
 ### Bloque G — Cierre
 
-#### [ ] T-15 · Documentación y cierre de la etapa
+#### [x] T-15 · Documentación y cierre de la etapa
 - **Cubre:** C-7 · **Depende de:** todas las anteriores que entren en la etapa.
 - **Ficheros y cambios:**
   - `Plan de desarrollo — Aplicación DIC 3D.md`: marcar las tareas de la etapa 1, pasar la etapa 1 a «Completada», fila en el registro de avance. Revisar el estado de la etapa 2, que figura «En curso» sin ninguna tarea hecha: pasarla a «Pendiente» o marcar «Criterio ZNSSD» si se da por validado con C-3.
@@ -249,6 +249,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-15 | C-7 y resumen C-1 a C-7 | Windows 11 y GitHub Actions | Versión 0.2.0 en `CMakeLists.txt`, `pyproject.toml` y respaldo de `__version__` (D-029). Tras reinstalar: `True 0.2.0` y `__version__` = `0.2.0`; `82 passed` con `RDIC_REQUIRE_CORE=1`; `ruff` sin avisos; `ctest` 1/1 y 0 avisos. Documentación al día: Plan de desarrollo (etapa 1 completada, etapa 2 pendiente, registro), `api.md` (§0, §1, §8 con versión 0.2.0), `decisiones.md` (D-028, D-029; verificaciones de D-002, D-003, D-015 y D-019), `convenciones.md`, `CLAUDE.md` e `instrucciones_proyecto.md`. **Resumen:** C-1 T-01; C-2 T-02 (y T-15 con 0.2.0); C-3 T-03, T-04 y CI; C-4 T-05 a T-08 y CI; C-5 T-10 a T-12 (https://github.com/PabloVen/claude_dic/actions/runs/48004981388); C-6 T-09 y CI; C-7 este cierre | CI del commit de cierre (tras el push) y revisión del diff por el usuario. T-16 opcional no hecha |
 | 08-12-2026 | T-14 | — | — | DE-6 → D-027: se confirma `api.md` §1 con dos precisiones (`core` es un módulo: cuentan sus nombres sin `_` inicial; `FORMAT_NAME`/`FORMAT_VERSION` de `io.project` no son API). §1 deja de decir «propuesta, por confirmar»; P-6 resuelto; fila en `api.md` §8 | — |
 | 08-12-2026 | T-13 | — (coherencia con D-018) | Windows 11, Python 3.11.9 | DE-5 → D-026. `Affine.from_strain(rotation=...)` y `Affine.rotation(angle)` en radianes, sin alias. 3 tests nuevos escritos antes (fallaban); los existentes pasan los mismos ángulos con `np.deg2rad`. `grep -rn "_deg" src examples` vacío. `RDIC_REQUIRE_CORE=1 pytest -ra`: `82 passed`, 0 omitidos; `ruff` sin avisos; `examples/generar_serie_traccion.py --size 128` funciona. `api.md` §3.3 y §8, `convenciones.md` §1 y §9, D-018 y P-1, `CLAUDE.md` | CI con este cambio (próximo push) |
 | 08-12-2026 | T-12 | C-5, C-6 (Linux y Windows) | GitHub Actions, run #7, commit `77e0da1`: https://github.com/PabloVen/claude_dic/actions/runs/48004981388 | **Success** en 2 min 34 s, 11 jobs. Python (`RDIC_REQUIRE_CORE=1`): `79 passed`, 0 omitidos en los 8 jobs: Ubuntu con 3.10.22, 3.11.18, 3.12.16 y 3.13.18; Windows con 3.10.11, 3.11.9, 3.12.10 y 3.13.17 (incluye `test_reproducibility.py`). C++ Windows: `Visual Studio 18 2026`, MSVC 19.52.37029 (el mismo que en local, D-021), sin avisos C4xxx, `ctest` 1/1. C++ Ubuntu: compila y `ctest` 1/1. `ruff`: `All checks passed!`. Avisos no bloqueantes: Node.js 20 obsoleto en `actions/checkout@v4` y `actions/setup-python@v5`; `CMAKE_BUILD_TYPE` sin usar con el generador multiconfiguración de VS | Subir de versión mayor `checkout`/`setup-python` cuando haga falta. Los avisos de Ubuntu (g++) no se han revisado línea a línea |

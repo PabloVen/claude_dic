@@ -5,6 +5,6 @@ from importlib import metadata as _metadata
 try:
     __version__ = _metadata.version("richelieu-dic")
 except _metadata.PackageNotFoundError:  # ejecución desde el árbol de fuentes sin instalar
-    __version__ = "0.1.0+src"
+    __version__ = "0.2.0+src"
 
 __all__ = ["__version__"]

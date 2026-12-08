@@ -49,7 +49,7 @@ USUARIO
 
 PLAN
 - Etapas: 0 especificación · 1 infraestructura y generador sintético · 2 núcleo 2D IC-GN · 3 calibración · 4 estéreo · 5 deformaciones · 6 robustez · 7 rendimiento · 8 adquisición · 9 GUI · 10 validación e incertidumbre (GUM).
-- Estado (07-12-2026): etapa 0 completada; etapa 1 en curso con el código 0.1.0, sin cambios de código desde el 23-11-2026 (ZNSSD/ZNCC en C++ y NumPy, generador sintético, formato HDF5 0.1, CI). Verificado en Linux: test C++ con g++ y 36 tests pytest (4 omitidos). Sin verificar: extensión pybind11, HDF5 con h5py, CI, Windows/MSVC.
+- Estado (08-12-2026): etapas 0 y 1 completadas; código 0.2.0 (ZNSSD/ZNCC en C++ y NumPy, generador sintético en radianes, formato HDF5 0.1). Verificado en Windows (VS 2026) y en la CI de GitHub (Ubuntu y Windows, Python 3.10–3.13): núcleo C++ y ctest, extensión pybind11, 82 tests pytest sin omitidos, HDF5 con h5py, reproducibilidad bit a bit. Siguiente: etapa 2 (correlación 2D).
 - Plan y seguimiento: https://claude.ai/artifact/3d4XdC89T5PiDoEqH3oZ7H · Requisitos de la etapa 0: https://claude.ai/artifact/C7uTCCYmd5T2KZ9PWNQ4x8
 
 REGLAS

@@ -1,6 +1,6 @@
 # Convenciones de richelieu_dic
 
-**Versión documentada:** 0.1.0 · **Fecha:** 2026-12-07 · **Original:** `docs/convenciones.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Versión documentada:** 0.2.0 · **Fecha:** 2026-12-08 · **Original:** `docs/convenciones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 Fuentes: código 0.1.0, `docs/formato_proyecto.md`, instrucciones del proyecto, Plan, Etapa 0 y convenciones de richelieu_calibration 2.4.1 (copia de solo lectura de 2026-12-07 en el Contexto, `richelieu calibration convenciones.md`; si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración). Cada convención indica su estado: **fijada** (por el proyecto o por el código 0.1.0), **heredada** de la calibración o **abierta**. Los detalles de interfaz están en `api.md`.
 

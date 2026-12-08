@@ -1,6 +1,6 @@
 # Registro de decisiones de richelieu_dic
 
-**Fecha:** 2026-12-07 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Fecha:** 2026-12-08 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 Este documento recoge **por qué** el proyecto es como es. El **qué** está en otros documentos:
 
@@ -55,6 +55,8 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-025 | CI: Python 3.10–3.13, modo estricto y `ruff` fijado | 1 | Vigente |
 | D-026 | Ángulos en radianes también en el generador sintético | 1 | Vigente |
 | D-027 | Definición de la API pública | 1 | Vigente |
+| D-028 | Repositorio remoto en GitHub, privado, rama `main` | 1 | Vigente |
+| D-029 | Versión 0.2.0 al cerrar la etapa 1 | 1 | Vigente |
 
 ---
 
@@ -76,6 +78,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Decisión:** todo algoritmo del núcleo se escribe primero en NumPy, con sufijo `_ref`. Esa versión es la especificación. La versión C++ se valida contra ella en los tests y solo existe para ganar velocidad.
 - **Consecuencias:** cada función C++ tiene su gemela Python y un test que las compara. Ninguna optimización puede alterar el resultado (R-T3).
 - **Verificación:** tests `test_cpp_matches_reference`. En 0.1.0, ZNSSD coincide con la referencia con tolerancia relativa de 1e-12 (pendiente de ejecutar con la extensión compilada).
+  - 2026-12-08 (etapa 1): ejecutado con la extensión en Windows (T-03) y en la CI con Ubuntu y Windows, Python 3.10–3.13 (T-12): ZNSSD y ZNCC coinciden con `rel = 1e-12`, también con entradas de forma distinta (D-023).
 
 ## D-003 · Aplicación en Python + PySide6 + PyVista; datos en HDF5 `.rdic.h5`
 
@@ -85,6 +88,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Un único fichero HDF5 por proyecto, con imágenes, señales, calibración, verdad de referencia y resultados (esquema 0.1 en `docs/formato_proyecto.md`).
 - **Consecuencias:** las imágenes se guardan en `uint16` sin pérdidas (R-D1), y cada resultado guarda sus parámetros y su procedencia (R-D4).
 - **Verificación:** tests de `Project` (pendientes de ejecutar con h5py).
+  - 2026-12-08 (etapa 1): ejecutados con h5py 3.16 en Windows y en la CI (T-05 a T-08, T-12), incluida una serie sintética completa con verdad de referencia.
 
 ## D-004 · Alcance de la v1: núcleo de medida, sin FEA ni multisensor
 
@@ -234,7 +238,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Semillas explícitas en todo el código. Cada imagen de una serie deriva su semilla con `SeedSequence.spawn`, así que la imagen k no cambia si cambia la longitud de la serie.
 - **Requisito:** R-D5, mismo resultado bit a bit en la misma máquina.
 - **Verificación:** test de series reproducibles. Falta la doble ejecución de un ensayo completo.
-  - 2026-12-08 (T-09, Windows, MSVC 19.52): `src/tests/test_reproducibility.py`. Dos procesos Python distintos generan una serie 96 × 96 (referencia + 4 estados), la guardan en `.rdic.h5`, la releen y calculan ZNSSD y ZNCC con la extensión: los 25 resultados (SHA-256 de 5 imágenes, de 2 datasets de imágenes y de 10 atributos de verdad de referencia; 8 valores del núcleo en hexadecimal) son idénticos. También en el mismo proceso: series con la misma semilla, datasets de dos ficheros y llamadas repetidas al núcleo idénticos; la imagen k de una serie de 3 es la de una de 5. Falta: un ensayo real completo (no hay correlación todavía) y Linux en la CI.
+  - 2026-12-08 (T-09, Windows, MSVC 19.52): `src/tests/test_reproducibility.py`. Dos procesos Python distintos generan una serie 96 × 96 (referencia + 4 estados), la guardan en `.rdic.h5`, la releen y calculan ZNSSD y ZNCC con la extensión: los 25 resultados (SHA-256 de 5 imágenes, de 2 datasets de imágenes y de 10 atributos de verdad de referencia; 8 valores del núcleo en hexadecimal) son idénticos. También en el mismo proceso: series con la misma semilla, datasets de dos ficheros y llamadas repetidas al núcleo idénticos; la imagen k de una serie de 3 es la de una de 5. Falta: un ensayo real completo (no hay correlación todavía). En la CI (T-12) pasa también en Ubuntu y Windows, cada máquina contra sí misma.
 
 ## D-016 · Centro del píxel `(fila r, columna c)` en `(x = c, y = r)`
 
@@ -276,6 +280,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - `src/tests/` no entra en el paquete: `wheel.packages` solo incluye `src/richelieu_dic`.
   - Los tests no usan rutas relativas al fichero, así que no hay que tocar su código.
 - **Verificación:** `pytest` ejecutado sobre `src/tests/` (ver el registro de avance del Plan); falta la CI.
+  - 2026-12-08: la CI ejecuta `src/tests/` desde un directorio ajeno contra el paquete instalado, en verde en Ubuntu y Windows (T-12).
 
 ## D-020 · Calibración 2.4.1: contrato de entrada y conflicto con R-C2
 
@@ -370,6 +375,22 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - No es API: `richelieu_dic._core`, los nombres con `_` inicial y los submódulos internos salvo lo que exporte su `__init__`. `FORMAT_NAME` y `FORMAT_VERSION` (en `io.project`) quedan fuera; el formato y su atributo `format_version` sí son API.
 - **Consecuencias:** los cambios de T-06, T-07 y T-13 son de API (anotados en `api.md` §8). Exportar `FORMAT_NAME`/`FORMAT_VERSION` en el futuro sería una ampliación de API.
 - **Verificación:** documental (`api.md` §1 y §8).
+
+## D-028 · Repositorio remoto en GitHub, privado, rama `main`
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente (registra DE-1 del plan de la etapa 1)
+- **Contexto:** la CI estaba escrita para GitHub Actions y el repositorio no tenía remoto cuando se redactó el plan de la etapa 1. El usuario creó el remoto antes de empezar las tareas.
+- **Decisión:** `origin` = `github.com/PabloVen/claude_dic`, privado; rama principal `main`; la CI se ejecuta en cada push. La versión 0.1.0 lleva la etiqueta `Version-0.1.0`.
+- **Consecuencias:** los minutos de Windows cuentan doble en la cuota gratuita; un run completo tarda ≈ 2,5 min. Los datos siguen fuera de git (`.gitignore`).
+- **Verificación:** runs #1 a #7 en verde; el #7 con el `ci.yml` de D-025 (T-12).
+
+## D-029 · Versión 0.2.0 al cerrar la etapa 1
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente (resuelve DE-7 del plan de la etapa 1)
+- **Contexto:** la etapa 1 cambia la API pública (D-027): `append_frames` (D-024), `new_result` (T-07) y los ángulos de `synthetic`, este último de forma incompatible (D-026).
+- **Decisión:** versión 0.2.0 en `CMakeLists.txt`, `pyproject.toml` y el respaldo de `__version__` (`0.2.0+src`).
+- **Alternativa descartada:** 0.1.1, reservada para cambios sin efecto en la API.
+- **Verificación (T-15):** tras reinstalar, `HAVE_CORE` = `True`, `_core.version()` = `0.2.0` y `__version__` = `0.2.0`; 82 tests pasan con `RDIC_REQUIRE_CORE=1`.
 
 ---
 

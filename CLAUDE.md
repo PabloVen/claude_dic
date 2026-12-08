@@ -6,7 +6,7 @@ Aplicación de escritorio de DIC 3D estéreo con calidad metrológica, con funci
 ## Estructura
 ```
 CMakeLists.txt            núcleo C++, módulo Python y tests C++
-pyproject.toml            paquete Python (scikit-build-core + pybind11); versión 0.1.0
+pyproject.toml            paquete Python (scikit-build-core + pybind11); versión 0.2.0
 cpp/include/rdic/         cabeceras públicas del núcleo (core.hpp)
 cpp/src/                  implementación, sin dependencia de Python (core.cpp)
 cpp/bindings/module.cpp   módulo richelieu_dic._core (pybind11)
@@ -15,12 +15,12 @@ src/richelieu_dic/        paquete Python: core.py (+ referencias _ref), syntheti
 src/tests/                pytest (dentro de src/, junto al paquete; no se empaqueta)
 examples/                 generar_serie_traccion.py
 .github/workflows/ci.yml  CI en Linux y Windows
-docs/                     api.md, convenciones.md y formato_proyecto.md (de richelieu_dic),
-                          más el Plan, la Etapa 0 e instrucciones_proyecto.md
+docs/                     api.md, convenciones.md, formato_proyecto.md y decisiones.md
+                          (de richelieu_dic), más el Plan, plan_etapa1.md, la Etapa 0
+                          e instrucciones_proyecto.md
 ```
 `docs/api.md` y `docs/convenciones.md` son los de **richelieu_dic**. Los de richelieu_calibration no están en este repositorio: viven en su propio repositorio y, como copia de solo lectura (de 2026-12-07), en el Contexto del Proyecto de Claude. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
-Aún por crear: `docs/decisiones.md` (registro de decisiones con fecha y motivo).
 
 ## Cómo ejecutar
 Según el README (Windows). Ver «Estado» para lo que se ha probado y lo que no.
@@ -53,7 +53,7 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 
 ## Calibración (dependencia externa)
 - richelieu_calibration es Python, con su repositorio y su API. Aquí solo se consume. Su `api.md`, su `convenciones.md` y su `decisiones.md` son copias de solo lectura en el Contexto del Proyecto (`richelieu calibration *.md`, copia de 2026-12-07, versión 2.4.1 con la 2.5.0 en desarrollo); si cambian, se reemplazan por la copia nueva y se revisa `docs/`. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
-- richelieu_dic 0.1.0 todavía no lee la calibración: el contrato de entrada está propuesto en `docs/api.md`, sección 5.
+- richelieu_dic 0.2.0 todavía no lee la calibración: el contrato de entrada está propuesto en `docs/api.md`, sección 5.
 - Limitaciones de la calibración que afectan a los requisitos (D-020): la escala depende del paso tecleado (≈ 53–150 ppm de ambigüedad en f12 frente a R-C2 ≤ 100 ppm); la covarianza está decidida pero no se exporta; el `.npz` ya tiene `format_version = 1` desde la 2.4.0; el RMS no mide exactitud; las `std_*` son formales y optimistas; las referencias de longitud (cruz PONTOS de 2012, placa impresa) no tienen incertidumbre certificada; las DMK 38UX541 no tienen dataset; la convención del centro del píxel sigue abierta.
 - Sus datos de prueba (tablero de ajedrez 9 × 7, 2448 × 2048 px) no son los de este sistema (círculos 21 × 17, 4504 × 4504 px). Falta el detector de dianas circulares.
 
@@ -71,9 +71,10 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 2. Traducción entre el marco del patrón de círculos y el marco de pose; marco de la probeta; resto en `docs/convenciones.md`, sección 9.
 3. Valores de ruido de cámara del generador sintético (pozo lleno 10 000 e⁻, lectura 2,5 e⁻): orientativos, medir en las cámaras reales.
 
-## Estado (23-11-2026)
-Fase actual: 1, infraestructura y generador sintético. El plan marca también la 2 en curso, aunque solo existe ZNSSD. Etapa 0 completada.
-- Código 0.1.0 en el repositorio. Los tests Python están en `src/tests/` (D-019); la CI aún no se ha ejecutado con esa ruta.
-- Comprobado: test C++ compilado a mano con g++ (OK) y 36 tests pytest en Linux con Python 3.13; 4 omitidos por falta de la extensión compilada y de h5py.
-- Windows (08-12-2026): T-01 a T-14 de `docs/plan_etapa1.md` hechas (núcleo con MSVC de VS 2026, D-021; extensión compilada, D-022; formas de entrada, D-023; `append_frames` atómico, D-024; `new_result` sin colisiones; serie sintética en `.rdic.h5`; R-D5 con doble ejecución; 82 tests pytest con `RDIC_REQUIRE_CORE=1` (79 en la CI), 0 omitidos; CI en verde en Ubuntu y Windows con Python 3.10–3.13, D-025). Generador en radianes (D-026); API pública definida (D-027). Pendiente: T-15 (cierre).
+## Estado (08-12-2026)
+Etapas 0 y 1 completadas; siguiente: etapa 2 (núcleo de correlación 2D), pendiente. Código 0.2.0.
+- Etapa 1 cerrada con el criterio C-1 a C-7 de `docs/plan_etapa1.md` (evidencia en su §9). Decisiones D-021 a D-029.
+- Comprobado en Windows (VS 2026, MSVC 19.52, Python 3.11.9): núcleo C++ con CMake y `ctest`, 0 avisos con `/W4`; extensión compilada (`True 0.2.0`); 82 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos; `ruff` sin avisos.
+- Comprobado en la CI (GitHub Actions, run #7 sobre el commit `77e0da1`): C++ y Python en Ubuntu y Windows con Python 3.10–3.13, 79 tests por job sin omitidos, `ruff` OK.
+- Sin comprobar: correlación (no existe), lectura de la calibración, ensayo real completo para R-D5, imagen de 4504 × 4504 px en `.rdic.h5` (T-16, opcional).
 Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.
