@@ -50,7 +50,7 @@ double zncc (const double* f, const double* g, std::size_t n);
 ```
 
 - La referencia NumPy lanza `ValueError` con tamaños distintos, con menos de 2 muestras o con un subset de intensidad constante. El C++ lanza `std::invalid_argument` en los dos últimos casos; pybind11 lo traduce a `ValueError`.
-- La extensión convierte las entradas a `float64` contiguo y **solo comprueba el número de elementos, no la forma**: un array `(4, 4)` y otro `(16,)` se aceptan. Los tests comprueban el rechazo de tamaños distintos, no la forma.
+- **Forma de las entradas (D-023):** cuenta el número de elementos, no la forma, igual en la referencia NumPy, en `zncc`/`znssd` y en la extensión. Las entradas se recorren aplanadas en orden C (la extensión las convierte a `float64` contiguo en orden C): un array `(4, 4)` y otro `(16,)` se aceptan y dan el mismo valor que los dos aplanados. Con distinto número de elementos, las tres versiones lanzan `ValueError`. Lo fijan los tests `test_*_accepts_different_shapes` y `test_size_mismatch_rejected_everywhere`.
 - El GIL se libera durante el cálculo.
 - Las sumas usan compensación de Kahan para que el resultado no dependa de la escala de las intensidades.
 - Valor de referencia de los tests: `znssd([1,5,2,8,3,9,4,7], [2,4,3,7,3,8,6,6]) = 0,14181298666350162`.
@@ -195,4 +195,5 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 | Fecha | Versión | Cambio |
 |---|---|---|
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
+| 2026-12-08 | 0.1.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
 | 2026-12-07 | 0.1.0 | Sin cambios de código. Sección 5 actualizada con la calibración 2.4.1: claves `format_version`, `image_set_sha256` y `richelieu_version`, `.rcproj` y limitaciones vigentes (D-020) |

@@ -35,3 +35,47 @@ def test_cpp_matches_reference():
 def test_cpp_rejects_size_mismatch():
     with pytest.raises(ValueError):
         core._core.znssd(np.ones(4), np.ones(5))
+
+
+# ---- Forma de las entradas (DE-4, D-023): cuenta el número de elementos, no la forma ----
+
+SHAPE_PAIRS = [((4, 4), (16,)), ((16,), (2, 8)), ((2, 2, 4), (4, 4))]
+
+
+def _pair(shape_f, shape_g):
+    rng = np.random.default_rng(7)
+    f = rng.uniform(0, 4095, size=16)
+    g = f + rng.normal(0, 30, size=16)
+    return f.reshape(shape_f), g.reshape(shape_g), f, g
+
+
+@pytest.mark.parametrize("name", ["znssd", "zncc"])
+@pytest.mark.parametrize(("shape_f", "shape_g"), SHAPE_PAIRS)
+def test_reference_accepts_different_shapes(name, shape_f, shape_g):
+    f, g, f_flat, g_flat = _pair(shape_f, shape_g)
+    ref = getattr(core, f"{name}_ref")
+    assert ref(f, g) == ref(f_flat, g_flat)
+
+
+@pytest.mark.skipif(not core.HAVE_CORE, reason="núcleo C++ no compilado")
+@pytest.mark.parametrize("name", ["znssd", "zncc"])
+@pytest.mark.parametrize(("shape_f", "shape_g"), SHAPE_PAIRS)
+def test_cpp_accepts_different_shapes(name, shape_f, shape_g):
+    f, g, f_flat, g_flat = _pair(shape_f, shape_g)
+    cpp = getattr(core._core, name)
+    ref = getattr(core, f"{name}_ref")
+    assert cpp(f, g) == cpp(f_flat, g_flat)
+    assert cpp(f, g) == pytest.approx(ref(f, g), rel=1e-12, abs=1e-15)
+
+
+@pytest.mark.parametrize("name", ["znssd", "zncc"])
+@pytest.mark.parametrize(("shape_f", "shape_g"), [((4, 4), (15,)), ((4, 4), (4, 5)), ((3,), (2, 2))])
+def test_size_mismatch_rejected_everywhere(name, shape_f, shape_g):
+    f = np.arange(np.prod(shape_f), dtype=np.float64).reshape(shape_f)
+    g = np.arange(np.prod(shape_g), dtype=np.float64).reshape(shape_g) ** 2
+    funcs = [getattr(core, f"{name}_ref"), getattr(core, name)]
+    if core.HAVE_CORE:
+        funcs.append(getattr(core._core, name))
+    for func in funcs:
+        with pytest.raises(ValueError):
+            func(f, g)

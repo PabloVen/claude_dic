@@ -6,7 +6,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta
 `Plan de desarrollo — Aplicación DIC 3D.md`, cuyo criterio de salida es «Compilación, tests y CI funcionando».
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md` (R-D5 se verifica por primera vez en esta etapa).
-- Decisiones: `decisiones.md` (D-001 a D-022; pendientes P-1 a P-11).
+- Decisiones: `decisiones.md` (D-001 a D-023; pendientes P-1 a P-11).
 - API: `api.md` (§0 «Qué está comprobado», §4.2 `Project`, §8 registro de cambios).
 - Formato: `formato_proyecto.md`.
 
@@ -56,14 +56,14 @@ porque la etapa 2 amplía la API de `synthetic` y de `core`.
 ## 4. Decisiones previas del usuario
 
 Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada nueva en `decisiones.md`
-(la siguiente libre es D-023).
+(la siguiente libre es D-024).
 
 | ID | Cuestión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
 | DE-1 | Plataforma y repositorio remoto para la CI | Repositorio **privado** en GitHub (la CI ya está escrita para GitHub Actions). Los minutos de Windows cuentan doble en la cuota gratuita; con esta matriz cabe sin problema | T-10 a T-12 |
 | DE-2 | Versión mínima de Python: `requires-python = ">=3.10"`, pero la matriz de la CI empieza en 3.11 | Añadir 3.10 a la matriz (coincide con las instrucciones del proyecto: Python ≥ 3.10) | T-11 |
 | DE-3 | Modo de instalación editable con C++ (**decidida: D-022**, repetir `pip install -e`) | Repetir `pip install -e ".[dev]"` tras cada cambio C++ (lo que ya dice `CLAUDE.md`). Alternativa: `editable.rebuild = true` con `--no-build-isolation`, más rápido pero exige tener las dependencias de compilación en el entorno | T-02 |
-| DE-4 | Forma de las entradas de `_core.znssd`/`zncc`: hoy solo se comprueba el número de elementos | Aceptar formas distintas con igual número de elementos (como la referencia NumPy, que aplana) y fijarlo con un test y en `api.md` | T-04 |
+| DE-4 | Forma de las entradas de `_core.znssd`/`zncc`: hoy solo se comprueba el número de elementos (**decidida: D-023**, aceptar formas distintas) | Aceptar formas distintas con igual número de elementos (como la referencia NumPy, que aplana) y fijarlo con un test y en `api.md` | T-04 |
 | DE-5 | P-1: grados o radianes en el generador sintético | Radianes (D-018): `Affine.from_strain(..., rotation=...)` y `Affine.rotation(angle, ...)`, sin alias en grados (no hay usuarios externos) | T-13 |
 | DE-6 | P-6: qué cuenta como API pública | Confirmar la propuesta de `api.md` §1 | T-14 |
 | DE-7 | Versión al cerrar la etapa | 0.2.0 si entran cambios de API (T-06, T-07, T-13); 0.1.1 si no | T-15 |
@@ -106,7 +106,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
   - `test_cpp_matches_reference` pasa con `rel=1e-12`.
 - **Registro:** salida de `pytest -ra` (número de tests, 0 omitidos).
 
-#### [ ] T-04 · Forma de las entradas en los bindings **[usuario: DE-4]**
+#### [x] T-04 · Forma de las entradas en los bindings **[usuario: DE-4]**
 - **Cubre:** C-3 · **Depende de:** T-02, DE-4.
 - **Ficheros:** `src/tests/test_core.py`, `cpp/bindings/module.cpp` (solo si se decide rechazar formas distintas), `docs/api.md` §2 y §8.
 - **Aceptación (con la recomendación de DE-4):** test que comprueba que `(4, 4)` frente a `(16,)` da el mismo valor en C++ y en la referencia; test de que tamaños distintos lanzan `ValueError` en ambos; comportamiento descrito en `api.md` §2.
@@ -249,6 +249,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-04 | C-3 (Windows) | Windows 11, Python 3.11.9, extensión de T-02 | DE-4 → D-023: se aceptan formas distintas con igual número de elementos; sin cambios de código. Tests nuevos en `test_core.py` (18): referencia y C++ dan con `(4, 4)` frente a `(16,)` (y otros dos pares) exactamente el mismo valor que con los arrays aplanados, C++ igual a la referencia con `rel=1e-12`; tamaños distintos lanzan `ValueError` en la referencia, en `core.znssd`/`zncc` y en `_core`. `RDIC_REQUIRE_CORE=1 pytest -ra`: `63 passed`, 0 omitidos. `ruff` sin errores. `api.md` §2 y §8 | Linux en la CI |
 | 08-12-2026 | T-03 | C-3 (Windows) | Windows 11, Python 3.11.9, NumPy 2.4.6, h5py 3.16.0, pytest 9.2.0, extensión de T-02 | `src/tests/conftest.py`: con `RDIC_REQUIRE_CORE=1` la sesión termina con `pytest.exit` (código 4) si `HAVE_CORE` es `False` o falta h5py. `src/tests/test_require_core.py` (5 tests, en subproceso): falla con extensión, h5py o ambos ausentes; sin la variable o con `0`, pasa. `RDIC_REQUIRE_CORE=1 pytest -ra`: `45 passed`, 0 omitidos; `test_cpp_matches_reference` pasa con `rel=1e-12`. Prueba manual con `HAVE_CORE=False`: salida 4, `RDIC_REQUIRE_CORE=1 y falta: extensión C++ richelieu_dic._core (HAVE_CORE = False)`. `ruff` sin errores en los dos ficheros nuevos | C-3 en Linux pendiente (CI, T-11/T-12). La CI aún no define la variable (T-11) |
 | 08-12-2026 | T-02 | C-2 | Windows 11, venv limpio con Python 3.11.9, scikit-build-core 1.1.2, pybind11 3.1.0, CMake 4.5.1 (PyPI), MSVC 19.52.37029 | Primer intento fallido: scikit-build-core usó el CMake 3.31.1 del sistema (`Building for: NMake Makefiles`, `CMAKE_CXX_COMPILER not set`). Con `cmake.version = ">=4.2"` (D-022): `module.cpp` con `/fp:precise`, `0 Advertencia(s)`. Comando de C-2: `True 0.1.0`; `__version__` = `0.1.0`; `.pyd` en `.venv\Lib\site-packages
 ichelieu_dic\_core.cp311-win_amd64.pyd`. Además `pytest`: `40 passed` (sin omitidos, aún sin `RDIC_REQUIRE_CORE`) | C-2 cumplida. La versión de `CMakeLists.txt` (0.1.0) coincide. El `.pyd` no queda en `src/richelieu_dic/` sino en `site-packages` (modo editable) |

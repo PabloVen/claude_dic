@@ -75,5 +75,5 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 Fase actual: 1, infraestructura y generador sintético. El plan marca también la 2 en curso, aunque solo existe ZNSSD. Etapa 0 completada.
 - Código 0.1.0 en el repositorio. Los tests Python están en `src/tests/` (D-019); la CI aún no se ha ejecutado con esa ruta.
 - Comprobado: test C++ compilado a mano con g++ (OK) y 36 tests pytest en Linux con Python 3.13; 4 omitidos por falta de la extensión compilada y de h5py.
-- Windows (08-12-2026): T-01 a T-03 de `docs/plan_etapa1.md` hechas (núcleo con MSVC de VS 2026, D-021; extensión compilada, D-022; 45 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos). Pendiente: el resto del plan de la etapa 1 y la primera ejecución de la CI.
+- Windows (08-12-2026): T-01 a T-04 de `docs/plan_etapa1.md` hechas (núcleo con MSVC de VS 2026, D-021; extensión compilada, D-022; formas de entrada, D-023; 63 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos). Pendiente: el resto del plan de la etapa 1 y la primera ejecución de la CI.
 Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.

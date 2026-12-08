@@ -50,6 +50,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-020 | Calibración 2.4.1: contrato de entrada y conflicto con R-C2 | 3 | Propuesta |
 | D-021 | Visual Studio 2026 (MSVC 14.52) como compilador de referencia en Windows | 1 | Vigente |
 | D-022 | Instalación editable: repetir `pip install -e` tras cambiar C++; CMake ≥ 4.2 en `pyproject.toml` | 1 | Vigente |
+| D-023 | ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos | 1 | Vigente |
 
 ---
 
@@ -312,6 +313,15 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Actualizar solo el CMake del sistema: arregla este PC, pero no protege otros entornos.
 - **Consecuencias:** cada reinstalación tarda más (entorno aislado y descarga de CMake si hace falta). El `.pyd` se instala en `site-packages/richelieu_dic/` y el código Python se sigue leyendo de `src/` (instalación editable de scikit-build-core).
 - **Verificación (T-02, 2026-12-08):** venv limpio con Python 3.11.9; scikit-build-core 1.1.2 usó CMake 4.5.1 (de PyPI), generador «Visual Studio 18 2026», MSVC 19.52.37029, pybind11 3.1.0; `module.cpp` con `/fp:precise` y `0 Advertencia(s)`. `HAVE_CORE` = `True`, `_core.version()` = `0.1.0`, `__version__` = `0.1.0`.
+
+## D-023 · ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente (resuelve DE-4 del plan de la etapa 1)
+- **Contexto:** en 0.1.0 la referencia NumPy aplana las entradas y los bindings (`_core.znssd`, `_core.zncc`) solo comparan el número de elementos. El comportamiento con formas distintas no estaba fijado por ningún test.
+- **Decisión:** cuenta el número de elementos, no la forma. Las entradas se recorren aplanadas en orden C; con distinto número de elementos se lanza `ValueError`. Igual en la referencia, en las funciones `zncc`/`znssd` de `core` y en la extensión.
+- **Alternativas descartadas:** exigir la misma forma en los bindings. Habría que cambiar también la referencia (D-002: es la especificación) y no protege de ningún error real del uso previsto, en el que el DIC pasará subsets ya extraídos.
+- **Consecuencias:** sin cambios de código; `docs/api.md` §2 lo describe.
+- **Verificación (T-04, 2026-12-08):** `test_reference_accepts_different_shapes`, `test_cpp_accepts_different_shapes` (formas `(4, 4)`/`(16,)`, `(16,)`/`(2, 8)`, `(2, 2, 4)`/`(4, 4)`: igualdad exacta con los arrays aplanados y C++ igual a la referencia con `rel=1e-12`) y `test_size_mismatch_rejected_everywhere` (`ValueError` en las tres versiones). Windows: 63 tests pasan con `RDIC_REQUIRE_CORE=1`.
 
 ---
 
