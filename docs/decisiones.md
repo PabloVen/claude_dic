@@ -49,6 +49,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-019 | Tests Python en `src/tests/` | 1 | Vigente |
 | D-020 | Calibración 2.4.1: contrato de entrada y conflicto con R-C2 | 3 | Propuesta |
 | D-021 | Visual Studio 2026 (MSVC 14.52) como compilador de referencia en Windows | 1 | Vigente |
+| D-022 | Instalación editable: repetir `pip install -e` tras cambiar C++; CMake ≥ 4.2 en `pyproject.toml` | 1 | Vigente |
 
 ---
 
@@ -298,6 +299,19 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - La CI (`windows-latest`) puede usar otra versión de MSVC; los resultados entre máquinas no tienen por qué coincidir bit a bit (R-D5 no lo exige).
   - T-02: scikit-build-core usa el CMake del sistema si cumple la versión mínima de `pyproject.toml`, y el 3.31.1 no sirve con VS 2026. T-02 tiene que resolverlo (versión mínima de CMake, actualizar el del sistema o compilar desde el *Developer PowerShell*).
 - **Verificación (T-01, 2026-12-08):** CMake 4.3.1-msvc1, configuración y compilación en Release con `0 Advertencia(s), 0 Errores` tras recompilar desde cero; `/W4 /permissive- /fp:precise` en la línea de `CL.exe`, sin `/arch` ni opciones de *fast math*; `ctest`: `100% tests passed, 0 tests failed out of 1` (`test_core: OK`).
+
+## D-022 · Instalación editable: repetir `pip install -e` tras cambiar C++; CMake ≥ 4.2 en `pyproject.toml`
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente (resuelve DE-3 del plan de la etapa 1)
+- **Contexto:** con scikit-build-core, la extensión se compila al instalar. En T-02, `pip install -e ".[dev]"` usó el CMake 3.31.1 del sistema (cumplía `cmake.version = ">=3.20"`), que no reconoce Visual Studio 2026 (D-021), y la configuración falló.
+- **Decisión:**
+  - Tras cada cambio en C++ se repite `python -m pip install -e ".[dev]"`, con aislamiento de compilación (lo que ya decían `CLAUDE.md` y el README).
+  - `[tool.scikit-build] cmake.version = ">=4.2"`: si el CMake del sistema es más antiguo, scikit-build-core instala un CMake de PyPI en el entorno de compilación aislado. `cmake_minimum_required` de `CMakeLists.txt` sigue en 3.20 para compilar a mano en otras plataformas.
+- **Alternativas descartadas:**
+  - `editable.rebuild = true` con `--no-build-isolation`: recompila más rápido, pero exige tener scikit-build-core, pybind11 y CMake en el entorno de trabajo.
+  - Actualizar solo el CMake del sistema: arregla este PC, pero no protege otros entornos.
+- **Consecuencias:** cada reinstalación tarda más (entorno aislado y descarga de CMake si hace falta). El `.pyd` se instala en `site-packages/richelieu_dic/` y el código Python se sigue leyendo de `src/` (instalación editable de scikit-build-core).
+- **Verificación (T-02, 2026-12-08):** venv limpio con Python 3.11.9; scikit-build-core 1.1.2 usó CMake 4.5.1 (de PyPI), generador «Visual Studio 18 2026», MSVC 19.52.37029, pybind11 3.1.0; `module.cpp` con `/fp:precise` y `0 Advertencia(s)`. `HAVE_CORE` = `True`, `_core.version()` = `0.1.0`, `__version__` = `0.1.0`.
 
 ---
 

@@ -13,7 +13,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 | Tests Python | `pytest`: **36 pasan y 4 se omiten**, en Linux con Python 3.13, NumPy 2.5, SciPy 1.18 y tifffile, usando el árbol de fuentes sin instalar. Los 4 omitidos: 2 comparan C++ con la referencia NumPy (no había extensión compilada) y 2 prueban el proyecto HDF5 (no había h5py) |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
-| Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | **No probado** (pybind11 no estaba disponible) |
+| Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0`. Linux **no probado** |
 | Lectura y escritura de `.rdic.h5` | **No probado** (sin h5py). Solo lectura del código |
 | CI de GitHub Actions (`.github/workflows/ci.yml`) | **No probada.** Leída, sin ejecutar |
 | Windows, Visual Studio 2026 (D-021), `/fp:precise` | Núcleo C++ y `ctest` compilados con `/W4 /permissive- /fp:precise` (T-01). Extensión y tests Python **no probados** |

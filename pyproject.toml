@@ -22,7 +22,7 @@ dev = ["pytest>=7.4", "matplotlib>=3.7", "ruff>=0.4"]
 
 [tool.scikit-build]
 minimum-version = "0.10"
-cmake.version = ">=3.20"
+cmake.version = ">=4.2"  # primera versión con generador de Visual Studio 2026 (D-021)
 cmake.build-type = "Release"
 wheel.packages = ["src/richelieu_dic"]
 build-dir = "build/{wheel_tag}"

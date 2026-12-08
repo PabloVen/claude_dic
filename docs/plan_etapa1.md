@@ -6,7 +6,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta
 `Plan de desarrollo — Aplicación DIC 3D.md`, cuyo criterio de salida es «Compilación, tests y CI funcionando».
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md` (R-D5 se verifica por primera vez en esta etapa).
-- Decisiones: `decisiones.md` (D-001 a D-021; pendientes P-1 a P-11).
+- Decisiones: `decisiones.md` (D-001 a D-022; pendientes P-1 a P-11).
 - API: `api.md` (§0 «Qué está comprobado», §4.2 `Project`, §8 registro de cambios).
 - Formato: `formato_proyecto.md`.
 
@@ -56,13 +56,13 @@ porque la etapa 2 amplía la API de `synthetic` y de `core`.
 ## 4. Decisiones previas del usuario
 
 Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada nueva en `decisiones.md`
-(la siguiente libre es D-022).
+(la siguiente libre es D-023).
 
 | ID | Cuestión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
 | DE-1 | Plataforma y repositorio remoto para la CI | Repositorio **privado** en GitHub (la CI ya está escrita para GitHub Actions). Los minutos de Windows cuentan doble en la cuota gratuita; con esta matriz cabe sin problema | T-10 a T-12 |
 | DE-2 | Versión mínima de Python: `requires-python = ">=3.10"`, pero la matriz de la CI empieza en 3.11 | Añadir 3.10 a la matriz (coincide con las instrucciones del proyecto: Python ≥ 3.10) | T-11 |
-| DE-3 | Modo de instalación editable con C++ | Repetir `pip install -e ".[dev]"` tras cada cambio C++ (lo que ya dice `CLAUDE.md`). Alternativa: `editable.rebuild = true` con `--no-build-isolation`, más rápido pero exige tener las dependencias de compilación en el entorno | T-02 |
+| DE-3 | Modo de instalación editable con C++ (**decidida: D-022**, repetir `pip install -e`) | Repetir `pip install -e ".[dev]"` tras cada cambio C++ (lo que ya dice `CLAUDE.md`). Alternativa: `editable.rebuild = true` con `--no-build-isolation`, más rápido pero exige tener las dependencias de compilación en el entorno | T-02 |
 | DE-4 | Forma de las entradas de `_core.znssd`/`zncc`: hoy solo se comprueba el número de elementos | Aceptar formas distintas con igual número de elementos (como la referencia NumPy, que aplana) y fijarlo con un test y en `api.md` | T-04 |
 | DE-5 | P-1: grados o radianes en el generador sintético | Radianes (D-018): `Affine.from_strain(..., rotation=...)` y `Affine.rotation(angle, ...)`, sin alias en grados (no hay usuarios externos) | T-13 |
 | DE-6 | P-6: qué cuenta como API pública | Confirmar la propuesta de `api.md` §1 | T-14 |
@@ -82,7 +82,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 - **Aceptación:** `ctest` 100 % OK; cero avisos en `cpp/src` y `cpp/tests`; `/fp:precise` presente; sin `/arch` ni opciones de *fast math*.
 - **Registro:** versión de MSVC, de CMake y salida de `ctest`.
 
-#### [ ] T-02 · Extensión pybind11 con scikit-build-core **[Windows]**
+#### [x] T-02 · Extensión pybind11 con scikit-build-core **[Windows]**
 - **Cubre:** C-2 · **Depende de:** T-01, DE-3.
 - **Ficheros:** `pyproject.toml`, `CMakeLists.txt`, `cpp/bindings/module.cpp` (solo si falla), `README.md` y `CLAUDE.md` (modo editable elegido).
 - **Pasos:**
@@ -249,5 +249,6 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-02 | C-2 | Windows 11, venv limpio con Python 3.11.9, scikit-build-core 1.1.2, pybind11 3.1.0, CMake 4.5.1 (PyPI), MSVC 19.52.37029 | Primer intento fallido: scikit-build-core usó el CMake 3.31.1 del sistema (`Building for: NMake Makefiles`, `CMAKE_CXX_COMPILER not set`). Con `cmake.version = ">=4.2"` (D-022): `module.cpp` con `/fp:precise`, `0 Advertencia(s)`. Comando de C-2: `True 0.1.0`; `__version__` = `0.1.0`; `.pyd` en `.venv\Lib\site-packagesichelieu_dic\_core.cp311-win_amd64.pyd`. Además `pytest`: `40 passed` (sin omitidos, aún sin `RDIC_REQUIRE_CORE`) | C-2 cumplida. La versión de `CMakeLists.txt` (0.1.0) coincide. El `.pyd` no queda en `src/richelieu_dic/` sino en `site-packages` (modo editable) |
 | 08-12-2026 | T-01 | C-1 | Windows 11, VS Community 2026 18.12, MSVC 19.52.37029 (14.52), SDK 10.0.26100, CMake 4.3.1-msvc1 (el de VS) | Compilación Release desde cero: `0 Advertencia(s), 0 Errores`. `CL.exe` con `/W4 /permissive- /fp:precise`, sin `/arch` ni *fast math*. `ctest`: `100% tests passed, 0 tests failed out of 1` (`test_core: OK`). El CMake del sistema (3.31.1) no sirve con VS 2026: D-021. `ctest` tarda ≈ 10 s y el ejecutable 0,02 s (arranque del proceso, no el test) | C-1 cumplida. T-02 debe resolver qué CMake usa scikit-build-core |
 | 07-12-2026 | — | — | — | Creado este documento. Ninguna tarea ejecutada | Todo |
