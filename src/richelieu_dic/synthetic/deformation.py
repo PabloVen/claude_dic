@@ -13,8 +13,8 @@ Convenciones
 
 from __future__ import annotations
 
+from collections.abc import Sequence
 from dataclasses import dataclass, field
-from typing import Sequence
 
 import numpy as np
 
@@ -66,7 +66,7 @@ class Deformation:
             Y = Y - (-c * rx + a * ry) / det
         raise RuntimeError(f"la inversión de la deformación no converge (tol={tol})")
 
-    def __add__(self, other: "Deformation") -> "Superposition":
+    def __add__(self, other: Deformation) -> Superposition:
         return Superposition([self, other])
 
 
@@ -115,7 +115,7 @@ class Affine(Deformation):
         rotation_deg: float = 0.0,
         center=(0.0, 0.0),
         t=(0.0, 0.0),
-    ) -> "Affine":
+    ) -> Affine:
         """F = R U, con U = I + eps (deformación ingenieril simétrica, exy = gamma/2)."""
         U = np.array([[1.0 + exx, exy], [exy, 1.0 + eyy]])
         th = np.deg2rad(rotation_deg)
@@ -123,7 +123,7 @@ class Affine(Deformation):
         return cls(F=R @ U, center=center, t=t)
 
     @classmethod
-    def rotation(cls, angle_deg: float, center=(0.0, 0.0)) -> "Affine":
+    def rotation(cls, angle_deg: float, center=(0.0, 0.0)) -> Affine:
         return cls.from_strain(rotation_deg=angle_deg, center=center)
 
     def displacement(self, X, Y):

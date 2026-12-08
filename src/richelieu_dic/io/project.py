@@ -56,7 +56,7 @@ class Project:
 
     # -- apertura -----------------------------------------------------------------------
     @classmethod
-    def create(cls, path: str | Path, description: str = "", overwrite: bool = False) -> "Project":
+    def create(cls, path: str | Path, description: str = "", overwrite: bool = False) -> Project:
         h5py = _require_h5py()
         path = Path(path)
         if path.exists() and not overwrite:
@@ -71,7 +71,7 @@ class Project:
         return cls(f)
 
     @classmethod
-    def open(cls, path: str | Path, mode: str = "r") -> "Project":
+    def open(cls, path: str | Path, mode: str = "r") -> Project:
         h5py = _require_h5py()
         f = h5py.File(Path(path), mode)
         if f.attrs.get("format") != FORMAT_NAME:

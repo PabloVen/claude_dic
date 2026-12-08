@@ -2,7 +2,7 @@
 
 from .images import load_tiff, save_tiff
 
-__all__ = ["load_tiff", "save_tiff", "Project"]
+__all__ = ["Project", "load_tiff", "save_tiff"]
 
 
 def __getattr__(name):  # importación diferida: h5py solo hace falta para el proyecto

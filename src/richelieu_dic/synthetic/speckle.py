@@ -93,7 +93,8 @@ def generate_speckle(
     x0, x1 = -0.5 - margin, w - 0.5 + margin
     y0, y1 = -0.5 - margin, h - 0.5 + margin
     area = (x1 - x0) * (y1 - y0)
-    n = int(round(coverage * area / (np.pi * (diameter / 2.0) ** 2)))
+    # int() necesario: con NumPy 1.x, round() de un escalar NumPy devuelve float.
+    n = int(round(coverage * area / (np.pi * (diameter / 2.0) ** 2)))  # noqa: RUF046
     centers = np.column_stack([rng.uniform(x0, x1, n), rng.uniform(y0, y1, n)])
     d = diameter * rng.lognormal(mean=0.0, sigma=diameter_spread, size=n)
     sigmas = d * FWHM_TO_SIGMA
