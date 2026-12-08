@@ -97,7 +97,7 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 
 ## 8. Reproducibilidad y código
 
-- Sin `-ffast-math` ni `-march=native`; `/fp:precise` en MSVC y `-fno-fast-math` en los demás (en `CMakeLists.txt`). Mismo resultado bit a bit con los mismos datos y parámetros, en la misma máquina (R-D5). **No comprobado todavía con una doble ejecución.**
+- Sin `-ffast-math` ni `-march=native`; `/fp:precise` en MSVC y `-fno-fast-math` en los demás (en `CMakeLists.txt`). Mismo resultado bit a bit con los mismos datos y parámetros, en la misma máquina (R-D5). Comprobado con una doble ejecución en procesos distintos (generador, `.rdic.h5` y núcleo; `test_reproducibility.py`, T-09); falta un ensayo completo con correlación.
 - Núcleo en C++17; aplicación en Python ≥ 3.10 (CI en 3.11, 3.12 y 3.13). Cada algoritmo se escribe primero en NumPy con sufijo `_ref` y la versión C++ se valida contra él.
 - **Los tests Python están en `src/tests/`** y los tests C++ en `cpp/tests/` (D-019). Lo fijan `pyproject.toml` (`testpaths`), el README y la CI. `src/tests/` no se empaqueta: `wheel.packages` solo incluye `src/richelieu_dic`.
 - La versión está en tres sitios (`CMakeLists.txt`, `pyproject.toml` y el respaldo de `__version__`) y debe coincidir.

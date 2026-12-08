@@ -143,7 +143,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 
 ### Bloque D — Reproducibilidad (R-D5)
 
-#### [ ] T-09 · Doble ejecución bit a bit
+#### [x] T-09 · Doble ejecución bit a bit
 - **Cubre:** C-6 · **Depende de:** T-02, T-05.
 - **Ficheros:** `src/tests/test_reproducibility.py` (nuevo); `docs/decisiones.md` (verificación de D-015).
 - **Contenido:**
@@ -249,6 +249,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-09 | C-6 (Windows) | Windows 11, MSVC 19.52, Python 3.11.9, NumPy 2.4.6, h5py 3.16.0 | `src/tests/test_reproducibility.py` (6 tests): (1) dos `generate_series` con la misma semilla dan SHA-256 iguales y con otra semilla, distintos; (2) dos `.rdic.h5`: SHA-256 de `images/cam0`, `cam0_timestamps` y de los atributos de verdad de referencia iguales, e iguales a lo generado; (3) `_core.znssd`/`zncc` repetidos y sobre copias: `==`; (4) imagen k de una serie de 3 = la de una de 5. Además, dos procesos Python distintos ejecutan todo (generar, guardar, releer, correlacionar) y dan los mismos 25 resultados. `RDIC_REQUIRE_CORE=1 pytest -ra`: `79 passed`, 0 omitidos (≈ 9 s). D-015 y `convenciones.md` §8 actualizados | C-6 en la CI (T-11/T-12) |
 | 08-12-2026 | T-08 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0, HDF5 2.0.0 | `src/tests/test_project_synthetic.py`: serie 128 × 128 (referencia + 3 estados de tracción, exx = 0,001–0,003, ν = 0,33, semilla 20261208) guardada con `append_frames`, `set_ground_truth` y `set_signal`, reabierta con `Project.open`: imágenes `uint16` idénticas (`np.array_equal`), `u`, `v` y `grad` reconstruidos con `deformation_from_dict` iguales con `rtol = atol = 1e-12` en una rejilla de 15 × 15 puntos, diccionario del generador igual, atributos `format`, `format_version` y procedencia presentes. Sin cambios en `project.py`. `RDIC_REQUIRE_CORE=1 pytest -ra`: `73 passed`, 0 omitidos | C-4 en Linux en la CI. `FORMAT_NAME`/`FORMAT_VERSION` no se exportan desde `richelieu_dic.io` (el test los importa de `io.project`) |
 | 08-12-2026 | T-07 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0 | Tests escritos antes del cambio (2, fallaban): tras borrar `dic2d_001` de tres, el siguiente es `dic2d_003`; los nombres que no siguen `<kind>_<nnn>` (`dic2d_extra`, `dic2d_7b`) y los de otro `kind` (`dic2d_x_005`) no cuentan. `new_result` usa máximo índice + 1 con `re.fullmatch` | Linux en la CI |
 | 08-12-2026 | T-06 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0, HDF5 2.0.0 | Tests escritos antes del cambio: 6 de 8 fallaban (`DID NOT RAISE` incluido: un escalar o una lista de longitud 1 se repetía en las N imágenes). `append_frames` valida `frames` y `timestamps` (forma `(N,)`, `float64`) antes de escribir (D-024, resuelve P-10). `RDIC_REQUIRE_CORE=1 pytest -ra`: `70 passed`, 0 omitidos. `ruff` en `project.py`: 2 avisos UP037 previos (comillas en `-> "Project"`), para T-11 | Linux en la CI |

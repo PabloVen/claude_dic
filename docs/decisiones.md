@@ -231,6 +231,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Semillas explícitas en todo el código. Cada imagen de una serie deriva su semilla con `SeedSequence.spawn`, así que la imagen k no cambia si cambia la longitud de la serie.
 - **Requisito:** R-D5, mismo resultado bit a bit en la misma máquina.
 - **Verificación:** test de series reproducibles. Falta la doble ejecución de un ensayo completo.
+  - 2026-12-08 (T-09, Windows, MSVC 19.52): `src/tests/test_reproducibility.py`. Dos procesos Python distintos generan una serie 96 × 96 (referencia + 4 estados), la guardan en `.rdic.h5`, la releen y calculan ZNSSD y ZNCC con la extensión: los 25 resultados (SHA-256 de 5 imágenes, de 2 datasets de imágenes y de 10 atributos de verdad de referencia; 8 valores del núcleo en hexadecimal) son idénticos. También en el mismo proceso: series con la misma semilla, datasets de dos ficheros y llamadas repetidas al núcleo idénticos; la imagen k de una serie de 3 es la de una de 5. Falta: un ensayo real completo (no hay correlación todavía) y Linux en la CI.
 
 ## D-016 · Centro del píxel `(fila r, columna c)` en `(x = c, y = r)`
 
