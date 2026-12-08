@@ -112,19 +112,23 @@ class Affine(Deformation):
         exx: float = 0.0,
         eyy: float = 0.0,
         exy: float = 0.0,
-        rotation_deg: float = 0.0,
+        rotation: float = 0.0,
         center=(0.0, 0.0),
         t=(0.0, 0.0),
     ) -> Affine:
-        """F = R U, con U = I + eps (deformación ingenieril simétrica, exy = gamma/2)."""
+        """F = R U, con U = I + eps (deformación ingenieril simétrica, exy = gamma/2).
+
+        ``rotation`` en radianes (D-018); positivo gira de +x hacia +y (horario en pantalla).
+        """
         U = np.array([[1.0 + exx, exy], [exy, 1.0 + eyy]])
-        th = np.deg2rad(rotation_deg)
+        th = float(rotation)
         R = np.array([[np.cos(th), -np.sin(th)], [np.sin(th), np.cos(th)]])
         return cls(F=R @ U, center=center, t=t)
 
     @classmethod
-    def rotation(cls, angle_deg: float, center=(0.0, 0.0)) -> Affine:
-        return cls.from_strain(rotation_deg=angle_deg, center=center)
+    def rotation(cls, angle: float, center=(0.0, 0.0)) -> Affine:
+        """Rotación rígida de ``angle`` radianes alrededor de ``center``."""
+        return cls.from_strain(rotation=angle, center=center)
 
     def displacement(self, X, Y):
         X = np.asarray(X, dtype=np.float64)

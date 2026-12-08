@@ -45,7 +45,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-015 | Reproducibilidad: compilación y semillas | 1 | Vigente |
 | D-016 | Centro del píxel `(fila r, columna c)` en `(x = c, y = r)` | 1 | Vigente (falta verificar con la calibración) |
 | D-017 | richelieu_calibration como dependencia externa | 1 | Vigente (copias actualizadas por D-020) |
-| D-018 | Unidades: mm, px y µε; radianes en el núcleo | 1 | Vigente (con una excepción abierta) |
+| D-018 | Unidades: mm, px y µε; radianes en el núcleo | 1 | Vigente (excepción cerrada por D-026) |
 | D-019 | Tests Python en `src/tests/` | 1 | Vigente |
 | D-020 | Calibración 2.4.1: contrato de entrada y conflicto con R-C2 | 3 | Propuesta |
 | D-021 | Visual Studio 2026 (MSVC 14.52) como compilador de referencia en Windows | 1 | Vigente |
@@ -53,6 +53,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-023 | ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos | 1 | Vigente |
 | D-024 | `append_frames` valida todo antes de escribir; `timestamps` con forma `(N,)` | 1 | Vigente |
 | D-025 | CI: Python 3.10–3.13, modo estricto y `ruff` fijado | 1 | Vigente |
+| D-026 | Ángulos en radianes también en el generador sintético | 1 | Vigente |
 
 ---
 
@@ -257,7 +258,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-018 · Unidades: mm, px y µε; radianes en el núcleo
 
-- **Fecha:** 2026-11-22 · **Etapa:** 1 · **Estado:** vigente, con una excepción abierta
+- **Fecha:** 2026-11-22 · **Etapa:** 1 · **Estado:** vigente; la excepción la cierra D-026
 - **Decisión:**
   - Milímetros en el espacio y píxeles en la imagen.
   - Deformación adimensional en el código (0,005 = 5000 µε) y en µε en requisitos e informes.
@@ -350,13 +351,22 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Consecuencias:** 8 combinaciones en el job Python. La 3.10 limita a NumPy ≤ 2.2 y SciPy ≤ 1.15, dentro de los mínimos de `pyproject.toml`. En `speckle.py` se mantiene un `int(round(...))` con `noqa: RUF046` porque con NumPy 1.x `round()` de un escalar NumPy devuelve `float`.
 - **Verificación:** YAML leído con PyYAML (jobs `cpp`, `python` y `lint`). Python 3.10 **no probado** en local (no está instalado): lo prueba la primera ejecución de la CI (T-12).
 
+## D-026 · Ángulos en radianes también en el generador sintético
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente (resuelve P-1 y DE-5 del plan de la etapa 1; cierra la excepción de D-018)
+- **Contexto:** D-018 fija radianes en el núcleo, pero el generador sintético 0.1.0 recibía grados: `Affine.from_strain(..., rotation_deg=...)` y `Affine.rotation(angle_deg, ...)`.
+- **Decisión:** `Affine.from_strain(..., rotation=...)` y `Affine.rotation(angle, ...)`, en radianes. Sin alias en grados: no hay usuarios externos. Un ángulo positivo gira de `+x` hacia `+y` (horario en pantalla), como ya decía `convenciones.md` §4.
+- **Alternativas descartadas:** aceptar la excepción por escrito (dos convenciones en el mismo paquete); mantener `*_deg` como alias (duplica la API sin usuarios que lo necesiten).
+- **Consecuencias:** cambio incompatible de la API de `synthetic` (`docs/api.md` §3.3 y §8). Los datos guardados no cambian: `describe()` guarda la matriz `F`, no el ángulo, así que la verdad de referencia de un `.rdic.h5` existente sigue leyéndose igual. `examples/` no usaba rotaciones.
+- **Verificación (T-13, 2026-12-08):** `grep -rn "_deg" src examples` vacío; `test_rotation_in_radians_quarter_turn` (`Affine.rotation(np.pi / 2)` lleva `(1, 0)` a `(0, 1)` respecto al centro, que no se mueve), `test_from_strain_rotation_in_radians` y `test_angle_parameters_in_radians`; los tests anteriores pasan los mismos ángulos con `np.deg2rad` y `test_describe_roundtrip` sigue pasando. Los 3 tests nuevos fallaban con el código anterior. Windows: 82 tests con `RDIC_REQUIRE_CORE=1`.
+
 ---
 
 ## Pendientes de decisión
 
 | # | Cuestión | Necesaria para | Documento |
 | --- | --- | --- | --- |
-| P-1 | Grados o radianes en el generador sintético | Antes de ampliar la API de `synthetic` | `convenciones.md` §1 |
+| ~~P-1~~ | Grados o radianes en el generador sintético. **Resuelto por D-026** | Antes de ampliar la API de `synthetic` | `convenciones.md` §1 |
 | P-2 | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión | Etapa 3 | `convenciones.md` §2.4 |
 | P-3 | Ejes, origen y eje de carga del marco de la probeta | Etapa 5 | `convenciones.md` §2.5 |
 | P-4 | Funciones de forma y orden de sus parámetros | Etapa 2 | `convenciones.md` §6 |

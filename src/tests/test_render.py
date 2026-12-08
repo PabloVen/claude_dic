@@ -38,7 +38,7 @@ def test_translation_equals_moved_pattern(pattern, t):
 
 def test_rotation_equals_rotated_pattern(pattern):
     c = np.array([55.5, 47.5])
-    d = Affine.rotation(7.0, center=c)
+    d = Affine.rotation(np.deg2rad(7.0), center=c)
     a = render_irradiance(pattern, d, SHAPE, CAM)
     fx, fy = d.forward(pattern.centers[:, 0], pattern.centers[:, 1])
     b = render_irradiance(_moved(pattern, np.column_stack([fx, fy])), None, SHAPE, CAM)
@@ -54,7 +54,7 @@ def test_integer_shift_is_pixel_shift(pattern):
 def test_no_blur_matches_bruteforce(pattern):
     """Sin desenfoque y con 1 subpíxel, el render es la evaluación directa del patrón."""
     cam = Camera(supersample=1, psf_sigma=0.0)
-    d = Affine.from_strain(0.01, -0.004, rotation_deg=1.0, center=(50, 50))
+    d = Affine.from_strain(0.01, -0.004, rotation=np.deg2rad(1.0), center=(50, 50))
     img = render_irradiance(pattern, d, SHAPE, cam)
     yy, xx = np.mgrid[0 : SHAPE[0], 0 : SHAPE[1]].astype(float)
     Xr, Yr = d.inverse(xx, yy)

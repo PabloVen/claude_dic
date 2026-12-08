@@ -12,7 +12,7 @@ La geometría 3D hereda las convenciones de la calibración. Si allí cambian, a
 |---|---|---|
 | Longitudes en el espacio | mm | Heredada |
 | Coordenadas de imagen, desplazamientos de correlación, tamaños de subset | píxeles | Fijada |
-| Ángulos | radianes en el núcleo; grados solo en la GUI | Heredada. **Excepción conocida:** el generador sintético usa grados (`rotation_deg`, `angle_deg`) |
+| Ángulos | radianes en el núcleo; grados solo en la GUI | Heredada. También en el generador sintético (`rotation`, `angle`) desde D-026 |
 | Deformación | Adimensional en el código (0,005 = 5000 µε); µε en requisitos e informes | Fijada |
 | Intensidad | Niveles digitales `uint16` (12 bit: 0–4095). La irradiancia ideal es fracción del pozo lleno, 0–1 | Fijada |
 | Distorsión, `E`, `F`, `R` | sin unidades | Heredada |
@@ -109,7 +109,7 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 1. Verificar con richelieu_calibration que `cornerSubPix` sigue la convención de la sección 2.2, y aplicarla al detector de círculos.
 2. Traducción entre el marco del patrón de círculos y el marco de pose (sección 2.4).
 3. Ejes y origen del marco de la probeta (sección 2.5).
-4. Grados frente a radianes en el generador sintético (sección 1): pasar a radianes o aceptar la excepción por escrito.
+4. ~~Grados frente a radianes en el generador sintético~~: resuelto, radianes (D-026).
 5. Orden de los parámetros de las funciones de forma (etapa 2).
 6. Esquema final de `.rdic.h5` (hoy 0.1) y cómo se intercambia la covarianza de la calibración (D7 de la calibración: decidida, no implementada).
 7. Escala absoluta y referencias de longitud frente a R-C2 (D-020, P-11).

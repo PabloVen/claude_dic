@@ -39,7 +39,7 @@ Según el README (Windows). Ver «Estado» para lo que se ha probado y lo que no
 
 ## Convenciones
 Detalle en `docs/convenciones.md`. Resumen:
-- Longitudes en mm, imagen en px, ángulos en radianes en el núcleo (el generador sintético usa grados: excepción abierta), deformación adimensional en el código y µε en informes.
+- Longitudes en mm, imagen en px, ángulos en radianes (también en el generador sintético, D-026), deformación adimensional en el código y µε en informes.
 - Imagen: `x` = columna, `y` = fila; el centro del píxel `(fila r, columna c)` está en `(x = c, y = r)`.
 - Descripción lagrangiana: `x = X + u(X)`, `H = ∂u/∂X`, `F = I + H`. Tracción positiva.
 - Geometría 3D heredada de richelieu_calibration 2.4.1: marco global = cámara 1 = izquierda, `X2 = R·X1 + T` (se espera `T_x < 0`), Brown-Conrady `(k1, k2, p1, p2, k3)`.
@@ -75,5 +75,5 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 Fase actual: 1, infraestructura y generador sintético. El plan marca también la 2 en curso, aunque solo existe ZNSSD. Etapa 0 completada.
 - Código 0.1.0 en el repositorio. Los tests Python están en `src/tests/` (D-019); la CI aún no se ha ejecutado con esa ruta.
 - Comprobado: test C++ compilado a mano con g++ (OK) y 36 tests pytest en Linux con Python 3.13; 4 omitidos por falta de la extensión compilada y de h5py.
-- Windows (08-12-2026): T-01 a T-12 de `docs/plan_etapa1.md` hechas (núcleo con MSVC de VS 2026, D-021; extensión compilada, D-022; formas de entrada, D-023; `append_frames` atómico, D-024; `new_result` sin colisiones; serie sintética en `.rdic.h5`; R-D5 con doble ejecución; 79 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos; CI en verde en Ubuntu y Windows con Python 3.10–3.13, D-025). Pendiente: T-13 a T-15 del plan.
+- Windows (08-12-2026): T-01 a T-13 de `docs/plan_etapa1.md` hechas (núcleo con MSVC de VS 2026, D-021; extensión compilada, D-022; formas de entrada, D-023; `append_frames` atómico, D-024; `new_result` sin colisiones; serie sintética en `.rdic.h5`; R-D5 con doble ejecución; 82 tests pytest con `RDIC_REQUIRE_CORE=1` (79 en la CI), 0 omitidos; CI en verde en Ubuntu y Windows con Python 3.10–3.13, D-025). Generador en radianes (D-026). Pendiente: T-14 y T-15 del plan.
 Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.

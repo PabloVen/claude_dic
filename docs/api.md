@@ -97,8 +97,8 @@ Todas implementan `displacement(X, Y)`, `grad(X, Y)`, `describe()`, `max_stretch
 |---|---|
 | `Translation(ux=0.0, uy=0.0)` | Traslación rígida, px |
 | `Affine(F=I, center=(0, 0), t=(0, 0))` | `x = c + F (X − c) + t`. `ValueError` si `det F ≤ 0` |
-| `Affine.from_strain(exx=0, eyy=0, exy=0, rotation_deg=0, center=(0, 0), t=(0, 0))` | `F = R U`, con `U = I + ε` y `ε` simétrica (`exy = γ/2`) |
-| `Affine.rotation(angle_deg, center=(0, 0))` | Rotación rígida |
+| `Affine.from_strain(exx=0, eyy=0, exy=0, rotation=0, center=(0, 0), t=(0, 0))` | `F = R U`, con `U = I + ε` y `ε` simétrica (`exy = γ/2`); `rotation` en radianes, positivo de `+x` hacia `+y` (D-026) |
+| `Affine.rotation(angle, center=(0, 0))` | Rotación rígida de `angle` radianes alrededor de `center` |
 | `Sinusoidal(amplitude=0.1, wavelength=50.0, component="x", along="x", phase=0.0)` | `u_c = A sin(2π s/λ + φ)`; para medir la resolución espacial |
 | `Superposition(parts)` | Suma de campos de desplazamiento, **todos evaluados en `X`** (no es composición) |
 
@@ -196,6 +196,7 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 | Fecha | Versión | Cambio |
 |---|---|---|
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
+| 2026-12-08 | 0.1.0 | **Incompatible:** `Affine.from_strain(rotation_deg=...)` pasa a `rotation=...` y `Affine.rotation(angle_deg)` a `Affine.rotation(angle)`, en radianes, sin alias en grados (D-026). `describe()` no cambia (guarda `F`) |
 | 2026-12-08 | 0.1.0 | `Project.new_result`: el índice es el mayor existente + 1 en lugar del número de grupos con el prefijo; ya no repite nombres tras un borrado ni cuenta grupos de otro `kind` (sección 4.2) |
 | 2026-12-08 | 0.1.0 | `Project.append_frames` (D-024): `timestamps` debe tener forma `(N,)` y ser convertible a `float64`, y `frames` 2 o 3 dimensiones; si no, `ValueError` antes de escribir nada. Antes un escalar se repetía en todas las imágenes y una longitud errónea dejaba el fichero incoherente (sección 4.2) |
 | 2026-12-08 | 0.1.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
