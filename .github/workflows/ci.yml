@@ -27,7 +27,7 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, windows-latest]
-        python: ["3.11", "3.12", "3.13"]
+        python: ["3.10", "3.11", "3.12", "3.13"]  # requires-python >= 3.10 (D-025)
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
@@ -39,6 +39,24 @@ jobs:
       - name: Comprobar que el núcleo C++ está compilado
         run: python -c "import richelieu_dic.core as c; assert c.HAVE_CORE, 'falta _core'; print(c._core.version())"
       - name: Tests
-        # Desde un directorio ajeno para probar el paquete instalado, no el árbol de fuentes
+        # Desde un directorio ajeno para probar el paquete instalado, no el árbol de fuentes.
+        # RDIC_REQUIRE_CORE=1: la sesión falla si falta la extensión o h5py (src/tests/conftest.py),
+        # así que no puede quedar en verde con tests omitidos. Incluye test_reproducibility.py (R-D5).
         working-directory: ${{ runner.temp }}
+        env:
+          RDIC_REQUIRE_CORE: "1"
         run: python -m pytest ${{ github.workspace }}/src/tests -ra
+
+  lint:
+    name: ruff
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Instalar ruff
+        # Versión fijada: una versión nueva de ruff puede añadir reglas y romper la CI sin cambios de código.
+        run: python -m pip install "ruff==0.17.6"
+      - name: ruff check
+        run: ruff check src examples

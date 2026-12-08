@@ -6,7 +6,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 1 con Claude Code. Concreta
 `Plan de desarrollo — Aplicación DIC 3D.md`, cuyo criterio de salida es «Compilación, tests y CI funcionando».
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md` (R-D5 se verifica por primera vez en esta etapa).
-- Decisiones: `decisiones.md` (D-001 a D-024; pendientes P-1 a P-11).
+- Decisiones: `decisiones.md` (D-001 a D-025; pendientes P-1 a P-11).
 - API: `api.md` (§0 «Qué está comprobado», §4.2 `Project`, §8 registro de cambios).
 - Formato: `formato_proyecto.md`.
 
@@ -56,12 +56,12 @@ porque la etapa 2 amplía la API de `synthetic` y de `core`.
 ## 4. Decisiones previas del usuario
 
 Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada nueva en `decisiones.md`
-(la siguiente libre es D-025).
+(la siguiente libre es D-026).
 
 | ID | Cuestión | Recomendación | Bloquea |
 | --- | --- | --- | --- |
 | DE-1 | Plataforma y repositorio remoto para la CI | Repositorio **privado** en GitHub (la CI ya está escrita para GitHub Actions). Los minutos de Windows cuentan doble en la cuota gratuita; con esta matriz cabe sin problema | T-10 a T-12 |
-| DE-2 | Versión mínima de Python: `requires-python = ">=3.10"`, pero la matriz de la CI empieza en 3.11 | Añadir 3.10 a la matriz (coincide con las instrucciones del proyecto: Python ≥ 3.10) | T-11 |
+| DE-2 | Versión mínima de Python: `requires-python = ">=3.10"`, pero la matriz de la CI empieza en 3.11 (**decidida: D-025**, añadir 3.10) | Añadir 3.10 a la matriz (coincide con las instrucciones del proyecto: Python ≥ 3.10) | T-11 |
 | DE-3 | Modo de instalación editable con C++ (**decidida: D-022**, repetir `pip install -e`) | Repetir `pip install -e ".[dev]"` tras cada cambio C++ (lo que ya dice `CLAUDE.md`). Alternativa: `editable.rebuild = true` con `--no-build-isolation`, más rápido pero exige tener las dependencias de compilación en el entorno | T-02 |
 | DE-4 | Forma de las entradas de `_core.znssd`/`zncc`: hoy solo se comprueba el número de elementos (**decidida: D-023**, aceptar formas distintas) | Aceptar formas distintas con igual número de elementos (como la referencia NumPy, que aplana) y fijarlo con un test y en `api.md` | T-04 |
 | DE-5 | P-1: grados o radianes en el generador sintético | Radianes (D-018): `Affine.from_strain(..., rotation=...)` y `Affine.rotation(angle, ...)`, sin alias en grados (no hay usuarios externos) | T-13 |
@@ -160,7 +160,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 - **Pasos:** crear el repositorio privado en GitHub; `git remote add origin ...`; `git push -u origin master` (o renombrar la rama a `main` antes, si se prefiere; anotarlo). Comprobar antes que `.gitignore` excluye `build/`, `salida/` y cualquier dato de los DIC Challenge.
 - **Aceptación:** el repositorio remoto contiene los commits locales; Actions arranca solo.
 
-#### [ ] T-11 · Ajustes de `ci.yml`
+#### [x] T-11 · Ajustes de `ci.yml`
 - **Cubre:** C-5, C-6 · **Depende de:** T-03, DE-2.
 - **Ficheros:** `.github/workflows/ci.yml`.
 - **Cambios:**
@@ -249,6 +249,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-11 | C-5, C-6 (preparación) | Windows 11, ruff 0.17.6, PyYAML | DE-2 → D-025. Commit aparte con las correcciones de `ruff check src examples` (9 avisos: 6 UP037, 1 UP035, 1 RUF022 corregidos; RUF046 con `noqa` justificado); 79 tests siguen pasando. `ci.yml`: matriz 3.10–3.13, `RDIC_REQUIRE_CORE: "1"` en el paso de tests, job `lint` con `ruff==0.17.6`. YAML válido (PyYAML) | Python 3.10 sin probar en local. T-10: el remoto ya existe, pero los commits de la etapa no están subidos; la CI no se ha visto ejecutarse (sin `gh`) |
 | 08-12-2026 | T-09 | C-6 (Windows) | Windows 11, MSVC 19.52, Python 3.11.9, NumPy 2.4.6, h5py 3.16.0 | `src/tests/test_reproducibility.py` (6 tests): (1) dos `generate_series` con la misma semilla dan SHA-256 iguales y con otra semilla, distintos; (2) dos `.rdic.h5`: SHA-256 de `images/cam0`, `cam0_timestamps` y de los atributos de verdad de referencia iguales, e iguales a lo generado; (3) `_core.znssd`/`zncc` repetidos y sobre copias: `==`; (4) imagen k de una serie de 3 = la de una de 5. Además, dos procesos Python distintos ejecutan todo (generar, guardar, releer, correlacionar) y dan los mismos 25 resultados. `RDIC_REQUIRE_CORE=1 pytest -ra`: `79 passed`, 0 omitidos (≈ 9 s). D-015 y `convenciones.md` §8 actualizados | C-6 en la CI (T-11/T-12) |
 | 08-12-2026 | T-08 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0, HDF5 2.0.0 | `src/tests/test_project_synthetic.py`: serie 128 × 128 (referencia + 3 estados de tracción, exx = 0,001–0,003, ν = 0,33, semilla 20261208) guardada con `append_frames`, `set_ground_truth` y `set_signal`, reabierta con `Project.open`: imágenes `uint16` idénticas (`np.array_equal`), `u`, `v` y `grad` reconstruidos con `deformation_from_dict` iguales con `rtol = atol = 1e-12` en una rejilla de 15 × 15 puntos, diccionario del generador igual, atributos `format`, `format_version` y procedencia presentes. Sin cambios en `project.py`. `RDIC_REQUIRE_CORE=1 pytest -ra`: `73 passed`, 0 omitidos | C-4 en Linux en la CI. `FORMAT_NAME`/`FORMAT_VERSION` no se exportan desde `richelieu_dic.io` (el test los importa de `io.project`) |
 | 08-12-2026 | T-07 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0 | Tests escritos antes del cambio (2, fallaban): tras borrar `dic2d_001` de tres, el siguiente es `dic2d_003`; los nombres que no siguen `<kind>_<nnn>` (`dic2d_extra`, `dic2d_7b`) y los de otro `kind` (`dic2d_x_005`) no cuentan. `new_result` usa máximo índice + 1 con `re.fullmatch` | Linux en la CI |

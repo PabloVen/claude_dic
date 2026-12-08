@@ -52,6 +52,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-022 | Instalación editable: repetir `pip install -e` tras cambiar C++; CMake ≥ 4.2 en `pyproject.toml` | 1 | Vigente |
 | D-023 | ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos | 1 | Vigente |
 | D-024 | `append_frames` valida todo antes de escribir; `timestamps` con forma `(N,)` | 1 | Vigente |
+| D-025 | CI: Python 3.10–3.13, modo estricto y `ruff` fijado | 1 | Vigente |
 
 ---
 
@@ -336,6 +337,18 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Alternativas descartadas:** escribir y deshacer si falla (más complejo y no cubre un fallo a medias de h5py); repetir un escalar en todas las imágenes (oculta errores del llamador).
 - **Consecuencias:** cambio de comportamiento con entradas erróneas, anotado en `docs/api.md` §4.2 y §8. Las llamadas correctas no cambian. Un fallo de E/S de HDF5 a mitad de escritura sigue sin estar cubierto.
 - **Verificación (T-06, 2026-12-08):** `test_append_frames_bad_timestamps_leave_file_unchanged` (longitud 1 y 3, forma `(1, 2)`, escalar y texto, tras 2 imágenes: `ValueError`, `n_frames == 2`, 2 marcas de tiempo e imágenes intactas tras reabrir), `test_append_frames_bad_timestamps_on_first_append_create_nothing` y `test_append_frames_without_timestamps_stores_nan`. Los 6 primeros fallaban con el código anterior. Windows: 70 tests pasan con `RDIC_REQUIRE_CORE=1`.
+
+## D-025 · CI: Python 3.10–3.13, modo estricto y `ruff` fijado
+
+- **Fecha:** 2026-12-08 · **Etapa:** 1 · **Estado:** vigente (resuelve DE-2 del plan de la etapa 1)
+- **Contexto:** `pyproject.toml` declara `requires-python = ">=3.10"` (como las instrucciones del proyecto), pero la matriz de la CI empezaba en 3.11, así que la 3.10 nunca se probaba. Además, la CI podía quedar en verde con los tests de la extensión y de h5py omitidos.
+- **Decisión:**
+  - Matriz del job Python: 3.10, 3.11, 3.12 y 3.13, en `ubuntu-latest` y `windows-latest`. `requires-python` no cambia.
+  - El paso de tests define `RDIC_REQUIRE_CORE=1` (T-03): sin extensión o sin h5py la CI falla.
+  - Job `lint` (Ubuntu, Python 3.12): `ruff check src examples` con `ruff==0.17.6` fijado, la versión usada en local, para que una versión nueva con reglas nuevas no rompa la CI sin cambios de código. Se sube a mano.
+- **Alternativa descartada:** subir `requires-python` a 3.11 (contradice las instrucciones del proyecto).
+- **Consecuencias:** 8 combinaciones en el job Python. La 3.10 limita a NumPy ≤ 2.2 y SciPy ≤ 1.15, dentro de los mínimos de `pyproject.toml`. En `speckle.py` se mantiene un `int(round(...))` con `noqa: RUF046` porque con NumPy 1.x `round()` de un escalar NumPy devuelve `float`.
+- **Verificación:** YAML leído con PyYAML (jobs `cpp`, `python` y `lint`). Python 3.10 **no probado** en local (no está instalado): lo prueba la primera ejecución de la CI (T-12).
 
 ---
 
