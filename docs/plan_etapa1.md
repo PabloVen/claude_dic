@@ -155,7 +155,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 
 ### Bloque E — Integración continua
 
-#### [ ] T-10 · Repositorio remoto y primer push **[usuario: DE-1]**
+#### [x] T-10 · Repositorio remoto y primer push **[usuario: DE-1]**
 - **Cubre:** C-5 · **Depende de:** DE-1.
 - **Pasos:** crear el repositorio privado en GitHub; `git remote add origin ...`; `git push -u origin master` (o renombrar la rama a `main` antes, si se prefiere; anotarlo). Comprobar antes que `.gitignore` excluye `build/`, `salida/` y cualquier dato de los DIC Challenge.
 - **Aceptación:** el repositorio remoto contiene los commits locales; Actions arranca solo.
@@ -170,7 +170,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
   4. `test_reproducibility.py` ya entra con `pytest`; no hace falta paso propio.
 - **Aceptación:** el YAML es válido y los cambios están en un commit propio.
 
-#### [ ] T-12 · CI en verde
+#### [x] T-12 · CI en verde
 - **Cubre:** C-5 · **Depende de:** T-10, T-11 y todas las tareas de código anteriores.
 - **Aceptación:** run en verde en `ubuntu-latest` y `windows-latest`, job C++ y job Python con toda la matriz, 0 tests omitidos, `ruff` sin errores. Enlace del run en §9.
 
@@ -249,6 +249,8 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 08-12-2026 | T-12 | C-5, C-6 (Linux y Windows) | GitHub Actions, run #7, commit `77e0da1`: https://github.com/PabloVen/claude_dic/actions/runs/48004981388 | **Success** en 2 min 34 s, 11 jobs. Python (`RDIC_REQUIRE_CORE=1`): `79 passed`, 0 omitidos en los 8 jobs: Ubuntu con 3.10.22, 3.11.18, 3.12.16 y 3.13.18; Windows con 3.10.11, 3.11.9, 3.12.10 y 3.13.17 (incluye `test_reproducibility.py`). C++ Windows: `Visual Studio 18 2026`, MSVC 19.52.37029 (el mismo que en local, D-021), sin avisos C4xxx, `ctest` 1/1. C++ Ubuntu: compila y `ctest` 1/1. `ruff`: `All checks passed!`. Avisos no bloqueantes: Node.js 20 obsoleto en `actions/checkout@v4` y `actions/setup-python@v5`; `CMAKE_BUILD_TYPE` sin usar con el generador multiconfiguración de VS | Subir de versión mayor `checkout`/`setup-python` cuando haga falta. Los avisos de Ubuntu (g++) no se han revisado línea a línea |
+| 08-12-2026 | T-10 | C-5 | GitHub, `origin` = `github.com/PabloVen/claude_dic` (privado), rama `main` | El remoto ya existía y el usuario había subido hasta `1f2661d`; `git push origin main` sube `1f2661d..77e0da1`. Actions arranca solo con cada push: runs #1 a #7, todos en verde (los #1 a #6 con el `ci.yml` anterior). `.gitignore` excluye `build/`, `salida/` y `datasets/` | — |
 | 08-12-2026 | T-11 | C-5, C-6 (preparación) | Windows 11, ruff 0.17.6, PyYAML | DE-2 → D-025. Commit aparte con las correcciones de `ruff check src examples` (9 avisos: 6 UP037, 1 UP035, 1 RUF022 corregidos; RUF046 con `noqa` justificado); 79 tests siguen pasando. `ci.yml`: matriz 3.10–3.13, `RDIC_REQUIRE_CORE: "1"` en el paso de tests, job `lint` con `ruff==0.17.6`. YAML válido (PyYAML) | Python 3.10 sin probar en local. T-10: el remoto ya existe, pero los commits de la etapa no están subidos; la CI no se ha visto ejecutarse (sin `gh`) |
 | 08-12-2026 | T-09 | C-6 (Windows) | Windows 11, MSVC 19.52, Python 3.11.9, NumPy 2.4.6, h5py 3.16.0 | `src/tests/test_reproducibility.py` (6 tests): (1) dos `generate_series` con la misma semilla dan SHA-256 iguales y con otra semilla, distintos; (2) dos `.rdic.h5`: SHA-256 de `images/cam0`, `cam0_timestamps` y de los atributos de verdad de referencia iguales, e iguales a lo generado; (3) `_core.znssd`/`zncc` repetidos y sobre copias: `==`; (4) imagen k de una serie de 3 = la de una de 5. Además, dos procesos Python distintos ejecutan todo (generar, guardar, releer, correlacionar) y dan los mismos 25 resultados. `RDIC_REQUIRE_CORE=1 pytest -ra`: `79 passed`, 0 omitidos (≈ 9 s). D-015 y `convenciones.md` §8 actualizados | C-6 en la CI (T-11/T-12) |
 | 08-12-2026 | T-08 | C-4 | Windows 11, Python 3.11.9, h5py 3.16.0, HDF5 2.0.0 | `src/tests/test_project_synthetic.py`: serie 128 × 128 (referencia + 3 estados de tracción, exx = 0,001–0,003, ν = 0,33, semilla 20261208) guardada con `append_frames`, `set_ground_truth` y `set_signal`, reabierta con `Project.open`: imágenes `uint16` idénticas (`np.array_equal`), `u`, `v` y `grad` reconstruidos con `deformation_from_dict` iguales con `rtol = atol = 1e-12` en una rejilla de 15 × 15 puntos, diccionario del generador igual, atributos `format`, `format_version` y procedencia presentes. Sin cambios en `project.py`. `RDIC_REQUIRE_CORE=1 pytest -ra`: `73 passed`, 0 omitidos | C-4 en Linux en la CI. `FORMAT_NAME`/`FORMAT_VERSION` no se exportan desde `richelieu_dic.io` (el test los importa de `io.project`) |

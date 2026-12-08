@@ -15,7 +15,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0`. Linux **no probado** |
 | Lectura y escritura de `.rdic.h5` | **No probado** (sin h5py). Solo lectura del código |
-| CI de GitHub Actions (`.github/workflows/ci.yml`) | **No probada.** Leída, sin ejecutar |
+| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde (2026-12-08, run #7, commit `77e0da1`): C++ y Python en Ubuntu y Windows, Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, 79 tests sin omitidos en cada job, `ruff` sin avisos |
 | Windows, Visual Studio 2026 (D-021), `/fp:precise` | Núcleo C++ y `ctest` compilados con `/W4 /permissive- /fp:precise` (T-01). Extensión y tests Python **no probados** |
 
 ## 1. Qué cuenta como API pública (propuesta, por confirmar)
