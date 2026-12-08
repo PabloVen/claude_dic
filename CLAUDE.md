@@ -26,7 +26,7 @@ Aún por crear: `docs/decisiones.md` (registro de decisiones con fecha y motivo)
 Según el README (Windows). Ver «Estado» para lo que se ha probado y lo que no.
 - Instalar y compilar la extensión: `python -m pip install -e ".[dev]"` (tras cambiar C++, repetirlo).
 - Comprobar el núcleo: `python -c "import richelieu_dic.core as c; print(c.HAVE_CORE, c._core.version())"`
-- Tests Python: `python -m pytest` (`testpaths = ["src/tests"]`).
+- Tests Python: `python -m pytest` (`testpaths = ["src/tests"]`). Con `RDIC_REQUIRE_CORE=1` la sesión falla si falta la extensión o h5py (`src/tests/conftest.py`); úsalo siempre en Windows y en la CI.
 - Solo el núcleo C++: `cmake -S . -B build\cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build build\cpp --config Release`, `ctest --test-dir build\cpp -C Release --output-on-failure`. Necesita CMake ≥ 4.2 (el de VS 2026 en un *Developer PowerShell*); el del sistema, 3.31.1, no reconoce VS 2026.
 - Serie sintética de ejemplo: `python examples\generar_serie_traccion.py salida --size 512 --seed 42`.
 
@@ -75,5 +75,5 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 Fase actual: 1, infraestructura y generador sintético. El plan marca también la 2 en curso, aunque solo existe ZNSSD. Etapa 0 completada.
 - Código 0.1.0 en el repositorio. Los tests Python están en `src/tests/` (D-019); la CI aún no se ha ejecutado con esa ruta.
 - Comprobado: test C++ compilado a mano con g++ (OK) y 36 tests pytest en Linux con Python 3.13; 4 omitidos por falta de la extensión compilada y de h5py.
-- Windows (08-12-2026): T-01 y T-02 de `docs/plan_etapa1.md` hechas (núcleo con MSVC de VS 2026, D-021; extensión compilada, D-022). Pendiente: el resto del plan de la etapa 1 y la primera ejecución de la CI.
+- Windows (08-12-2026): T-01 a T-03 de `docs/plan_etapa1.md` hechas (núcleo con MSVC de VS 2026, D-021; extensión compilada, D-022; 45 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos). Pendiente: el resto del plan de la etapa 1 y la primera ejecución de la CI.
 Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.

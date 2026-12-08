@@ -95,7 +95,7 @@ Bloquean las tareas indicadas. Cada una, al decidirse, se registra como entrada 
 
 ### Bloque B — Tests sin omisiones
 
-#### [ ] T-03 · Ejecución completa y modo estricto `RDIC_REQUIRE_CORE`
+#### [x] T-03 · Ejecución completa y modo estricto `RDIC_REQUIRE_CORE`
 - **Cubre:** C-3 · **Depende de:** T-02.
 - **Ficheros:** `src/tests/conftest.py` (nuevo), `src/tests/test_core.py`, `README.md`.
 - **Problema:** si la extensión no compila, los tests de C++ se omiten y la ejecución sale en verde.
@@ -249,6 +249,8 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
-| 08-12-2026 | T-02 | C-2 | Windows 11, venv limpio con Python 3.11.9, scikit-build-core 1.1.2, pybind11 3.1.0, CMake 4.5.1 (PyPI), MSVC 19.52.37029 | Primer intento fallido: scikit-build-core usó el CMake 3.31.1 del sistema (`Building for: NMake Makefiles`, `CMAKE_CXX_COMPILER not set`). Con `cmake.version = ">=4.2"` (D-022): `module.cpp` con `/fp:precise`, `0 Advertencia(s)`. Comando de C-2: `True 0.1.0`; `__version__` = `0.1.0`; `.pyd` en `.venv\Lib\site-packagesichelieu_dic\_core.cp311-win_amd64.pyd`. Además `pytest`: `40 passed` (sin omitidos, aún sin `RDIC_REQUIRE_CORE`) | C-2 cumplida. La versión de `CMakeLists.txt` (0.1.0) coincide. El `.pyd` no queda en `src/richelieu_dic/` sino en `site-packages` (modo editable) |
+| 08-12-2026 | T-03 | C-3 (Windows) | Windows 11, Python 3.11.9, NumPy 2.4.6, h5py 3.16.0, pytest 9.2.0, extensión de T-02 | `src/tests/conftest.py`: con `RDIC_REQUIRE_CORE=1` la sesión termina con `pytest.exit` (código 4) si `HAVE_CORE` es `False` o falta h5py. `src/tests/test_require_core.py` (5 tests, en subproceso): falla con extensión, h5py o ambos ausentes; sin la variable o con `0`, pasa. `RDIC_REQUIRE_CORE=1 pytest -ra`: `45 passed`, 0 omitidos; `test_cpp_matches_reference` pasa con `rel=1e-12`. Prueba manual con `HAVE_CORE=False`: salida 4, `RDIC_REQUIRE_CORE=1 y falta: extensión C++ richelieu_dic._core (HAVE_CORE = False)`. `ruff` sin errores en los dos ficheros nuevos | C-3 en Linux pendiente (CI, T-11/T-12). La CI aún no define la variable (T-11) |
+| 08-12-2026 | T-02 | C-2 | Windows 11, venv limpio con Python 3.11.9, scikit-build-core 1.1.2, pybind11 3.1.0, CMake 4.5.1 (PyPI), MSVC 19.52.37029 | Primer intento fallido: scikit-build-core usó el CMake 3.31.1 del sistema (`Building for: NMake Makefiles`, `CMAKE_CXX_COMPILER not set`). Con `cmake.version = ">=4.2"` (D-022): `module.cpp` con `/fp:precise`, `0 Advertencia(s)`. Comando de C-2: `True 0.1.0`; `__version__` = `0.1.0`; `.pyd` en `.venv\Lib\site-packages
+ichelieu_dic\_core.cp311-win_amd64.pyd`. Además `pytest`: `40 passed` (sin omitidos, aún sin `RDIC_REQUIRE_CORE`) | C-2 cumplida. La versión de `CMakeLists.txt` (0.1.0) coincide. El `.pyd` no queda en `src/richelieu_dic/` sino en `site-packages` (modo editable) |
 | 08-12-2026 | T-01 | C-1 | Windows 11, VS Community 2026 18.12, MSVC 19.52.37029 (14.52), SDK 10.0.26100, CMake 4.3.1-msvc1 (el de VS) | Compilación Release desde cero: `0 Advertencia(s), 0 Errores`. `CL.exe` con `/W4 /permissive- /fp:precise`, sin `/arch` ni *fast math*. `ctest`: `100% tests passed, 0 tests failed out of 1` (`test_core: OK`). El CMake del sistema (3.31.1) no sirve con VS 2026: D-021. `ctest` tarda ≈ 10 s y el ejecutable 0,02 s (arranque del proceso, no el test) | C-1 cumplida. T-02 debe resolver qué CMake usa scikit-build-core |
 | 07-12-2026 | — | — | — | Creado este documento. Ninguna tarea ejecutada | Todo |
