@@ -542,7 +542,8 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
      | Cúbica | 1,1e-2 | 2,2e-4 | 3,0e-7 | 4,2e-10 | 6e-13 | — | — |
      | Quíntica | 2,9e-2 | 2,3e-3 | 3,4e-5 | 5,0e-7 | 7,4e-9 | 1,1e-10 | 1,6e-12 |
 - **Consecuencias:** el espejo es solo un recurso del prefiltro, pero cerca del borde el interpolante no reproduce la imagen que habría fuera de él. Con un gradiente de speckle de, por ejemplo, 100 DN/px, el error de interpolación a 2 px del borde es del orden de 1 DN, mientras que `status = 3` (A.2) solo marca los puntos cuya huella más el soporte salen de la imagen. Es una posible fuente de sesgo para los POI junto al borde (R-U3). **T-06 mide el error de interpolación en función de la distancia al borde** y, si hace falta, se decide un margen mínimo en una entrada nueva antes de T-12.
-- **Verificación:** `src/tests/test_interpolation.py` (T-04); la versión C++ se valida contra la referencia en T-05.
+  6. **Comparación C++ = referencia** (T-05, `rel ≤ 1e-12`): `max|C++ − ref| ≤ 1e-12 · max|ref|` sobre cada array (coeficientes, valor, ∂f/∂x, ∂f/∂y), por el mismo motivo que el punto 4.
+- **Verificación:** `src/tests/test_interpolation.py` (T-04 y T-05) y `cpp/tests/test_bspline.cpp` (T-05).
 
 ---
 

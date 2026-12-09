@@ -7,10 +7,10 @@ Aplicación de escritorio de DIC 3D estéreo con calidad metrológica, con funci
 ```
 CMakeLists.txt            núcleo C++, módulo Python y tests C++
 pyproject.toml            paquete Python (scikit-build-core + pybind11); versión 0.2.0
-cpp/include/rdic/         cabeceras públicas del núcleo (core.hpp)
-cpp/src/                  implementación, sin dependencia de Python (core.cpp)
+cpp/include/rdic/         cabeceras públicas del núcleo (core.hpp, bspline.hpp)
+cpp/src/                  implementación, sin dependencia de Python (core.cpp, bspline.cpp)
 cpp/bindings/module.cpp   módulo richelieu_dic._core (pybind11)
-cpp/tests/                tests C++ (ctest)
+cpp/tests/                tests C++ (ctest; macros en check.hpp)
 src/richelieu_dic/        paquete Python: core.py (+ referencias _ref), dic2d/ (núcleo 2D), synthetic/, io/
 src/tests/                pytest (dentro de src/, junto al paquete; no se empaqueta)
 examples/                 generar_serie_traccion.py
@@ -75,10 +75,10 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 2. Traducción entre el marco del patrón de círculos y el marco de pose; marco de la probeta; resto en `docs/convenciones.md`, sección 9.
 3. Valores de ruido de cámara del generador sintético (pozo lleno 10 000 e⁻, lectura 2,5 e⁻): orientativos, medir en las cámaras reales.
 
-## Estado (09-12-2026)
-Etapas 0 y 1 completadas. Etapa 2 (núcleo de correlación 2D) en curso según `docs/plan_etapa2.md`: hechas T-01 a T-04 (documentación al día, datos del DIC Challenge inventariados con su verdad de referencia, decisiones D-030 a D-039, B-spline cúbica y quíntica de referencia en `dic2d/interpolation.py`). Siguiente: T-05 (B-spline en C++ y bindings). Código 0.2.0 más `dic2d` en desarrollo, sin correlación todavía.
+## Estado (10-12-2026)
+Etapas 0 y 1 completadas. Etapa 2 (núcleo de correlación 2D) en curso según `docs/plan_etapa2.md`: hechas T-01 a T-05 (documentación al día, datos del DIC Challenge inventariados con su verdad de referencia, decisiones D-030 a D-039, B-spline cúbica y quíntica en NumPy, `dic2d/interpolation.py`, y en C++, `rdic::BSplineImage`). Siguiente: T-06 (error de interpolación sobre speckle, con la distancia al borde de D-039). Código 0.2.0 más `dic2d` en desarrollo, sin correlación todavía.
 - Etapa 1 cerrada con el criterio C-1 a C-7 de `docs/plan_etapa1.md` (evidencia en su §9). Decisiones D-021 a D-029.
-- Comprobado en Windows (VS 2026, MSVC 19.52, Python 3.11.9): núcleo C++ con CMake y `ctest`, 0 avisos con `/W4`; extensión compilada (`True 0.2.0`); 151 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos, incluidos los 18 de datos del DIC Challenge (09-12-2026, T-04); `ruff` sin avisos.
+- Comprobado en Windows (VS 2026, MSVC 19.52, Python 3.11.9): núcleo C++ con CMake y `ctest` (2/2), 0 avisos con `/W4` y con g++ 8.3 `-Wall -Wextra -Wpedantic`; extensión compilada (`True 0.2.0`); 191 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos, incluidos los 18 de datos del DIC Challenge y uno `slow` (10-12-2026, T-05; la CI usa `-m "not slow"`); `ruff` sin avisos.
 - Comprobado en la CI (GitHub Actions, run #8 sobre el commit `4eee884`, etiqueta `Version-0.2.0`): C++ y Python en Ubuntu y Windows con Python 3.10–3.13, 82 tests por job sin omitidos, `ruff` OK.
-- Sin comprobar: B-spline en C++ (T-05), CI desde T-02, correlación (no existe), lectura de la calibración, ensayo real completo para R-D5, imagen de 4504 × 4504 px en `.rdic.h5` (T-16, opcional).
+- Sin comprobar: CI desde T-02 (B-spline en Linux incluida), correlación (no existe), lectura de la calibración, ensayo real completo para R-D5, imagen de 4504 × 4504 px en `.rdic.h5` (T-16, opcional).
 Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.
