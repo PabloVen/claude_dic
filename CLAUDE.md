@@ -14,10 +14,13 @@ cpp/tests/                tests C++ (ctest)
 src/richelieu_dic/        paquete Python: core.py (+ referencias _ref), synthetic/, io/
 src/tests/                pytest (dentro de src/, junto al paquete; no se empaqueta)
 examples/                 generar_serie_traccion.py
+validacion/               datos.py (lector y verdad del DIC Challenge) e inventario_datasets.json;
+                          después, las campañas de la etapa 2 (salidas en salida/)
+datasets/                 DIC Challenge 2D 1.0 y 2.0 y sus artículos (fuera de git)
 .github/workflows/ci.yml  CI en Linux y Windows
 docs/                     api.md, convenciones.md, formato_proyecto.md y decisiones.md
-                          (de richelieu_dic), más el Plan, plan_etapa1.md, la Etapa 0
-                          e instrucciones_proyecto.md
+                          (de richelieu_dic), más el Plan, plan_etapa1.md, plan_etapa2.md,
+                          validacion_etapa2.md, la Etapa 0 e instrucciones_proyecto.md
 ```
 `docs/api.md` y `docs/convenciones.md` son los de **richelieu_dic**. Los de richelieu_calibration no están en este repositorio: viven en su propio repositorio y, como copia de solo lectura (de 2026-12-07), en el Contexto del Proyecto de Claude. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
@@ -64,15 +67,16 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 - Si una decisión choca con los requisitos, avísalo antes de seguir.
 - La versión está en `CMakeLists.txt`, `pyproject.toml` y el respaldo de `richelieu_dic.__version__`: cambiarla en los tres.
 - Tareas nuevas en modo Plan; revisar el diff; commits pequeños.
-- Datos fuera de git. `.gitignore` ya excluye `build/`, `dist/`, `*.rdic.h5`, `salida/` y artefactos de Python, pero no imágenes ni los datos de los DIC Challenge: añadir su carpeta cuando exista.
+- Datos fuera de git. `.gitignore` excluye `build/`, `dist/`, `*.rdic.h5`, `salida/`, `datasets/` y artefactos de Python. El inventario de `datasets/` (SHA-256 de cada imagen) sí va a git: `validacion/inventario_datasets.json`.
+- Los tests que necesitan los datos del DIC Challenge llevan el marcador `data` y se omiten sin ellos (es la única omisión admitida; la CI no tiene los datos). Marcadores registrados en `pyproject.toml` con `--strict-markers`.
 
 ## Puntos abiertos
 1. Verificar con richelieu_calibration la convención del centro del píxel en `cornerSubPix` (en richelieu_dic está fijada en el código y en `docs/formato_proyecto.md`).
 2. Traducción entre el marco del patrón de círculos y el marco de pose; marco de la probeta; resto en `docs/convenciones.md`, sección 9.
 3. Valores de ruido de cámara del generador sintético (pozo lleno 10 000 e⁻, lectura 2,5 e⁻): orientativos, medir en las cámaras reales.
 
-## Estado (08-12-2026)
-Etapas 0 y 1 completadas; siguiente: etapa 2 (núcleo de correlación 2D), pendiente. Código 0.2.0.
+## Estado (09-12-2026)
+Etapas 0 y 1 completadas. Etapa 2 (núcleo de correlación 2D) en curso según `docs/plan_etapa2.md`: hechas T-01 a T-03 (documentación al día, datos del DIC Challenge inventariados con su verdad de referencia, decisiones D-030 a D-038). Siguiente: T-04 (B-spline en NumPy). Código 0.2.0, sin código de correlación todavía.
 - Etapa 1 cerrada con el criterio C-1 a C-7 de `docs/plan_etapa1.md` (evidencia en su §9). Decisiones D-021 a D-029.
 - Comprobado en Windows (VS 2026, MSVC 19.52, Python 3.11.9): núcleo C++ con CMake y `ctest`, 0 avisos con `/W4`; extensión compilada (`True 0.2.0`); 82 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos; `ruff` sin avisos.
 - Comprobado en la CI (GitHub Actions, run #8 sobre el commit `4eee884`, etiqueta `Version-0.2.0`): C++ y Python en Ubuntu y Windows con Python 3.10–3.13, 82 tests por job sin omitidos, `ruff` OK.

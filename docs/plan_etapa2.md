@@ -1,0 +1,604 @@
+# Plan de la etapa 2 — Núcleo de correlación 2D
+
+**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-03 hechas el 2026-12-09) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
+
+Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta la fila de la etapa 2 del
+`Plan de desarrollo — Aplicación DIC 3D.md` (duración estimada: 8–10 semanas). Su criterio de salida, «DIC Challenge
+2D a nivel de códigos publicados», se concreta aquí en las condiciones medibles C-1 a C-10 (§4).
+
+- Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`. Esta etapa es la primera verificación de R-U1 y R-U3
+  y la primera medida de R-E1, R-E2 y R-E6 (tabla de verificación de la Etapa 0). También fija el umbral de R-S5.
+- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-038 (la siguiente libre es **D-039**); P-4 y P-7
+  resueltos por D-032 y D-034; P-9 se trata en T-26 (D-037).
+- Validación: `validacion_etapa2.md` (datos del DIC Challenge en §1; cifras de las campañas en §2 a §10).
+- API: `api.md` (§1 qué es API, §2 núcleo, §3 generador, §4.2 `Project`, §8 registro de cambios).
+- Formato: `formato_proyecto.md` (0.1; esta etapa lo lleva a 0.2).
+- Convenciones: `convenciones.md` (§2.2 centro del píxel, §4 cinemática, §6 términos de la correlación).
+- Guía de buenas prácticas de iDICs, 2.ª edición (`GPG_Ed2_251104.pdf`, en el Contexto del Proyecto): definiciones
+  de ruido, sesgo, VSG y funciones de forma.
+
+## 1. Cómo usar este documento
+
+- Cada tarea tiene un identificador `T-NN`, las condiciones de salida que cubre (`C-N`), sus dependencias, los
+  ficheros que toca, el criterio de aceptación y cómo se verifica. El criterio de aceptación está escrito **antes**
+  del cambio (regla de `CLAUDE.md`). Si al ejecutar la tarea se ve que hay que afinarlo, se afina antes de cambiar
+  código y se anota en §10.
+- Las cifras marcadas **(provisional)** son propuestas razonadas, no requisitos de la Etapa 0. Se pueden endurecer
+  con la primera medida; **no se relajan sin una entrada D-NNN**.
+- Una tarea = una sesión de Claude Code en modo Plan = uno o varios commits pequeños que citan el `T-NN`.
+- Hay dos clases de verificación:
+  - **Tests** (`src/tests/`, `cpp/tests/`): rápidos, deterministas, con semilla fija; se ejecutan en la CI.
+  - **Campañas de validación** (`validacion/`, carpeta nueva en la raíz): scripts largos que generan cifras y
+    figuras en `salida/` (fuera de git). El resumen, con semillas y commit, va a `docs/validacion_etapa2.md` (nuevo)
+    y las cifras que cierran una condición, a §10.
+- Al terminar una tarea: marcar su casilla, añadir una fila en §10 y decir qué se ha probado (con la salida de los
+  comandos) y qué no.
+- **[usuario]**: necesita una acción o una decisión del usuario. **[Windows]**: se ejecuta en el PC con
+  Visual Studio 2026 (D-021).
+- Si una tarea choca con un requisito o con una decisión vigente, se para y se avisa antes de seguir.
+
+## 2. Estado de partida (09-12-2026)
+
+| Elemento | Estado | Evidencia |
+| --- | --- | --- |
+| ZNSSD y ZNCC en NumPy (`_ref`) y C++ | Hecho; coinciden con `rel = 1e-12` | D-002, D-023; `api.md` §2 |
+| Generador sintético: `Translation`, `Affine` (`from_strain`, `rotation`), `Sinusoidal`, `Superposition`, `generate_series`, `ground_truth`, `strain_tensors` | Hecho; ángulos en radianes | D-014, D-026; `api.md` §3 |
+| `SpecklePattern.from_dict` | **No existe** (P-7). `to_dict` ya devuelve `centers`, `sigmas` y `amplitudes` completos, como listas | `api.md` §3.2; `speckle.py` |
+| Exactitud del propio generador | **Sin medir.** La integración en el píxel es una cuadratura de punto medio de 5 × 5 y el desenfoque, un filtro gaussiano discreto sobre la malla subpíxel (`render.py`). Su error depende de la posición subpíxel y no se ha comparado con una malla más fina | `render.py` |
+| Velocidad del generador | Sin medir; bucle Python sobre las motas por bloques de filas. Dimensiona las campañas del Anexo B | `render.py` |
+| `Project` `.rdic.h5` 0.1 | Imágenes, señales y verdad de referencia; `new_result` solo crea un grupo con atributos, **sin datasets de resultados** | `api.md` §4.2 |
+| Interpolación, funciones de forma, IC-GN, estimación inicial, propagación | **No existen** | — |
+| Núcleo C++ | `rdic_core` solo con `core.cpp`; sin Eigen ni OpenMP; sumas de Kahan | `CMakeLists.txt` |
+| Dependencias Python | NumPy, SciPy, h5py, tifffile. **OpenCV no está** en `pyproject.toml` | `pyproject.toml` |
+| Tests | 82 pytest (0 omitidos con `RDIC_REQUIRE_CORE=1`) y 1 ctest | Plan, registro de 08-12-2026 |
+| CI | Verde en Ubuntu y Windows, Python 3.10–3.13, `ruff==0.17.6` | D-025, run #8 |
+| DIC Challenge 1.0 y 2.0 | El usuario los tiene, pero `datasets/` está **vacío** en el repositorio (excluido de git) | `ls datasets` |
+| Ruido real de las DMK 38UX541 | Sin medir; el generador usa 10 000 e⁻ y 2,5 e⁻ orientativos (P-9) | D-014 |
+| Documentación | Restos desfasados de la etapa 1 (ver T-01) | `api.md` §0, §6, §7; `convenciones.md` §8 |
+
+## 3. Avisos antes de empezar
+
+Puntos en los que el plan choca con un requisito o en los que el Plan de desarrollo no basta para decidir.
+
+| # | Aviso | Cómo se trata |
+| --- | --- | --- |
+| A-1 | «A nivel de códigos publicados» no es medible tal cual | D-030 lo concreta. El 2.0 trae los resultados de cada código en `Results/`, así que sus cifras se recalculan con el mismo método; las del 1.0 están en tablas que en el PDF son imágenes (`validacion_etapa2.md` §1.8) |
+| A-2 | **Todas** las imágenes del Challenge 1.0 y 2.0 son de 8 bit (confirmado en T-02), y R-D1 dice «nunca 8 bit» | D-031: R-D1 se aplica a los datos propios. Los ajenos se procesan en memoria sin reescalar (`float64`); si se archivan en `.rdic.h5`, como `uint16` exacto (valores 0–255) con `bit_depth = 8` en la cámara |
+| A-3 | La Etapa 0 (R-S5) dice que el umbral de MIG se fija en la etapa 2 **con imágenes reales**. No hay imágenes reales de las DMK | T-17 fija un umbral provisional con sintéticas y Challenge; si el usuario aporta imágenes reales (T-26, DE-8), queda fijado aquí; si no, R-S5 se cierra en la etapa 8 |
+| A-4 | R-U1 y R-U3 se verifican con sintéticas cuyo ruido de cámara es orientativo (P-9). Cumplirlos aquí no demuestra el sistema real | Se mide la sensibilidad con ruido ×0,5, ×1 y ×2 (E-1). La verificación con imágenes reales es la de las etapas 4 y 10 (o T-26) |
+| A-5 | La propagación guiada por fiabilidad es secuencial; R-T1 (≤ 60 s por estado, ≈ 160 000 puntos) necesitará paralelizar en la etapa 7 | Diseño sin estado compartido entre POI (T-09) y varias semillas (T-12), para que la etapa 7 paralelice sin cambiar resultados (R-T3, R-D5). T-27 mide tiempos de referencia |
+| A-6 | La suma de esfuerzos por bloque (§7) da ≈ 10–13 semanas, más que las 8–10 del Plan | Las tareas elásticas son T-23, T-24 y las opcionales T-26 y T-27 |
+| A-7 | R-E1 exige, en la práctica, el **objetivo** de R-U1 y no su límite. Con σ_u = 0,01 px, la Etapa 0 estima ≈ 90 µε con puntos independientes y ≈ 180 µε con subsets solapados; el ruido de deformación escala con σ_u, así que con σ_u = 0,02 px (el límite de R-U1) saldrían ≈ 360 µε, por encima de 200 | C-4 y C-5 se comprueban por separado; si C-4 se cumple con σ_u > 0,011 px, se avisa de que C-5 está en riesgo antes de hacer E-3 |
+| A-8 | Las sintéticas propias son el patrón de C-4 y C-5, pero el error del propio generador no está medido (§2). Un error del generador de ≈ 0,001 px que dependa de la posición subpíxel se confundiría con sesgo del DIC | T-29 mide el error del generador antes de E-1 y E-2. Exigencia: ≤ 0,001 px (una décima parte de R-U3) en desplazamiento y ≤ 10 µε en gradiente |
+| A-9 | Los atributos HDF5 tienen un límite práctico de 64 KB. El patrón de speckle de una imagen de 4504 × 4504 px tiene del orden de 10⁶ motas, que no caben en un atributo JSON | El patrón va en datasets (DE-5, T-14), no en el atributo `generator` |
+
+## 4. Criterio de salida
+
+La etapa 2 se cierra cuando se cumplen **todas** estas condiciones, con la evidencia registrada en §10. Las reglas
+estadísticas («valor con su incertidumbre») están en DE-6.
+
+| ID | Condición | Cómo se verifica | Tareas |
+| --- | --- | --- | --- |
+| C-1 | **Interpolación.** B-spline cúbica y quíntica con prefiltrado, en NumPy (`_ref`) y C++. C++ = referencia con `rel ≤ 1e-12` (coeficientes, valor y gradiente); referencia = SciPy (`mode="mirror"`) dentro de la tolerancia de T-04; reproduce las muestras en posiciones enteras | `pytest` (`test_interpolation.py`), `ctest` (`test_bspline`) | T-04, T-05 |
+| C-2 | **IC-GN.** ZNSSD con funciones de forma de primer (6 parámetros) y segundo orden (12). C++ = referencia en los dos modos de T-09; la referencia coincide con un oráculo FA-GN y recupera deformaciones exactas sobre una imagen analítica (T-08); casos degenerados con `status`, no con valores falsos | `pytest` (`test_shape.py`, `test_icgn.py`), `ctest` (`test_icgn`) | T-07 a T-10 |
+| C-3 | **Estimación inicial y propagación.** Sin intervención del usuario: traslaciones rígidas de hasta ¼ del campo y rotaciones de hasta ±10°, solas y combinadas, con 100 % de semillas correctas y ≥ 99,9 % de POI válidos en 50 realizaciones sintéticas (primera comprobación de R-U4 y R-U5, que se cierran en las etapas 4 y 6). ROI con máscara y varias semillas | E-13 (T-11, T-12) y tests | T-11, T-12 |
+| C-4 | **R-U1 y R-U3 en sintéticas.** Configuración de referencia (subset 25 px, paso 8 px, interpolante por defecto, speckle de 4 px y ≈ 50 % oscuro, cámara por defecto): ruido estático σ_u, σ_v ≤ 0,02 px y sesgo subpíxel ≤ 0,01 px en todo el barrido 0–1 px, ambos con su incertidumbre (DE-6). Se informa además frente al objetivo (0,01 y 0,005 px). Requisito previo: error del generador ≤ 0,001 px (T-29, A-8) | E-1, E-2 en `docs/validacion_etapa2.md` | T-29, T-19 |
+| C-5 | **R-E1, R-E2 y R-E6, primera medida.** Ruido de deformación por ajuste de plano: ≤ 200 µε con VSG 73 px (25/8/7 × 7) y ≤ 500 µε con VSG 37 px (21/4/5 × 5). Sesgo del gradiente ≤ 100 µε con deformación homogénea de hasta 5 % y rotación de hasta 10° (provisional, DE-6). El VSG figura en todo resultado | E-3, E-4, E-5 | T-16, T-20 |
+| C-6 | **R-S5.** Función MIG implementada y probada; umbral fijado con su justificación (provisional si no hay imágenes reales; ver A-3) | E-9 y entrada D-NNN | T-17 (T-26) |
+| C-7 | **DIC Challenge 1.0.** Todos los conjuntos con verdad de referencia procesados sin intervención manual. En la lista cerrada de T-02 (Sample3, Sample6 y Sample16; D-031), R-U1 y R-U3 se cumplen. En las muestras 14 y 15, comparación con los códigos publicados según DE-1 | E-7, T-24 | T-22, T-24 |
+| C-8 | **Resolución espacial y DIC Challenge 2.0.** Con sinusoides sintéticas, la atenuación medida coincide con la proyección teórica sobre la función de forma (±0,03 en la razón de amplitudes, provisional). Resolución espacial y MEI del Challenge 2.0 calculados con las definiciones del artículo y comparados según DE-1 | E-6, E-8, T-24 | T-21, T-23, T-24 |
+| C-9 | **Trazabilidad y reproducibilidad (R-D4, R-D5).** Formato 0.2 con resultados 2D; cada resultado guarda parámetros completos (sin valores implícitos), identificación de las imágenes (SHA-256) y procedencia. Una correlación completa ejecutada dos veces en procesos distintos da arrays idénticos bit a bit, y el resultado de cada POI no depende del orden ni de la composición del lote | `test_reproducibility.py`, `test_io.py` | T-09, T-14, T-25 |
+| C-10 | **Calidad y documentación.** CI en verde (Ubuntu y Windows, Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, 0 omitidos salvo los tests marcados `data`), `ruff` sin avisos en `src`, `examples` y `validacion`, 0 avisos con `/W4` y `-Wall -Wextra -Wpedantic`. Línea base de métricas guardada para R-T3 (T-19). `api.md`, `convenciones.md`, `formato_proyecto.md`, `decisiones.md`, Plan, README, `CLAUDE.md`, `docs/validacion_etapa2.md` y este documento al día; versión según DE-7 | Revisión del diff de cierre | T-01, T-18, T-28 |
+
+Las condiciones C-4, C-5 y C-8 son las que pueden **no cumplirse** aunque el código sea correcto, porque miden el
+método. Si fallan, no se cambian los requisitos ni la configuración de referencia para pasar: se avisa, se analiza
+la causa con E-11 y E-10 y se proponen remedios fuera de alcance (§8: ponderación gaussiana, prefiltrado) con una
+entrada D-NNN.
+
+**Correspondencia con las tareas del Plan de desarrollo.** Cada casilla de la etapa 2 del Plan se marca cuando se
+cumple lo indicado:
+
+| Casilla del Plan | Se marca cuando | Tareas |
+| --- | --- | --- |
+| Criterio ZNSSD | El IC-GN minimiza ZNSSD y el valor que devuelve coincide con `core.znssd_ref` sobre los subsets (T-08, aceptación 7). La función aislada ya existe desde la 0.1.0 | T-08, T-09 |
+| IC-GN con funciones de forma de primer y segundo orden | C-2 | T-07 a T-10 |
+| Interpolación B-spline bicúbica y quíntica con prefiltrado | C-1 | T-04 a T-06 |
+| Estimación inicial por FFT o características | T-11 (las dos, con elección automática) | T-11 |
+| Propagación guiada por fiabilidad | C-3 | T-12 |
+| Curvas de sesgo y desviación típica frente a desplazamiento subpíxel | C-4 (E-2 con curvas registradas) | T-29, T-19 |
+| Validación con DIC Challenge 1.0 y resolución espacial con 2.0 | C-7 y C-8 | T-21 a T-24 |
+
+## 5. Decisiones previas del usuario
+
+Todas decididas el 2026-12-09: el usuario acepta las ocho recomendaciones (D-030 a D-037). El diseño de T-03 es
+D-038.
+
+| ID | Cuestión | Recomendación | Bloquea |
+| --- | --- | --- | --- |
+| DE-1 | Qué significa «a nivel de códigos publicados» (A-1) (**decidida: D-030**, se acepta la recomendación) | En las muestras 14 y 15 del Challenge 1.0 y en el 2.0: ruido y sesgo (y MEI en el 2.0) **dentro del intervalo** de los códigos locales (por subsets) publicados; **objetivo**, no peor que su mediana. Si los artículos no permiten extraer cifras (ni de tablas ni digitalizando figuras con incertidumbre aceptable), se sustituye por OpenCorr y DICe ejecutados sobre las mismas imágenes y con los mismos parámetros: ruido y sesgo ≤ 1,5 veces los suyos (provisional) | T-22 a T-24 |
+| DE-2 | Datos del DIC Challenge [usuario] (**decidida: D-031**, se acepta la recomendación) | Copiarlos en `datasets/dic_challenge_1/` y `datasets/dic_challenge_2/` (fuera de git), con la estructura de la descarga original. Regla de 8 bit de A-2 | T-02, T-22, T-23 |
+| DE-3 | P-4: funciones de forma y orden de los parámetros (**decidida: D-032**, se acepta la recomendación) | Orden de la Guía de iDICs (ec. 5.3): `p = (u, v, ux, uy, vx, vy, uxx, uyy, vxx, vyy, uxy, vxy)`, con `ux = ∂u/∂X`, etc. El primer orden es el prefijo de 6 elementos. Desarrollo de Taylor con ½ en los cuadrados (`½ uxx Δx² + ½ uyy Δy² + uxy Δx Δy`), de modo que los parámetros son derivadas verdaderas; `Δ` se mide en la referencia desde el centro del subset. `p[2:6]` es `H` en orden de filas (`convenciones.md` §4). Unidades: px, px/px, px/px² | T-03, T-07 |
+| DE-4 | Dependencias nuevas (**decidida: D-033**, se acepta la recomendación) | Sin Eigen ni OpenMP en esta etapa: sistemas de 6 × 6 y 12 × 12 con Cholesky propio; el paralelismo es de la etapa 7. FFT de la estimación inicial en Python con `scipy.fft` (solo semillas; sin versión C++). OpenCV, como `opencv-python-headless` (la variante con GUI trae su propio Qt, que puede chocar con PySide6), solo para la estimación inicial por características. Tests C++ sin framework externo (ni GoogleTest ni Catch2): la macro `CHECK` de `test_core.cpp` pasa a una cabecera común `cpp/tests/check.hpp`; los valores de referencia de los tests C++ son constantes calculadas con la referencia NumPy, y la comparación masiva C++–NumPy se hace en pytest | T-05, T-09, T-11 |
+| DE-5 | Formato `.rdic.h5` 0.2 y P-7 (**decidida: D-034**, se acepta la recomendación) | Resultados 2D como datasets en `/results/dic2d_NNN/` (Anexo A.8). Patrón de speckle completo (`centers`, `sigmas`, `amplitudes`) como datasets en `/ground_truth/pattern`, no como atributo (límite de 64 KB, A-9): la semilla no basta, porque NumPy no garantiza que el flujo de `Generator` sea igual entre versiones. Un fichero 0.1 se sigue abriendo (misma versión mayor) | T-13, T-14 |
+| DE-6 | Regla «valor con su incertidumbre» (**decidida: D-035**, se acepta la recomendación) | Sesgo: `abs(b̂) + 2·u(b̂) ≤ límite`, con `u(b̂)` de la dispersión entre realizaciones independientes (patrón y ruido), no entre POI de una misma imagen, que están correlacionados. Ruido: `σ̂ + 2·u(σ̂) ≤ límite`, con `σ̂` la media cuadrática de las σ espaciales por par y `u(σ̂)` su desviación típica entre pares dividida por √N. Sesgo del gradiente ≤ 100 µε (provisional: la mitad de R-E1, la misma proporción que R-U3 respecto a R-U1; la Etapa 0 no fija sesgo de deformación) | T-19 a T-22 |
+| DE-7 | Versión al cerrar la etapa (**decidida: D-036**, se acepta la recomendación) | 0.3.0: se añade API (`dic2d`, formato 0.2, `Quadratic`, `SpecklePattern.from_dict`) sin cambios incompatibles previstos. Si alguno resulta incompatible, se anota en `api.md` §8 | T-28 |
+| DE-8 | Tareas opcionales (**decidida: D-037**, se acepta la recomendación) | T-26 (imágenes reales de una DMK): recomendada, porque es barata y resuelve P-9 y R-S5 (A-3, A-4). Validación cruzada con OpenCorr/DICe: solo si DE-1 la exige; si no, queda para la etapa 10 | T-24, T-26 |
+
+## 6. Tareas
+
+### Bloque A — Preparación
+
+#### [x] T-01 · Saneado documental heredado de la etapa 1
+- **Cubre:** C-10 · **Depende de:** nada.
+- **Ficheros:**
+  - `docs/api.md`: §0, filas de tests Python, `.rdic.h5` y Windows, que aún dicen «36 pasan», «No probado» y «no probados»; §6, «CMake ≥ 3.20» (es ≥ 4.2, D-022); §7, pendientes ya resueltos.
+  - `docs/convenciones.md` §8: «CI en 3.11, 3.12 y 3.13» (es 3.10–3.13, D-025).
+  - `docs/instrucciones_proyecto.md`: la línea de convenciones aún dice «excepción abierta: el generador sintético usa grados» (cerrada por D-026).
+  - `CLAUDE.md`: añadir `plan_etapa2.md` a la estructura.
+  - **[usuario]** El panel de instrucciones del Proyecto en claude.ai tiene la misma frase de los grados y solo lo puede editar el usuario.
+- **Aceptación:** ninguna afirmación de `docs/` contradice D-021 a D-029; `grep -rn "excepción abierta" docs CLAUDE.md` vacío; el diff solo toca documentos.
+
+#### [x] T-02 · Inventario de datos de validación y cargador **[usuario: DE-2]**
+- **Cubre:** C-7, C-8 · **Depende de:** DE-2.
+- **Ficheros:** `validacion/datos.py` (nuevo), `docs/validacion_etapa2.md` (nuevo, §1), `src/tests/test_validation_data.py` (nuevo), `pyproject.toml` (marcador `data`).
+- **Contenido:**
+  1. Inventario de cada conjunto del Challenge 1.0 (muestras 1 a 17, con 3b y 11b) y del 2.0: nombre, número de imágenes, tamaño, `dtype` y profundidad de bits, verdad de referencia disponible y su formato, y pautas de envío de resultados (tamaño de subset u otras condiciones) si las hay. Contrastar con la tabla de referencia del Anexo C.
+  2. Para cada verdad de referencia: si está en coordenadas de referencia (lagrangiana, como `convenciones.md` §4) o de la imagen deformada (euleriana), su origen de coordenadas (centro o esquina del píxel; 0 o 1) y su signo. Un error aquí es un sesgo falso del tamaño de la deformación por la distancia, o de medio píxel.
+  3. Cargador que devuelve la imagen con su `dtype` original, sin reescalar, y la verdad de referencia en un formato común (desplazamiento uniforme, campo analítico o fichero), convertida a la convención propia.
+  4. Lista cerrada de los conjuntos que cuentan para R-U1 y R-U3 en C-7: traslación uniforme con verdad exacta, buen contraste («0 to 200» o más) y ruido ≤ 1,5 GL. Resultado (D-031): **3, 6 y 16**. Quedan fuera la 5 (contraste variable) y la 3b (escalón). La 16 entra, al contrario que en esta propuesta, porque el fichero de la mesa da las posiciones del encoder con ±0,00084 px.
+- **Aceptación:** inventario completo en `docs/validacion_etapa2.md` §1; un test marcado `data` (se omite si no existe `datasets/`; la CI no lo ejecuta) carga una imagen de cada conjunto y comprueba forma, `dtype` y SHA-256 frente al inventario. El marcador `data` es la única omisión admitida en C-10.
+
+#### [x] T-03 · Diseño y decisiones antes del código **[usuario: DE-3 a DE-6]**
+- **Cubre:** C-2, C-9, C-10 · **Depende de:** DE-3, DE-4, DE-5, DE-6.
+- **Ficheros:** `docs/decisiones.md` (D-030 y siguientes; P-4 y P-7 pasan a entradas), `docs/convenciones.md` §6 y §9, `docs/api.md` (API propuesta de `dic2d`, marcada «propuesta»), este documento (Anexo A, si cambia algo).
+- **Contenido:** registrar las decisiones previas; fijar la estructura de módulos (Anexo A.9), los códigos de estado (A.7), la rejilla y el tratamiento de la ROI (A.6) y los valores por defecto **provisionales** (`tol`, `max_iter`, umbrales), que T-10 y T-19 sustituyen por los definitivos.
+- **Aceptación:** P-4 resuelto; `convenciones.md` §6 deja de decir «Abierta (etapa 2)»; sin cambios de código.
+
+### Bloque B — Interpolación (C-1)
+
+#### [ ] T-04 · B-spline cúbica y quíntica en NumPy (`_ref`)
+- **Cubre:** C-1 · **Depende de:** T-03.
+- **Ficheros:** `src/richelieu_dic/dic2d/interpolation.py` (nuevo), `src/tests/test_interpolation.py` (nuevo).
+- **Contenido:** `bspline_prefilter_ref(image, degree)`, `bspline_value_ref(coeffs, x, y, degree)` y `bspline_value_grad_ref(...)` para grados 3 y 5, con borde en espejo y horizonte de inicialización según el Anexo A.2. Coordenadas según D-016: el centro del píxel `(r, c)` está en `(x = c, y = r)`.
+- **Aceptación:**
+  1. En posiciones enteras reproduce la imagen con error ≤ 1e-11 del rango.
+  2. Una imagen constante y una rampa lineal se reproducen a ≥ 10 px del borde con error ≤ 1e-10.
+  3. Frente a `scipy.ndimage.spline_filter` + `map_coordinates(order=n, mode="mirror", prefilter=False)` en 5000 puntos aleatorios, incluidos los bordes: diferencia ≤ 1e-9 del rango (provisional). Si la diferencia viene de una convención de borde distinta, se documenta y se justifica la tolerancia.
+  4. El gradiente analítico coincide con diferencias centrales (h = 1e-4) con error relativo ≤ 1e-6 en el interior.
+  5. Imagen con NaN o menor que el soporte del spline: `ValueError`.
+- **Registro:** diferencia máxima frente a SciPy; tiempo del prefiltro con 512 × 512 y con 4504 × 4504 px.
+
+#### [ ] T-05 · B-spline en C++ y bindings
+- **Cubre:** C-1 · **Depende de:** T-04.
+- **Ficheros:** `cpp/include/rdic/bspline.hpp`, `cpp/src/bspline.cpp`, `cpp/tests/test_bspline.cpp` (nuevos), `CMakeLists.txt`, `cpp/bindings/module.cpp`, `src/tests/test_interpolation.py`.
+- **Contenido:** clase `rdic::BSplineImage` (coeficientes en `float64`, evaluación `const` y sin estado mutable, por tanto segura entre hilos); en Python, `_core.BSplineImage` con evaluación vectorizada y el GIL liberado.
+- **Aceptación:** C++ = referencia con `rel ≤ 1e-12` en coeficientes, valor y gradiente, en 10⁴ puntos aleatorios con puntos a ≤ 2 px del borde; `ctest` con `test_bspline`; 0 avisos con `/W4` y con `-Wall -Wextra -Wpedantic`; la imagen de 4504 × 4504 px se prefiltra sin error (≈ 162 MB de coeficientes).
+- **Registro:** tiempos del prefiltro y de 10⁶ evaluaciones con cada grado **[Windows]**.
+
+#### [ ] T-06 · Error de interpolación sobre speckle sintético (E-11)
+- **Cubre:** C-1 (diagnóstico; decide el interpolante por defecto junto con T-19) · **Depende de:** T-05.
+- **Ficheros:** `validacion/error_interpolacion.py` (nuevo), `docs/validacion_etapa2.md` §2.
+- **Contenido:** sin ruido, motas de 3, 4 y 5 px, traslación `s ∈ {0,05; 0,10; …; 0,95}` px. Como en traslación pura `I_def(x) = I_ref(x − s)` y el generador integra el píxel en la posición desplazada, se compara la imagen generada con la referencia interpolada en `x − s`. Métrica: error RMS relativo al rango, en el interior.
+- **Aceptación:** script reproducible con semilla; tabla y figura registradas. No hay umbral: es un diagnóstico.
+
+### Bloque C — Funciones de forma e IC-GN (C-2)
+
+#### [ ] T-07 · Funciones de forma en NumPy (`_ref`)
+- **Cubre:** C-2 · **Depende de:** T-03 (DE-3).
+- **Ficheros:** `src/richelieu_dic/dic2d/shape.py`, `src/tests/test_shape.py` (nuevos).
+- **Contenido:** `n_params(order)`, `displacement_ref(p, dx, dy, order)`, matriz del warp (3 × 3 o 6 × 6, Anexo A.4), `compose_inverse_update_ref(p, dp, order)` y `params_from_deformation(deformation, X, Y, order)`, que traduce una deformación del generador a `p`.
+- **Aceptación:**
+  1. `p = 0` da la identidad.
+  2. Con `Affine.from_strain`, `p[2:6]` coincide con `ground_truth(...).grad` (1e-12).
+  3. Primer orden: la actualización compuesta coincide con aplicar `W(p) ∘ W(dp)⁻¹` punto a punto (1e-12).
+  4. Segundo orden: el error de la composición truncada frente a la exacta es de tercer orden; al dividir `|dp|` entre 10, el error baja al menos 100 veces.
+  5. `uxx = a` reproduce `u = ½ a Δx²`.
+
+#### [ ] T-08 · IC-GN en NumPy (`_ref`) y oráculo FA-GN
+- **Cubre:** C-2 · **Depende de:** T-04, T-07.
+- **Ficheros:** `src/richelieu_dic/dic2d/icgn.py`, `src/tests/test_icgn.py` (nuevos).
+- **Contenido:** `icgn_ref` según el Anexo A.3–A.6 (ZNSSD, órdenes 1 y 2, POI no enteros, `status`, `sigma_formal`) y `fagn_ref`, Gauss-Newton aditivo directo con el gradiente de la imagen deformada, solo como oráculo de tests.
+- **Aceptación:**
+  1. **Imagen analítica:** suma de 6 cosenos 2D con periodos de 16 a 40 px, evaluada exactamente en la rejilla y en el punto deformado, sin ruido ni cuantización. Deformación afín conocida (p. ej. `u = 3,37`, `v = −2,15`, `H = [[0,010; 0,005]; [−0,004; −0,008]]`) e inicio a 0,5 px de la verdad: orden 1, error ≤ 1e-4 px y ≤ 1e-5 px/px. Deformación cuadrática con orden 2: ≤ 1e-3 px, ≤ 1e-4 px/px y ≤ 1e-5 px/px² (provisional).
+  2. **IC-GN = FA-GN** sin ruido: diferencia ≤ 1e-5 px y ≤ 1e-6 px/px.
+  3. **Invarianza afín de intensidad:** `g' = a·g + b` da el mismo `p` (1e-9).
+  4. **POI no entero** (centro en (100,5; 80,25)): mismo error que en 1. Lo necesita la etapa 4 (referencia dependiente de la cámara 2).
+  5. **Casos degenerados:** subset constante, Hessiana singular (franjas en una sola dirección), huella fuera de la imagen y divergencia devuelven su `status` y `p = NaN`, sin excepción. Argumentos inválidos (subset par, orden distinto de 1 y 2) lanzan `ValueError`.
+  6. `sigma_formal` es finito y positivo en los puntos válidos.
+  7. La ZNSSD devuelta coincide (1e-12) con `core.znssd_ref` aplicada al subset de referencia y al subset deformado, interpolado con la `p` final. Así se cierra la casilla «Criterio ZNSSD» del Plan.
+  8. Simetría: correlacionar (A, B) y luego (B, A) da desplazamientos opuestos dentro del ruido. En una traslación pura, `u(A→B) + u(B→A)` tiene media ≤ 0,002 px sobre la imagen (provisional). Detecta errores de signo y de centro del píxel que los demás tests no ven.
+
+#### [ ] T-09 · Funciones de forma e IC-GN en C++
+- **Cubre:** C-2, C-9 · **Depende de:** T-05, T-08.
+- **Ficheros:** `cpp/include/rdic/{shape,icgn}.hpp`, `cpp/src/{shape,icgn}.cpp`, `cpp/tests/test_icgn.cpp` (nuevos), `CMakeLists.txt`, `cpp/bindings/module.cpp`, `src/tests/test_icgn.py`.
+- **Contenido:** `rdic::icgn` para un POI e `icgn_batch` para un lote (secuencial, sin estado compartido, GIL liberado); Cholesky propio con control de pivote; sumas compensadas (D-015). No se guardan plantillas por POI: con 160 000 POI, subset de 25 px y 12 parámetros serían ≈ 9,6 GB; se recalculan en cada correlación.
+- **Aceptación:**
+  1. **Iteraciones fijas** (`tol = 0`, `max_iter = 5`): `p` de C++ y de la referencia coinciden a 1e-10 (parámetros escalados por `M^k`, Anexo A.5) y ZNSSD con `rel 1e-12`, en 200 POI de un par sintético con ruido y de la imagen analítica. La referencia resuelve con el mismo Cholesky que el C++ (no con `np.linalg.solve`), para que la diferencia solo venga del orden de las sumas. Si en algún POI no se alcanza 1e-10, se registra el número de condición de la Hessiana escalada y se justifica la tolerancia como `κ · 1e-15`; no se relaja en general.
+  2. **Parada normal:** mismo `status`, iteraciones iguales ±1 y `p` dentro de 10 veces `tol`.
+  3. El resultado de cada POI es idéntico bit a bit con cualquier permutación y partición del lote (requisito para paralelizar en la etapa 7 sin cambiar resultados).
+  4. Dos hilos Python llamando a la vez a `icgn_batch` dan resultados correctos.
+  5. `ctest` con `test_icgn`; 0 avisos.
+
+#### [ ] T-10 · Criterio de parada y radio de convergencia (E-10)
+- **Cubre:** C-2 · **Depende de:** T-09.
+- **Ficheros:** `validacion/convergencia.py` (nuevo), `docs/validacion_etapa2.md` §3, `docs/decisiones.md`.
+- **Contenido:**
+  1. `tol ∈ {1e-2, 1e-3, 1e-4, 1e-5, 1e-6}` en la configuración de referencia: efecto sobre σ y sesgo, distribución de iteraciones.
+  2. Radio de convergencia: error inicial de 0 a 8 px (paso 0,5) en traslación y de 0 a 10° en rotación; subsets de 15, 21, 25 y 31 px; órdenes 1 y 2; porcentaje de POI que convergen a la verdad.
+- **Aceptación:** `tol` por defecto = el mayor cuyo efecto sobre σ y sobre el sesgo es ≤ 0,001 px; `max_iter` por defecto por encima del percentil 99,9 de iteraciones, con margen; los dos y el radio de convergencia, registrados en una entrada D-NNN. El radio fija la precisión que T-11 debe dar.
+
+### Bloque D — Estimación inicial y propagación (C-3)
+
+#### [ ] T-11 · Estimación inicial automática
+- **Cubre:** C-3 · **Depende de:** T-03 (DE-4); T-09 y T-10 para la aceptación.
+- **Ficheros:** `src/richelieu_dic/dic2d/initial.py`, `src/tests/test_initial.py` (nuevos), `pyproject.toml` (OpenCV).
+- **Contenido (Anexo A.6):** ZNCC por FFT con normalización por imágenes integrales; estimación afín por características (SIFT, prueba de razón, `cv2.estimateAffine2D` con RANSAC), con una copia normalizada a 8 bit **solo para detectar**, nunca para medir; elección automática de la semilla.
+- **Aceptación:**
+  1. La ZNCC por FFT coincide con la búsqueda exhaustiva con `zncc_ref` en casos pequeños (plantilla de 21 px, búsqueda ±5 px): mismo máximo y valor a 1e-10. Este es su oráculo: el código Python es la implementación y no tiene versión C++ (DE-4).
+  2. Traslaciones (3,4; −2,7), (35,5; 12,2) y (120,3; −80,1) px en 512 × 512 px: error de la estimación ≤ la mitad del radio de convergencia de T-10.
+  3. Rotaciones de 2°, 5° y 10°, solas y con 50 px de traslación: el IC-GN de la semilla converge desde la estimación por características.
+  4. 50 realizaciones con semillas distintas: 100 % de semillas correctas.
+  5. Imagen sin textura: fallo explícito, no un valor.
+  6. Doble ejecución idéntica, también con RANSAC: fijar la semilla de OpenCV y comprobarlo.
+
+#### [ ] T-12 · Rejilla, ROI y propagación guiada por fiabilidad
+- **Cubre:** C-3 · **Depende de:** T-09, T-11.
+- **Ficheros:** `src/richelieu_dic/dic2d/propagation.py`, `cpp/include/rdic/propagation.hpp`, `cpp/src/propagation.cpp`, `src/tests/test_propagation.py` (nuevos), bindings.
+- **Contenido (Anexo A.6):** rejilla de POI enteros dentro de la máscara y con margen; cola de prioridad por ZNSSD con desempate por índice; el valor inicial de cada vecino es la función de forma del padre evaluada en el vecino; varias semillas; `status` para cada POI no alcanzado.
+- **Aceptación:**
+  1. C++ = referencia por POI: mismo `status` y `p` dentro de la tolerancia de parada. El orden de proceso puede diferir en empates numéricos y no se compara.
+  2. ROI conexa con deformación afín: 100 % de POI alcanzados y convergidos.
+  3. ROI en U o con un agujero: con una semilla se alcanza lo conectado; con varias, todo; lo no alcanzado queda con `status = 6` y `p = NaN`.
+  4. Rotación de 10°: ≥ 99,9 % de POI válidos.
+  5. Discontinuidad (salto de 5 px a lo largo de una línea): los POI que la cruzan quedan con `status` distinto de 0 o ZNSSD alto y no contaminan los lejanos. Se registra; las grietas son de la etapa 6.
+  6. Doble ejecución idéntica.
+
+### Bloque E — Generador, formato y API (C-5, C-6, C-9)
+
+#### [ ] T-13 · Generador: deformación cuadrática y patrón completo (P-7)
+- **Cubre:** C-5, C-9 · **Depende de:** T-03 (DE-5).
+- **Ficheros:** `src/richelieu_dic/synthetic/{deformation,speckle,__init__}.py`, `src/tests/test_deformation.py`, `src/tests/test_render.py`, `docs/api.md` §3 y §8.
+- **Contenido:** clase `Quadratic` (desplazamiento polinómico de segundo orden con los coeficientes en el orden de DE-3, los mismos métodos que las demás y soporte en `deformation_from_dict`); `SpecklePattern.from_dict`, que acepta tanto las listas de `to_dict` como arrays (para leer los datasets de T-14).
+- **Aceptación:** `grad` coincide con diferencias finitas; `inverse ∘ forward` = identidad (1e-10); `describe` hace el viaje de ida y vuelta; `params_from_deformation(Quadratic(...), order=2)` (T-07) devuelve exactamente sus coeficientes; `from_dict(to_dict(p))` genera una imagen idéntica (`np.array_equal`). Ampliación compatible en `api.md` §8.
+
+#### [ ] T-14 · Formato 0.2: resultados 2D y patrón en `.rdic.h5`
+- **Cubre:** C-9 · **Depende de:** T-13, DE-5.
+- **Ficheros:** `src/richelieu_dic/io/project.py`, `src/tests/test_io.py`, `docs/formato_proyecto.md`, `docs/api.md` §4.2 y §8.
+- **Contenido:** datasets de resultados según el Anexo A.8; escritura y lectura del patrón; `format_version = "0.2"` en ficheros nuevos.
+- **Aceptación:**
+  1. Ida y vuelta exacta de todos los arrays (`np.array_equal`).
+  2. Un fichero 0.1 se abre y admite resultados nuevos (la carpeta `results/` es aditiva; su atributo de versión no cambia).
+  3. `parameters` contiene **todas** las opciones con su valor efectivo, también las que se dejaron por defecto; `inputs` identifica cámara, índices de imagen y SHA-256 de cada imagen.
+  4. Como `append_frames` (D-024), una escritura que falla deja el fichero como estaba.
+
+#### [ ] T-15 · API Python `richelieu_dic.dic2d`
+- **Cubre:** C-3, C-9 · **Depende de:** T-12, T-14.
+- **Ficheros:** `src/richelieu_dic/dic2d/__init__.py`, `src/tests/test_dic2d_api.py`, `docs/api.md` (§1 punto 4, sección nueva, §8).
+- **Contenido (Anexo A.9):** `correlate(...)`, resultado con arrays y `to_project`, y `vsg(subset, step, window)`. Acepta imágenes `uint8`, `uint16`, `float32` y `float64`, que pasan a `float64` sin reescalar. Para series, `initial` admite el `Dic2DResult` del estado anterior: cada imagen se correlaciona siempre con la referencia (sin actualizarla, que es de la etapa 6), y el resultado anterior solo da los valores iniciales. Si alguno no converge, ese POI vuelve a la propagación normal. Los parámetros de cálculo son API desde ahora (D-027, punto 4): sus valores por defecto quedan en `api.md` y cualquier cambio posterior se anota en §8.
+- **Aceptación:** extremo a extremo sobre una serie sintética de 192 × 192 px (traslación y afín): error ≤ 0,02 px; una serie de 5 estados con deformación creciente se resuelve con `initial` = resultado anterior y da lo mismo (dentro de `tol`) que sin él; `vsg(25, 8, 7) == 73` y `vsg(21, 4, 5) == 37`; un test por cada argumento inválido; `ruff` sin avisos.
+
+#### [ ] T-16 · Gradiente por ajuste de plano (deformación 2D mínima para validar)
+- **Cubre:** C-5 · **Depende de:** T-15.
+- **Ficheros:** `src/richelieu_dic/dic2d/strain.py`, `src/tests/test_strain2d.py` (nuevos).
+- **Contenido:** `plane_fit_gradient_ref(result, n_w)`: ajuste por mínimos cuadrados de `u` y `v` en ventanas de `n_w × n_w` POI de la rejilla. Da `NaN` si falta algún POI de la ventana. Los tensores salen de `synthetic.strain_tensors`. **No se exporta** desde `dic2d/__init__`: no es API; la API de deformaciones es de la etapa 5, que puede usar esta función como `_ref`.
+- **Aceptación:**
+  1. Exacta (1e-12) con campos afines.
+  2. Con ruido blanco σ = 0,01 px en `u` y `v`, paso 8 y ventana 7 × 7, el σ del gradiente coincide con la fórmula de la Etapa 0, `σ/(s·√(n²(n²−1)/12))` ≈ 89 µε, a ±3 % (Monte Carlo con 10⁴ ventanas).
+  3. Se informa el VSG en px y, si se da la escala, en mm.
+
+#### [ ] T-17 · MIG y umbral de R-S5 (E-9)
+- **Cubre:** C-6 · **Depende de:** T-15; T-26 para el umbral definitivo.
+- **Ficheros:** `src/richelieu_dic/dic2d/quality.py`, `src/tests/test_quality.py`, `validacion/mig_umbral.py` (nuevos), `docs/convenciones.md` (definición), `docs/decisiones.md`.
+- **Contenido:** `mig(image, roi=None)`: media del módulo del gradiente en DN/px, con el operador de diferencias de la definición original del MIG (Pan et al., 2010; comprobar si es Sobel o diferencias centrales). Así el umbral es comparable con la literatura; la derivada del B-spline daría valores algo distintos. Con imágenes de 8 bit se informa también el MIG escalado a 12 bit (×4095/255), para comparar con las propias. Campaña: relación entre MIG y el ruido estático medido (E-1), variando diámetro de mota (3, 4, 5 y 7 px), cobertura, contraste y ruido; ajuste de una relación del tipo `σ_u ≈ k·σ_ruido/MIG`; comprobación con las muestras experimentales del Challenge.
+- **Aceptación:** con una rampa de pendiente `g`, `MIG = g` (1e-9) en el interior; la relación empírica, su banda y el umbral (MIG para el que se predice σ_u = 0,02 px con subset de 25 px) quedan en una entrada D-NNN, marcada «provisional» si no hay imágenes reales.
+
+### Bloque F — Validación (C-2 a C-9)
+
+#### [ ] T-18 · Regresión rápida en pytest y en la CI
+- **Cubre:** C-10 · **Depende de:** T-15.
+- **Ficheros:** `src/tests/test_dic2d_regression.py` (nuevo), `pyproject.toml` (marcadores `slow` y `data` registrados en `markers`, con `--strict-markers`), `.github/workflows/ci.yml` (`ruff check src examples validacion`; OpenCV entra con las dependencias).
+- **Contenido:** casos de 128 a 192 px con semilla fija: traslación subpíxel sin ruido (error medio ≤ 0,01 px), afín con rotación de 3° (orden 1), cuadrática (orden 2), ruido estático (σ ≤ 0,03 px, cota más holgada por la muestra pequeña) y propagación con agujero.
+- **Aceptación:** la CI sigue en verde en las 8 combinaciones; el tiempo añadido por job es ≤ 2 min (si no, los lentos se marcan `slow` y van a un job aparte, solo Linux y Python 3.12). Comprobación manual, una vez: invertir el signo de `Δp` en el C++ hace fallar la suite.
+
+#### [ ] T-19 · Ruido estático y sesgo subpíxel (E-1, E-2)
+- **Cubre:** C-4 · **Depende de:** T-15, T-10.
+- **Ficheros:** `validacion/ruido_sesgo.py` (nuevo), `docs/validacion_etapa2.md` §4, `docs/decisiones.md`.
+- **Contenido:** según el Anexo B. Configuración de referencia para el criterio; matriz de interpolantes, órdenes, subsets y tamaños de mota como información.
+- **Aceptación:** C-4 con la regla de DE-6. Interpolante por defecto: el más barato que cumple R-U3 con motas de 3 a 5 px; subset por defecto: el de la Etapa 0 (25 px) salvo que los datos aconsejen otro. Ambos en una entrada D-NNN. Si R-U1 o R-U3 no se cumplen, **se avisa antes de seguir**: no se cambia la configuración de referencia para pasar. Si σ_u > 0,011 px, se avisa del riesgo para C-5 (A-7).
+- **Línea base para R-T3:** las métricas de E-1 y E-2 (y después las de E-3 a E-6, de T-20 y T-21) se guardan con semillas, commit y parámetros en `validacion/linea_base_etapa2.json`, que sí va a git porque es pequeño. La etapa 7 repite las campañas y compara: ninguna optimización puede empeorarlas más allá de su incertidumbre.
+
+#### [ ] T-29 · El generador como patrón de referencia (A-8)
+- **Cubre:** C-4, C-5 (requisito previo) · **Depende de:** T-09; va antes de T-19 y T-20.
+- **Ficheros:** `validacion/error_generador.py` (nuevo), `src/tests/test_render.py` (solo si aparece un defecto), `docs/validacion_etapa2.md` §4.
+- **Contenido:**
+  1. **Convergencia de la cuadratura y del desenfoque:** irradiancias sin ruido ni cuantización con `supersample` 5 (por defecto), 9 y 15, para traslaciones `s = 0…1` px en pasos de 0,05 y para una afín de E-4. Se correlacionan con el IC-GN y la diferencia entre la curva de sesgo con 5 y con 15 es el error de discretización del generador.
+  2. **Cuantización a 12 bit sin ruido:** la misma curva, con `noise=False` y cuantizando. Mide cuánto sesgo introduce la cuantización por sí sola (con ruido, este se reduce por el efecto de *dither*).
+  3. **Equivalencia ya probada:** comprobar que sigue pasando el test de D-014 (deformar la imagen equivale a mover las motas, < 1e-10).
+  4. **Tiempos** de `render_image` con 512 × 512 y 4504 × 4504 px, para dimensionar el Anexo B (número de patrones y de realizaciones).
+- **Aceptación:** la diferencia del punto 1 es ≤ 0,001 px en desplazamiento y ≤ 10 µε en gradiente en todo el barrido; si no, se sube `supersample` por defecto **solo en las campañas** (se registra en D-NNN; el valor por defecto de `Camera` es API y no cambia sin anotarlo). Resultados de los puntos 2 y 4 registrados.
+
+#### [ ] T-20 · Ruido de deformación y deformaciones conocidas (E-3, E-4, E-5)
+- **Cubre:** C-5 · **Depende de:** T-13, T-16, T-19.
+- **Ficheros:** `validacion/deformacion.py` (nuevo), `docs/validacion_etapa2.md` §5.
+- **Aceptación:** C-5. Además se registra, como información:
+  - hasta qué deformación converge el 99 % de los POI en una sola correlación, con estiramientos homogéneos de 10 % y 20 % y una afín con escalado anisótropo de 10 % en x. Esta última es una cota holgada del cambio de escala local entre las dos cámaras: con 25° y cámaras simétricas es de ≈ ±4 % en los bordes del campo de 340 mm, estimación propia sin verificar (relevante para R-E4, etapa 6, y para el emparejamiento estéreo, etapa 4);
+  - el sesgo del primer orden ante un campo cuadrático (forma insuficiente), comparado con el segundo orden.
+
+#### [ ] T-21 · Resolución espacial con sinusoides sintéticas (E-6)
+- **Cubre:** C-8 · **Depende de:** T-15.
+- **Ficheros:** `validacion/resolucion.py` (nuevo), `docs/validacion_etapa2.md` §6.
+- **Contenido:** `Sinusoidal` de 0,1 px de amplitud y longitudes de onda de 10 a 150 px; órdenes 1 y 2; subsets de 15 a 41 px. La teoría es la proyección del desplazamiento verdadero sobre la función de forma en el subset (Anexo A.10); con forma afín y pesos uniformes, la razón de amplitudes en el centro es la media de la sinusoide en la ventana.
+- **Aceptación:** C-8, primera parte: |razón medida − razón teórica| ≤ 0,03 para λ ≥ 1,5·L (provisional); curva de transferencia de cada configuración registrada.
+
+#### [ ] T-22 · DIC Challenge 1.0 (E-7)
+- **Cubre:** C-7 · **Depende de:** T-02, T-15, T-16, T-19.
+- **Datos:** `validacion/datos.py` da referencia, imágenes y verdad en la convención propia (signos, centro de rotación, escalón en y, recorte de la muestra 14 y conversión euleriana → lagrangiana ya resueltos; `validacion_etapa2.md` §1).
+- **Ficheros:** `validacion/challenge_1.py` (nuevo), `docs/validacion_etapa2.md` §7.
+- **Contenido:** todos los conjuntos con verdad de referencia, con la configuración de referencia y, si las pautas del Challenge fijan otra, también con esa. Las muestras 12 y 13 (experimentales, sin verdad) se procesan y se registran cortes y mapas sin criterio.
+- **Aceptación:** ningún conjunto necesita intervención manual; R-U1 y R-U3 se cumplen en la lista cerrada de T-02 (si un conjunto falla por un defecto propio, como motas submuestreadas, se documenta y **no se relaja** el requisito sin D-NNN); tabla de resultados por conjunto.
+
+#### [ ] T-23 · DIC Challenge 2.0 (E-8) **[usuario: acceso al artículo]**
+- **Cubre:** C-8 · **Depende de:** T-02, T-16, T-21.
+- **Ficheros:** `validacion/challenge_2.py` (nuevo), `docs/validacion_etapa2.md` §8.
+- **Contenido:** imágenes de la 2.0 (ver Anexo C). La resolución espacial y el MEI se calculan **con las definiciones del artículo** (Reu et al., 2022, en `datasets/`): fila central; periodo con 10 % de atenuación según un polinomio de orden 12; MEI = `n·ℓ₁₀%` (desplazamiento) y `n·ℓ₁₀%²` (deformación). Antes hay que confirmar la verdad provisional `datos.Estrella` (fase, fila del máximo, origen de `λ(x)` y campo de deformación; `validacion_etapa2.md` §1.4 y §1.9): con las imágenes sin ruido (Star 1 y 3) y un subset grande, el resultado debe coincidir con la proyección teórica del Anexo A.10.
+- **Aceptación:** resolución espacial y MEI de desplazamiento y deformación con la configuración de referencia y con la fina; coherencia con T-21.
+
+#### [ ] T-24 · Comparación con los códigos publicados **[usuario: DE-1]**
+- **Cubre:** C-7, C-8 · **Depende de:** T-22, T-23, DE-1.
+- **Ficheros:** `docs/validacion_etapa2.md` §9.
+- **Contenido:**
+  - **2.0:** recalcular ruido, resolución espacial y MEI de cada código de `Results/` con el mismo script que para el código propio (los nombres de carpeta Star5 y Star6 están intercambiados; `datos.resultados_challenge_2`). Comprobar el script reproduciendo alguna cifra de las figuras 8 a 10 del artículo.
+  - **1.0:** leer las tablas 4 a 8 del artículo (son imágenes en el PDF) para las muestras 14 (L5) y 15 (K250), y validar el análisis propio de líneas de corte reproduciendo con él el resultado de ejemplo del código A (`Sample14_ExampleInput_CodeA.dat`), que está en esas tablas.
+  - Si alguna cifra no se puede obtener con incertidumbre aceptable, alternativa de D-030: OpenCorr y DICe compilados **fuera del repositorio** (D-001) y ejecutados sobre las mismas imágenes y parámetros, registrando versión y commit.
+- **Aceptación:** criterio de DE-1, cumplido y documentado.
+
+#### [ ] T-25 · Reproducibilidad y trazabilidad de una correlación completa
+- **Cubre:** C-9 · **Depende de:** T-14, T-15.
+- **Ficheros:** `src/tests/test_reproducibility.py`.
+- **Contenido:** dos procesos Python distintos generan un par, correlacionan con propagación, guardan en `.rdic.h5` y releen.
+- **Aceptación:** SHA-256 iguales de todos los arrays de resultado; resultado independiente del orden de los POI (T-09); procedencia y parámetros presentes. Pasa en local **[Windows]** y en la CI (cada máquina contra sí misma; R-D5 no exige igualdad entre sistemas).
+
+#### [ ] T-26 · Imágenes reales de una DMK 38UX541 (opcional, recomendada) **[usuario: DE-8]**
+- **Cubre:** C-6 (umbral definitivo); información para C-4 · **Depende de:** T-15, T-17.
+- **Contenido:**
+  1. ≥ 20 imágenes estáticas a 12 bit de una probeta pintada, en la configuración de referencia (≈ 1 m, f/5,6–f/8, LED en continua), guardadas como TIFF de 16 bit con el software del fabricante (la adquisición propia es de la etapa 8).
+  2. Pares de imágenes de una superficie uniforme a varias exposiciones para estimar ganancia, pozo lleno y ruido de lectura (curva de transferencia simplificada; la caracterización EMVA 1288 completa queda fuera).
+- **Aceptación:** ruido estático real 2D registrado; P-9 resuelto o con valores parciales en una entrada D-NNN; E-1 repetido con el ruido medido; umbral de R-S5 fijado.
+
+#### [ ] T-27 · Tiempos de referencia (E-12; informativa)
+- **Cubre:** información para la etapa 7 (no es condición) · **Depende de:** T-12 **[Windows]**.
+- **Contenido:** tiempo por POI (subset de 25 px; órdenes 1 y 2; cúbica y quíntica; un hilo), prefiltro de 4504 × 4504 px, propagación de ≈ 160 000 POI y memoria máxima. Contexto: con 3 correlaciones por estado estéreo y ≈ 160 000 POI, 60 s por estado son ≈ 125 µs por correlación con un hilo; con paralelismo, ese presupuesto se multiplica por el número de hilos útiles.
+- **Aceptación:** cifras registradas en §10 y en `docs/validacion_etapa2.md` §10. Si las sumas compensadas resultan ser el cuello de botella, se anota para la etapa 7: no se quitan aquí (D-015).
+
+### Bloque G — Cierre
+
+#### [ ] T-28 · Documentación, versión y cierre de la etapa
+- **Cubre:** C-10 · **Depende de:** todas las anteriores que entren en la etapa.
+- **Ficheros y cambios:**
+  - `Plan de desarrollo — Aplicación DIC 3D.md`: tareas de la etapa 2 marcadas, etapa 2 «Completada», fila en el registro de avance.
+  - `api.md`: §0 con lo comprobado, §1, secciones de `dic2d` y del formato 0.2, §8 con todos los cambios.
+  - `convenciones.md`: §6 (formas, VSG, MIG), §9 (puntos abiertos).
+  - `formato_proyecto.md`: versión 0.2.
+  - `decisiones.md`: entradas D-030 y siguientes; P-4, P-7 (y P-9, si procede) resueltos.
+  - `CLAUDE.md` (estructura con `validacion/`, `dic2d/` y `docs/validacion_etapa2.md`; estado), `instrucciones_proyecto.md` (estado) y README (dependencia de OpenCV, cómo ejecutar las campañas y dónde poner los datos del Challenge).
+  - `docs/validacion_etapa2.md` completo, con commit, semillas y versión de cada cifra; `validacion/linea_base_etapa2.json` al día.
+  - Versión según DE-7 en `CMakeLists.txt`, `pyproject.toml` y el respaldo de `__version__`; etiqueta `Version-0.3.0`.
+  - Este documento: estado «Completada» y §10 completo.
+- **Aceptación:** C-1 a C-10 con evidencia en §10; CI en verde sobre el commit de cierre; diff revisado por el usuario.
+
+## 7. Orden recomendado y esfuerzo
+
+```
+DE-1..DE-8 (decisiones; DE-3..DE-6 antes de T-03)
+T-01, T-02 (en paralelo con todo)
+T-03 → T-04 → T-05 → T-06
+T-03 → T-07 → T-08 (necesita T-04) → T-09 (necesita T-05) → T-10
+T-03 → T-11
+T-09, T-10, T-11 → T-12 → T-15
+T-03 → T-13 → T-14 → T-15
+T-15 → T-16, T-17, T-18, T-21, T-25
+T-09 → T-29 (error del generador; antes de cualquier campaña de E-1 a E-5)
+T-10, T-15, T-29 → T-19 → T-20 (con T-13, T-16)
+T-02, T-19 → T-22 ; T-21 → T-23 ; T-22, T-23 → T-24
+T-26, T-27 (opcional e informativa, cuando haya T-15 y T-12)
+T-28 (al final)
+```
+
+| Bloque | Esfuerzo estimado (dedicación parcial) |
+| --- | --- |
+| A — Preparación | 0,5–1 semana |
+| B — Interpolación | 1,5–2 semanas |
+| C — Formas e IC-GN | 2,5–3 semanas |
+| D — Estimación inicial y propagación | 1,5–2 semanas |
+| E — Generador, formato y API | 1–1,5 semanas |
+| F — Validación (incluida T-29) | 2,5–3,5 semanas |
+
+Estimación propia, no medida (A-6). T-04 a T-09 son las de más riesgo (primer código numérico serio en C++) y van
+primero; T-02 conviene hacerla pronto, porque el formato real de los datos puede cambiar T-22 y T-23.
+
+## 8. Fuera de alcance
+
+- Correlación estéreo, triangulación y seguimiento temporal en dos cámaras (etapa 4). Sí se deja preparado el IC-GN con POI no enteros.
+- Lectura del `.npz` de calibración, D-020, P-11 y verificación de D-016 frente a `cornerSubPix` (etapa 3). En 2D la convención del centro del píxel no afecta al desplazamiento medido.
+- Deformaciones sobre la superficie 3D, plano tangente, extensómetro virtual y alineación con la probeta (etapa 5). Aquí solo hay un ajuste de plano 2D para validar (T-16).
+- Actualización incremental de la referencia, grietas y bordes, iluminación no afín y atípicos (etapa 6).
+- Paralelización (OpenMP o TBB), GPU y gestión de memoria de series largas (etapa 7).
+- Comprobación automática de R-S1 a R-S4 (tamaño de mota, cobertura, contraste y saturación) sobre la imagen de referencia: etapa 8, según la tabla de verificación de la Etapa 0. Aquí solo se fija el umbral de R-S5 (T-17).
+- Recorte de subsets por la máscara y exclusión de píxeles saturados dentro del subset (etapa 6).
+- Ponderación gaussiana del subset, prefiltrado gaussiano de las imágenes y DIC global. Se consideran solo si R-U3 o C-8 no se cumplen, con una entrada D-NNN.
+- Comparación completa con OpenCorr y DICe (etapa 10), salvo lo que exija DE-1.
+- Esquema definitivo de `.rdic.h5` e intercambio de la covarianza de la calibración (P-5, etapas 3 y 4).
+
+## 9. Reglas para la ejecución con Claude Code
+
+- Leer antes `CLAUDE.md`, este documento (con los anexos que cite la tarea) y la tarea concreta; empezar en modo Plan.
+- Todo algoritmo nuevo del núcleo, primero en NumPy (`_ref`) y la versión C++ validada contra él (D-002). La
+  estimación inicial por FFT y por características es la excepción: vive solo en Python y su oráculo es la búsqueda
+  exhaustiva (DE-4).
+- Código como ficheros completos y con tests: Python en `src/tests/`, C++ en `cpp/tests/`.
+- Sin `-ffast-math`, `-march=native` ni `/arch`; `/fp:precise` en MSVC; sumas compensadas; semillas explícitas
+  (D-015). Ningún estado compartido entre POI en el núcleo.
+- Tras cambiar C++, repetir `python -m pip install -e ".[dev]"` (D-022) y ejecutar `RDIC_REQUIRE_CORE=1 python -m pytest`.
+- Las campañas escriben en `salida/`; a git solo van los scripts y el resumen de `docs/validacion_etapa2.md`, con
+  commit, semillas y versión de cada cifra.
+- Los datos (Challenge, imágenes reales) no entran en git.
+- Commits pequeños que citan el `T-NN`. Cambios de API en `api.md` §8; decisiones como entradas nuevas en
+  `decisiones.md` (nunca se borra una entrada).
+- richelieu_calibration no se edita desde este repositorio (D-017). OpenCorr y DICe no son dependencia (D-001).
+- Al terminar cada tarea, informar con claridad de qué se ha probado (con la salida de los comandos) y qué no.
+
+## 10. Registro de ejecución
+
+Una fila por tarea terminada o por evidencia de una condición de salida, la más reciente arriba.
+
+| Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
+| --- | --- | --- | --- | --- | --- |
+| 09-12-2026 | T-03 | C-2, C-9, C-10 (preparación) | — | Decisiones DE-1 a DE-8 aceptadas por el usuario y registradas como D-030 a D-037; diseño del núcleo 2D como D-038 (módulos, códigos de estado, rejilla anclada, ROI, valores por defecto provisionales). P-4 y P-7 resueltos. `convenciones.md` §6 (funciones de forma, estados, rejilla) y §9; `api.md` §9 con la API propuesta, marcada «no implementada». Sin cambios de código del paquete | Valores por defecto definitivos en T-10 y T-19 |
+| 09-12-2026 | T-02 | C-7, C-8 (preparación) | Linux (contenedor): Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, tifffile 2026.9.20, openpyxl 3.1.5, pytest 9.1.1, ruff 0.16.9; PC del usuario: lectura con PIL 12.3 | `validacion/datos.py` (lector y catálogo con verdad en la convención propia), `validacion/inventario_datasets.json` (267 TIFF), `src/tests/test_validation_data.py` (18 tests, marcador `data`) y `docs/validacion_etapa2.md` §1. Con los datos completos: `18 passed`; sin datos: `18 skipped`. Toda la suite en el contenedor (sin extensión ni h5py): `77 passed, 23 skipped`, sin errores por `--strict-markers`. `ruff check src examples validacion`: sin avisos. Dos errores introducidos a propósito (signo de v en la muestra 1, centro de rotación 255,5) hacen fallar sus tests. Inventario con tifffile = inventario con PIL en las 267 imágenes. Hallazgos: todas las imágenes de 8 bit; signos (TexGen con y hacia arriba, muestra 16 hacia −x), escalón de la 3b en y, rotaciones de −k° alrededor de (256, 256), muestra 14 con 2049 columnas, muestra 12 de paleta, carpetas Star5 y Star6 intercambiadas en `Results/`, verdad del 2.0 sin fase documentada. Lista cerrada para R-U: 3, 6 y 16 (D-031). `pyproject.toml`: marcadores `data` y `slow`, `--strict-markers`, `openpyxl` en `dev`; `ci.yml`: `ruff` también en `validacion` | Windows y CI no probados (`RDIC_REQUIRE_CORE=1 pytest -ra` con los datos en el PC; el próximo push ejecuta la CI). Verdad del 2.0 provisional (T-23) |
+| 09-12-2026 | T-01 | C-10 | — | `api.md` §0 (tests, extensión en Linux, `.rdic.h5`, CI y Windows al día), §6 (CMake ≥ 4.2, D-022; extra `dev`) y §7 (pendientes de la etapa 1 resueltos); `convenciones.md` §8 (CI 3.10–3.13); `instrucciones_proyecto.md` (radianes en el generador, D-026; etapa 2 en curso); `CLAUDE.md` (estructura con `validacion/`, `datasets/`, `plan_etapa2.md` y `validacion_etapa2.md`; datos y marcador `data`; estado). `grep -rn "excepción abierta" docs CLAUDE.md` solo la encuentra citada en `plan_etapa1.md` y en este plan | **[usuario]** El panel de instrucciones del Proyecto en claude.ai sigue diciendo «excepción abierta: el generador sintético usa grados» y «Siguiente: etapa 2»; copiar la línea de `instrucciones_proyecto.md` |
+| 09-12-2026 | — | — | — | Revisión del plan tras leer `render.py` y `speckle.py`. Añadidos: T-29 y E-14 (error del propio generador, A-8); avisos A-7 (R-E1 exige en la práctica σ_u ≈ 0,01 px) y A-9 (límite de 64 KB de los atributos HDF5); correspondencia entre las casillas del Plan y las tareas; rejilla anclada y tratamiento de la ROI (A.6); convención lagrangiana o euleriana de la verdad del Challenge (T-02); test de simetría A→B / B→A (T-08); series con `initial` = resultado anterior (T-15); línea base para R-T3 (T-19); estiramientos de 10–20 % como información (T-20); MIG con la definición de la literatura (T-17); `ruff` también en `validacion/`; marcadores de pytest registrados; tests C++ sin framework externo (DE-4). Corregidos: candidatos de C-7 (3 y 6; fuera la 5, la 3b y la 16), norma de parada con los términos cruzados, P-7 (`to_dict` ya guarda los arrays) y esfuerzo (≈ 10–13 semanas). Ninguna tarea ejecutada | Todo; primero DE-1 a DE-8 |
+| 09-12-2026 | — | — | — | Creado este documento a partir del Plan, `decisiones.md` (D-001 a D-029, P-1 a P-11), la Etapa 0, `api.md`, `convenciones.md`, `formato_proyecto.md`, el código 0.2.0 y la Guía de iDICs. Ninguna tarea ejecutada | Todo; primero DE-1 a DE-8 |
+
+---
+
+## Anexo A — Especificación técnica de referencia
+
+Orientativa: T-03 la confirma o la corrige antes de escribir código, y los cambios se registran aquí y en
+`decisiones.md`.
+
+### A.1 Coordenadas y cinemática
+- Imagen: `x` = columna, `y` = fila; el centro del píxel `(r, c)` está en `(x = c, y = r)` (D-016).
+- Lagrangiana: el POI de referencia `X_c` (entero en la rejilla; no entero admitido) y el desplazamiento de un punto del subset `X_c + Δ` es `d(Δ; p)`, con `x = X_c + Δ + d(Δ; p)` en la imagen deformada.
+- `d_x = u + ux·Δx + uy·Δy + ½·uxx·Δx² + ½·uyy·Δy² + uxy·Δx·Δy`; `d_y` igual con `v`. Primer orden: los seis primeros términos.
+- Orden de `p`: `(u, v, ux, uy, vx, vy, uxx, uyy, vxx, vyy, uxy, vxy)` (DE-3).
+
+### A.2 B-spline con prefiltrado
+- Coeficientes por prefiltrado recursivo separable (causal y anticausal) en filas y en columnas. Polos: cúbica `z = √3 − 2`; quíntica `z₁ ≈ −0,430575347099973` y `z₂ ≈ −0,0430962882032647`. Ganancia `Π (1 − z)(1 − 1/z)`.
+- Borde en espejo de muestra entera (`d c b | a b c d | c b a`), como `mode="mirror"` de SciPy.
+- Inicialización causal truncada en `K = ⌈ln(1e-16)/ln|z|⌉` términos (o la longitud de la señal, si es menor), igual en NumPy y en C++, para que coincidan.
+- Evaluación: `f(x, y) = Σ c[i, j] β⁽ⁿ⁾(x − j) β⁽ⁿ⁾(y − i)` con soporte de `n + 1` muestras por eje; gradiente con la derivada de `β⁽ⁿ⁾`.
+- El espejo es solo un recurso del prefiltro: un POI cuya huella deformada, más el soporte, salga de la imagen se marca con `status = 3`; no se extrapola.
+
+### A.3 IC-GN con ZNSSD
+- Una vez por POI: muestras `f_i` y gradientes `∇f_i` de la referencia en `X_c + Δ_i` (B-spline); `J_i = ∇f_iᵀ·∂W/∂p` en `p = 0`. Primer orden: `(fx, fy, fx·Δx, fx·Δy, fy·Δx, fy·Δy)`. El segundo orden añade `(½fx·Δx², ½fx·Δy², ½fy·Δx², ½fy·Δy², fx·Δx·Δy, fy·Δx·Δy)`. Hessiana `H = Σ J_iᵀ J_i`.
+- En cada iteración: `g_i = G(X_c + W(Δ_i; p))`; medias y normas `f̄, Δf, ḡ, Δg`; residuo `r_i = (f_i − f̄) − (Δf/Δg)·(g_i − ḡ)`; `Δp = −H⁻¹ Σ J_iᵀ r_i`; actualización `W(p) ← W(p) ∘ W(Δp)⁻¹` (A.4). El signo se comprueba con los tests de convergencia de T-08.
+- ZNSSD final = `Σ (f̃_i − g̃_i)²` con `f̃`, `g̃` centradas y normalizadas: en [0, 4], igual a `2(1 − ZNCC)`, coherente con `core.znssd`.
+- Sumas con compensación (D-015). Cholesky propio; Hessiana singular si un pivote es ≤ 1e-12 veces el mayor (provisional).
+
+### A.4 Composición del warp
+- Primer orden, exacta: matriz `[[1 + ux, uy, u]; [vx, 1 + vy, v]; [0, 0, 1]]`; `W(p)·W(Δp)⁻¹`.
+- Segundo orden: representación matricial de 6 × 6 sobre `(Δx², Δx·Δy, Δy², Δx, Δy, 1)`, que **trunca** en segundo orden: la composición exacta de dos polinomios de segundo grado es de cuarto grado. Es la aproximación habitual del IC-GN de segundo orden; T-07 mide su error y T-08 comprueba, con el oráculo FA-GN, que no desplaza la solución.
+
+### A.5 Convergencia
+- Norma de parada: `‖Δp‖ = √(Δu² + Δv² + Σ(M·Δ∂₁)² + Σ(M²/2·Δ∂₂)² + Σ(M²·Δ∂ₓᵧ)²)`, con `M = (L − 1)/2`, `∂₁` las cuatro primeras derivadas, `∂₂` las cuatro segundas puras (con el ½ de DE-3) y `∂ₓᵧ` las dos cruzadas. Es el cambio de desplazamiento en el borde del subset, en px. Los mismos factores escalan los parámetros para la comparación C++–NumPy de T-09.
+- Por defecto (provisional; los fija T-10): `tol = 1e-4` px, `max_iter = 20`. Divergencia: `‖p − p₀‖` mayor que `L` px o valores no finitos.
+
+### A.6 Estimación inicial y propagación
+- **FFT:** plantilla de `t × t` px alrededor de la semilla y ventana de búsqueda `(t + 2R) × (t + 2R)`; numerador por correlación cruzada con `scipy.fft` de la plantilla centrada; normalización local con imágenes integrales de la ventana (suma y suma de cuadrados); máximo entero, refinamiento parabólico opcional y razón entre el primer y el segundo máximo como medida de calidad.
+- **Características:** si la razón de máximos no basta o el IC-GN de la semilla no converge, SIFT con prueba de razón, `estimateAffine2D` con RANSAC y semilla fija; la afín se traduce a `p` en el centro de la semilla.
+- **Semillas:** por defecto, la del POI con mayor `Σ|∇f|²` del subset (SSSIG) en la componente conexa mayor de la ROI; una por componente conexa no alcanzada.
+- **Rejilla:** POI en `x = x₀ + i·s`, `y = y₀ + j·s`, con `(x₀, y₀)` parámetro y, por defecto, múltiplos del paso desde el píxel (0, 0). Así dos correlaciones con el mismo paso comparten puntos, y lo mismo las dos cámaras en la etapa 4. `(x₀, y₀)` se guarda en `parameters`.
+- **ROI y subsets:** la máscara decide qué POI se calculan (el centro dentro de la máscara y todo el subset dentro de la imagen). En esta etapa el subset usa **todos** sus píxeles, aunque alguno quede fuera de la máscara; recortar subsets en bordes y grietas es de la etapa 6. Se documenta en `api.md` porque afecta a los puntos próximos al borde de la probeta.
+- **Propagación:** montículo mínimo por ZNSSD con desempate por índice de rejilla (fila, columna); cada POI se evalúa una sola vez; vecinos a 4; valor inicial del vecino = `d(Δ_vecino; p_padre)` y sus derivadas (no una copia de `p`); umbral de aceptación por ZNCC (provisional 0,8; lo fija T-19 o T-22 con datos); los POI rechazados no propagan.
+
+### A.7 Códigos de estado
+`0` convergido · `1` sin converger en `max_iter` · `2` Hessiana singular · `3` fuera de la imagen · `4` subset
+constante · `5` ZNCC por debajo del umbral · `6` no alcanzado o fuera de la ROI · `7` divergencia o valores no
+finitos. Con estado distinto de 0, `p = NaN`.
+
+### A.8 Resultados en `.rdic.h5` 0.2
+`/results/dic2d_NNN/` con atributos `kind`, `parameters`, `inputs` y `provenance` (como en 0.1) y los datasets
+`x`, `y` `(N,)` `float64`; `p` `(N, 6|12)` `float64`; `znssd` `(N,)` `float64`; `iterations` `(N,)` `int16`;
+`status` `(N,)` `uint8`; `sigma_formal` `(N, 6|12)` `float64`; `grid_shape` (atributo) para reconstruir la
+rejilla. Compresión gzip con shuffle, como las imágenes. Patrón de speckle en `/ground_truth/pattern/` (`centers`,
+`sigmas`, `amplitudes` y atributos del dominio y las intensidades).
+
+### A.9 Estructura y API propuestas
+- Python: paquete `src/richelieu_dic/dic2d/` con `interpolation.py`, `shape.py`, `icgn.py`, `initial.py`, `propagation.py`, `strain.py` (sin exportar), `quality.py` y `__init__.py`. Es API lo que exporta `__init__` (D-027).
+- `correlate(ref, cur, roi=None, *, subset=25, step=8, order=1, interpolant=<T-19>, seeds=None, initial=None, zncc_min=<T-19>, tol=<T-10>, max_iter=<T-10>) -> Dic2DResult`.
+- `Dic2DResult`: `x`, `y`, `p`, `znssd`, `iterations`, `status`, `sigma_formal`, `grid_shape`, `parameters`, `u`/`v` como vistas de `p`, `to_project(project, inputs)`.
+- `vsg(subset, step, window) = (window − 1)·step + subset`.
+- C++: cabeceras `rdic/bspline.hpp`, `rdic/shape.hpp`, `rdic/icgn.hpp`, `rdic/propagation.hpp`; funciones puras sobre punteros y tamaños, como `core.hpp`; los bindings solo validan y adaptan.
+
+### A.10 Incertidumbre formal y teoría de la resolución
+- `sigma_formal = √diag(s²·H⁻¹)`, con `s² = Σ r_i² / (n − n_p)` en niveles de gris² (residuo final escalado). Incluye el ruido y el error de modelo, pero no el sesgo de interpolación: **no es la incertidumbre total** (R-E8 completo es de etapas posteriores). E-1 compara `sigma_formal` con la σ medida y registra la razón.
+- Resolución: con imagen sin ruido, el IC-GN con ZNSSD devuelve aproximadamente la proyección por mínimos cuadrados del desplazamiento verdadero sobre la función de forma en el subset (Reu et al., 2022, apéndice; filtro de tipo Savitzky-Golay). La razón de amplitudes teórica se calcula numéricamente con esa proyección, con pesos uniformes.
+
+## Anexo B — Campañas de validación
+
+| ID | Qué mide | Datos | Parámetros | Métrica | Criterio | Tarea |
+| --- | --- | --- | --- | --- | --- | --- |
+| E-1 | Ruido estático (R-U1) | ≥ 20 pares independientes de 512 × 512 px sin deformación; patrón y ruido distintos en cada par | Referencia. Información: ruido ×0,5 y ×2; motas de 3 y 5 px; subsets de 21, 31 y 41 | σ_u, σ_v (espacial por par y su media cuadrática), media, `sigma_formal`/σ | σ ≤ 0,02 px (DE-6) | T-19 |
+| E-2 | Sesgo subpíxel (R-U3) | Traslación `(s, 0)` y `(0, s)`, `s = 0…1` px en pasos de 0,05; ≥ 10 patrones; con y sin ruido | Referencia. Información: cúbica y quíntica × órdenes 1 y 2 × subsets 15–41 × motas 3–5 | Sesgo y σ frente a `s` | `max_s(abs(b̂) + 2·u) ≤ 0,01` px | T-19 |
+| E-3 | Ruido de deformación (R-E1, R-E2, R-E6) | Pares de E-1 | 25/8/7 × 7 (VSG 73) y 21/4/5 × 5 (VSG 37) | σ de `∂u/∂X`, `∂v/∂Y`, `∂u/∂Y + ∂v/∂X` en µε | ≤ 200 y ≤ 500 µε | T-20 |
+| E-4 | Deformación homogénea y rotación | `Affine.from_strain`: `exx ∈ {0,05; 0,1; 0,2; 0,5; 1; 2; 5} %`, `eyy = −0,33·exx`; rotación de 0, 1, 2, 5 y 10° | Órdenes 1 y 2 | Sesgo y σ de `u`, `v` y `H` frente a la verdad en cada POI | Sesgo de `H` ≤ 100 µε; de `u`, `v` ≤ 0,01 px | T-20 |
+| E-5 | Campo cuadrático | `Quadratic` con segundas derivadas de 1e-5 a 1e-3 px/px² | Órdenes 1 y 2 | Sesgo de `u`, `H` y segundas derivadas | El orden 2 cumple E-4; el 1, información | T-20 |
+| E-6 | Resolución espacial | `Sinusoidal`, 0,1 px, λ = 10–150 px | Órdenes 1 y 2; subsets 15–41 | Razón de amplitudes frente a la teoría (A.10) | ±0,03 para λ ≥ 1,5·L | T-21 |
+| E-7 | DIC Challenge 1.0 | Conjuntos con verdad (T-02) | Referencia y la de las pautas | Sesgo, σ, mapas | C-7 y DE-1 | T-22, T-24 |
+| E-8 | DIC Challenge 2.0 | Estrella y periodo creciente | Referencia y fina | Resolución espacial y MEI según el artículo | C-8 y DE-1 | T-23, T-24 |
+| E-9 | MIG frente a ruido | Sintéticas de E-1 variando patrón; Challenge experimental; reales (T-26) | Referencia | `σ_u` frente a `σ_ruido/MIG` | Umbral de R-S5 | T-17 |
+| E-10 | Parada y radio de convergencia | Pares sintéticos | `tol`, error inicial, subset, orden | Efecto sobre σ y sesgo; % convergido | Valores por defecto | T-10 |
+| E-11 | Error de interpolación | Traslaciones sin ruido, motas 3–5 px | Cúbica y quíntica | RMS relativo | Información | T-06 |
+| E-12 | Tiempos | 4504 × 4504 px | Referencia, órdenes, interpolantes | µs por POI, s por imagen, memoria | Información | T-27 |
+| E-13 | Movimiento rígido con estimación automática | Traslaciones de hasta ¼ del campo, rotaciones de hasta ±10° y combinaciones; 50 realizaciones. El margen por defecto del patrón (25 % del lado mayor + 10 px) basta; si no, el render lanza `ValueError` | Referencia | % de semillas correctas y de POI válidos, error | C-3 | T-11, T-12 |
+| E-14 | Error del propio generador | Irradiancias con `supersample` 5, 9 y 15; traslación 0–1 px y una afín | Referencia | Diferencia de las curvas de sesgo y de gradiente | ≤ 0,001 px y ≤ 10 µε | T-29 |
+
+## Anexo C — Datos y fuentes
+
+### C.1 DIC Challenge 1.0 (2D)
+Según la tabla 1 del artículo de 2018 (que coincide con el resumen SAND2018-2001C, OSTI 1498434): 19 conjuntos.
+Contrastada con los ficheros en T-02: el detalle, con tamaños, verdad en la convención propia y discrepancias, está
+en `validacion_etapa2.md` §1.3 y §1.9.
+
+| Muestra | Descripción | Método | Contraste | Ruido σ (GL) | Movimiento | Imágenes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1, 2 | Traslación X, Y | TexGen | Variable; 0–50 | 1,5; 8 | X = Y = 0,05 px | 20 |
+| 3 | Traslación X, Y | FFT | 0–200 | 1,5 | X = Y = 0,1 px | 10 |
+| 3b | Escalón | FFT | 0–200 | 1,5 | 0,05 a 0,5 px | 5 |
+| 4, 5 | Traslación X, Y | FFT | 0–50; variable | 8; 1,5 | X = Y = 0,1 px | 10 |
+| 6, 7 | Agrupación de píxeles (cámara Prosilica) | Binning | 0–200; 0–50 | 0,26; 0,66 | X = Y = 0,1 px | 10 |
+| 8, 9 | Rotación | TexGen; FFT | 0–100 | 2 | 0° a 10° en pasos de 1°, alrededor de (256, 256) | 10 |
+| 10, 11 | Gradiente de deformación | TexGen | 0–200; 60–130 | 2 | Sinusoide | 10 |
+| 11b | Gradiente de deformación | FFT | 0–200 | 1,5 | Triangular, 0,01 a 1 | 6 |
+| 12, 13 | Placa con agujero; soldadura | Experimental | Bueno; malo | Bajo | Sin verdad de referencia | 12; 52 |
+| 14 | Deformación variable | FFT | 0–200 | 5 | Desplazamiento y gradientes conocidos | 4 |
+| 15 | Deformación variable | TexGen | 80–180 | 2 | Desplazamiento y gradientes conocidos | 9 |
+| 16 | Movimiento rígido | Experimental | 0–254 | 0,26 | ≈ 0,1 px por paso; posiciones del encoder (±0,00084 px) | 11 |
+| 17 | Interpolante | Experimental | — | — | — | — |
+
+Las muestras 14 y 15 son las que se usaron para comparar 12 códigos (9 participantes) en Reu et al. (2018). Las
+imágenes generadas por desplazamiento con FFT o por interpolación tienen su propio error, distinto del de un
+render analítico como el de D-014; por eso el criterio principal de R-U1 y R-U3 son las sintéticas propias (C-4) y
+el Challenge es contraste (C-7).
+
+### C.2 DIC Challenge 2.0 (2D)
+Pensado para medir la resolución espacial en una sola imagen. Seis conjuntos (Star 1 a 6, de 501 × 2000 o
+501 × 4000 px, modelo booleano, 8 bit): desplazamiento vertical de ±0,5 px o deformación `ε_yy` de ±5 %, con
+periodo creciente de 10 a 150 px (o a 300 px) a lo largo de x, con y sin ruido. Detalle en
+`validacion_etapa2.md` §1.4. Define la resolución espacial de forma unívoca y un indicador de eficiencia metrológica
+(MEI); la solución esperada de un código SSD es la proyección del desplazamiento verdadero sobre su función de
+forma. Las definiciones, tomadas del artículo: resolución espacial = periodo en el que la amplitud de la fila central
+se atenúa un 10 %, según un ajuste polinómico de orden 12; ruido = σ de la fila central de la imagen sin
+deformar con ruido; MEI = `n·ℓ₁₀%` (desplazamiento) y `n·ℓ₁₀%²` (deformación).
+
+### C.3 Recomendaciones de la Guía de iDICs usadas aquí
+- Suelo de ruido típico en el plano, ≈ 0,01 px, en un entorno controlado con un patrón adecuado (consejo 5.8); coincide con el objetivo de R-U1.
+- Subset mínimo práctico de 21 × 21 px (recomendación 5.1); paso de un tercio a la mitad del subset (§5.2.8).
+- Formas de orden superior: más exactitud y más ruido (§5.2.4, consejo 5.7).
+- El ruido se calcula con los mismos parámetros que el ensayo (§5.4.3.1); el sesgo puede no detectarse aunque exista (§5.4.4).
+
+### C.4 Referencias
+Comprobadas (DOI o fuente consultados al redactar este plan):
+- P. L. Reu et al., «DIC Challenge: Developing Images and Guidelines for Evaluating Accuracy and Resolution of 2D Analyses», *Exp. Mech.* 58, 1067–1099 (2018), doi:10.1007/s11340-017-0349-0.
+- P. L. Reu et al., «DIC Challenge 2.0: Developing Images and Guidelines for Evaluating Accuracy and Resolution of 2D Analyses», *Exp. Mech.* 62, 639–654 (2022), doi:10.1007/s11340-021-00806-6.
+- iDICs, *A Good Practices Guide for Digital Image Correlation*, 2.ª ed. (`GPG_Ed2_251104.pdf`), con sus referencias [77] (ruido y sesgo de interpolación), [78] (prefiltrado gaussiano), [86] y [87] (sesgo inducido por el patrón).
+- Resumen SAND2018-2001C, tabla de conjuntos del Challenge 1.0 (OSTI 1498434).
+
+De memoria, para comprobar antes de citarlas en el código o en la documentación:
+- S. Baker, I. Matthews, «Lucas-Kanade 20 Years On: A Unifying Framework», *IJCV* 56 (2004): formulación compuesta inversa.
+- B. Pan, K. Li, W. Tong, «Fast, robust and accurate digital image correlation calculation without redundant computations», *Exp. Mech.* 53 (2013): IC-GN con ZNSSD.
+- B. Pan, «Reliability-guided digital image correlation for image deformation measurement», *Appl. Opt.* 48 (2009): propagación.
+- Y. Gao et al., *Opt. Lasers Eng.* 65 (2015): IC-GN con función de forma de segundo orden.
+- M. Unser, «Splines: A perfect fit for signal and image processing», *IEEE Signal Process. Mag.* 16 (1999): prefiltrado B-spline.
+- H. W. Schreier, M. A. Sutton, «Systematic errors in digital image correlation due to undermatched subset shape functions», *Exp. Mech.* 42 (2002).
+- B. Pan, Z. Lu, H. Xie, «Mean intensity gradient: An effective global parameter for quality assessment of the speckle patterns used in digital image correlation», *Opt. Lasers Eng.* 48 (2010): definición del MIG (T-17).

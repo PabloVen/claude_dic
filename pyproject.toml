@@ -18,7 +18,7 @@ dependencies = [
 
 [project.optional-dependencies]
 test = ["pytest>=7.4"]
-dev = ["pytest>=7.4", "matplotlib>=3.7", "ruff>=0.4"]
+dev = ["pytest>=7.4", "matplotlib>=3.7", "ruff>=0.4", "openpyxl>=3.1"]  # openpyxl: verdad del DIC Challenge (validacion/)
 
 [tool.scikit-build]
 minimum-version = "0.10"
@@ -33,7 +33,11 @@ RDIC_BUILD_TESTS = "OFF"
 
 [tool.pytest.ini_options]
 testpaths = ["src/tests"]
-addopts = "-ra"
+addopts = "-ra --strict-markers"
+markers = [
+    "data: necesita los datos del DIC Challenge (datasets/ o RDIC_DATASETS); se omite si no están",
+    "slow: campaña larga; fuera del job principal de la CI",
+]
 
 [tool.ruff]
 line-length = 110

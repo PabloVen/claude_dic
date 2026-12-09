@@ -1,6 +1,6 @@
 # API pública de richelieu_dic
 
-**Versión documentada:** 0.2.0 (código del repositorio, leído completo) · **Fecha:** 2026-12-08 · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Versión documentada:** 0.2.0 (código del repositorio, leído completo) · **Fecha:** 2026-12-09 (§0, §6 y §7 al día; §9, API propuesta de la etapa 2) · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia de solo lectura (2026-12-07; versión 2.4.1, con la 2.5.0 en desarrollo) está en el Contexto (`richelieu calibration api.md`) y no se edita aquí. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
@@ -10,13 +10,13 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Test C++ (`cpp/tests/test_core.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK |
-| Tests Python | `pytest`: **36 pasan y 4 se omiten**, en Linux con Python 3.13, NumPy 2.5, SciPy 1.18 y tifffile, usando el árbol de fuentes sin instalar. Los 4 omitidos: 2 comparan C++ con la referencia NumPy (no había extensión compilada) y 2 prueban el proyecto HDF5 (no había h5py). En Windows (2026-12-08, T-03), con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1`: **45 pasan, 0 omitidos** (los 40 anteriores más 5 del modo estricto) |
+| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos; Windows **no probado** |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
-| Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0`. Linux **no probado** |
-| Lectura y escritura de `.rdic.h5` | **No probado** (sin h5py). Solo lectura del código |
-| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde (2026-12-08, run #7, commit `77e0da1`): C++ y Python en Ubuntu y Windows, Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, 79 tests sin omitidos en cada job, `ruff` sin avisos |
-| Windows, Visual Studio 2026 (D-021), `/fp:precise` | Núcleo C++ y `ctest` compilados con `/W4 /permissive- /fp:precise` (T-01). Extensión y tests Python **no probados** |
+| Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0` (`0.2.0` tras T-15). Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
+| Lectura y escritura de `.rdic.h5` | h5py 3.16 / HDF5 2.0.0 en Windows (T-05 a T-09) y en la CI: ida y vuelta, `append_frames` atómico, `new_result`, serie sintética completa, reproducibilidad bit a bit |
+| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde (2026-12-08, run #8, commit `4eee884`): C++ y Python en Ubuntu y Windows, Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, 82 tests sin omitidos en cada job, `ruff` sin avisos. Desde 2026-12-09 `ruff` revisa también `validacion/` (sin ejecutar en la CI todavía) |
+| Windows, Visual Studio 2026 (D-021), `/fp:precise` | Núcleo C++, `ctest`, extensión y tests Python con `/W4 /permissive- /fp:precise` (T-01 a T-03, T-15; D-021, D-022) |
 
 ## 1. Qué cuenta como API pública (D-027)
 
@@ -178,20 +178,19 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 
 ## 6. Compilación y entrega
 
-- `pip install -e ".[dev]"` compila la extensión (scikit-build-core, pybind11, CMake ≥ 3.20). Dependencias en `pyproject.toml`: NumPy, SciPy, h5py y tifffile; Python ≥ 3.10.
+- `pip install -e ".[dev]"` compila la extensión (scikit-build-core, pybind11, CMake ≥ 4.2; si el del sistema es más antiguo, scikit-build-core instala uno en el entorno de compilación, D-022). Hay que repetirlo tras cambiar C++. Dependencias en `pyproject.toml`: NumPy, SciPy, h5py y tifffile; Python ≥ 3.10. El extra `dev` añade pytest, matplotlib, ruff y openpyxl (este último para la verdad del DIC Challenge en `validacion/`, D-033).
 - Solo el núcleo C++: `cmake -S . -B build/cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build`, `ctest`.
 - Opciones de CMake: `RDIC_BUILD_PYTHON` (ON), `RDIC_BUILD_TESTS` (ON; `pyproject.toml` lo pone en OFF).
 - Reproducibilidad: `/fp:precise` en MSVC y `-fno-fast-math` en los demás; sin `-march=native`.
 
 ## 7. Pendiente en la API
 
-1. Compilar la extensión y ejecutar los 40 tests completos en Windows; probar `Project` con h5py.
-2. Primera ejecución de la CI.
-3. Confirmar la definición de «API pública» (sección 1).
-4. Lector del `.npz` de la calibración (con `format_version`) y, cuando exista, de su covarianza (sección 5).
-5. Guardar el patrón de speckle (o todos sus parámetros) con la verdad de referencia.
-6. Comprobar el desajuste de longitudes en `append_frames` (sección 4.2).
-7. Funciones de la etapa 2 y siguientes (IC-GN, interpolación, estéreo, deformaciones): sin implementar.
+Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests en Windows, CI, definición de API pública (D-027) y `append_frames` (D-024).
+
+1. Funciones de la etapa 2 (interpolación, funciones de forma, IC-GN, estimación inicial, propagación, MIG): sin implementar; API propuesta en la sección 9 (D-038).
+2. Guardar el patrón de speckle completo con la verdad de referencia y resultados 2D en `.rdic.h5` 0.2 (D-034; T-13 y T-14).
+3. Lector del `.npz` de la calibración (con `format_version`) y, cuando exista, de su covarianza (sección 5; etapa 3).
+4. Funciones de las etapas 4 y siguientes (estéreo, deformaciones): sin implementar.
 
 ## 8. Registro de cambios de API
 
@@ -205,3 +204,58 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 | 2026-12-08 | 0.2.0 | `Project.append_frames` (D-024): `timestamps` debe tener forma `(N,)` y ser convertible a `float64`, y `frames` 2 o 3 dimensiones; si no, `ValueError` antes de escribir nada. Antes un escalar se repetía en todas las imágenes y una longitud errónea dejaba el fichero incoherente (sección 4.2) |
 | 2026-12-08 | 0.2.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
 | 2026-12-07 | 0.1.0 | Sin cambios de código. Sección 5 actualizada con la calibración 2.4.1: claves `format_version`, `image_set_sha256` y `richelieu_version`, `.rcproj` y limitaciones vigentes (D-020) |
+
+## 9. API propuesta de la etapa 2 (no implementada)
+
+Diseño de D-038 y del Anexo A de `docs/plan_etapa2.md`. **Nada de esta sección existe todavía en el código**:
+cuando se implemente, pasa a las secciones 2 a 4 y se anota en la 8. Los valores por defecto son provisionales
+hasta T-10 y T-19.
+
+### 9.1 `richelieu_dic.dic2d`
+
+```python
+correlate(ref, cur, roi=None, *, subset=25, step=8, order=1, interpolant=<T-19>, seeds=None,
+          initial=None, zncc_min=0.8, tol=1e-4, max_iter=20, grid_origin=None) -> Dic2DResult
+vsg(subset, step, window) -> int          # (window − 1)·step + subset; vsg(25, 8, 7) == 73
+mig(image, roi=None) -> float              # gradiente medio de intensidad, DN/px (T-17)
+```
+
+- `ref`, `cur`: imágenes 2D `uint8`, `uint16`, `float32` o `float64`; se convierten a `float64` sin reescalar.
+- `roi`: máscara booleana de la forma de la imagen. Decide qué puntos se calculan; el subset usa todos sus
+  píxeles (D-038).
+- `order`: 1 (6 parámetros) o 2 (12). Orden de `p` según D-032:
+  `(u, v, ux, uy, vx, vy, uxx, uyy, vxx, vyy, uxy, vxy)`.
+- `seeds`: puntos semilla `(x, y)` o `None` (automático). `initial`: `None` o el `Dic2DResult` del estado
+  anterior de una serie (solo da los valores iniciales; la referencia no cambia).
+- `grid_origin`: `(x₀, y₀)`; por defecto, múltiplos del paso desde el píxel (0, 0).
+
+`Dic2DResult`: `x`, `y` `(N,)`; `p` `(N, 6|12)`; `u`, `v` (vistas de `p`); `znssd` `(N,)`; `iterations` `(N,)`;
+`status` `(N,)` `uint8`; `sigma_formal` `(N, 6|12)`; `grid_shape`; `parameters` (todos los parámetros con su
+valor efectivo); `to_project(project, inputs)`.
+
+Códigos de estado: `0` convergido · `1` sin converger en `max_iter` · `2` Hessiana singular · `3` fuera de la
+imagen · `4` subset constante · `5` ZNCC bajo el umbral · `6` no alcanzado o fuera de la ROI · `7` divergencia o
+valores no finitos. Con estado distinto de 0, `p = NaN`.
+
+Funciones de referencia (`_ref`, también API como contrato de test): `bspline_prefilter_ref`,
+`bspline_value_ref`, `bspline_value_grad_ref`, `icgn_ref` y las de `shape`. Su firma exacta se fija al
+implementarlas (T-04, T-07, T-08).
+
+### 9.2 Núcleo C++
+
+Cabeceras `rdic/bspline.hpp` (clase `BSplineImage`, evaluación `const` y segura entre hilos), `rdic/shape.hpp`,
+`rdic/icgn.hpp` (`icgn` para un punto, `icgn_batch` para un lote, sin estado compartido) y
+`rdic/propagation.hpp`. Funciones puras sobre punteros y tamaños, como `core.hpp`; los bindings solo validan y
+adaptan, y liberan el GIL.
+
+### 9.3 Generador sintético
+
+- `Quadratic`: desplazamiento polinómico de segundo orden con los coeficientes de D-032; mismos métodos que las
+  demás deformaciones y soporte en `deformation_from_dict`.
+- `SpecklePattern.from_dict(d)`: acepta las listas de `to_dict` o arrays.
+
+### 9.4 Formato `.rdic.h5` 0.2 (D-034)
+
+`/results/dic2d_NNN/` con datasets `x`, `y`, `p`, `znssd`, `iterations`, `status` y `sigma_formal` y el atributo
+`grid_shape`; patrón de speckle en `/ground_truth/pattern/` (`centers`, `sigmas`, `amplitudes`). Los ficheros 0.1
+se siguen abriendo.

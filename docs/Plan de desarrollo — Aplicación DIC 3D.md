@@ -31,7 +31,7 @@ Cambia el estado de cada etapa en la columna Estado; las tareas detalladas está
 | --- | --- | --- | --- | --- |
 | 0 | Especificación metrológica | 2–3 sem | Documento de requisitos con cifras objetivo | Completada |
 | 1 | Infraestructura y generador sintético | 3–4 sem | Compilación, tests y CI funcionando | Completada |
-| 2 | Núcleo de correlación 2D | 8–10 sem | DIC Challenge 2D a nivel de códigos publicados | Pendiente |
+| 2 | Núcleo de correlación 2D | 8–10 sem (≈ 10–13 según `plan_etapa2.md`) | DIC Challenge 2D a nivel de códigos publicados (concretado en C-1 a C-10, D-030) | En curso |
 | 3 | Calibración metrológica | 6–8 sem | Incertidumbre de parámetros y escala verificada | Pendiente |
 | 4 | Correlación estéreo y 3D | 8–10 sem | Stereo-DIC Challenge y traslación rígida superados | Pendiente |
 | 5 | Deformaciones y posprocesado | 5–6 sem | Deformación nula y homogénea recuperadas dentro del ruido | Pendiente |
@@ -64,6 +64,8 @@ Tareas detalladas y criterio de salida concretado (C-1 a C-7): `docs/plan_etapa1
 - [x] Generador de imágenes de speckle con deformación analítica y ruido controlado
 
 ### 2. Núcleo de correlación 2D
+
+Tareas detalladas (T-01 a T-29) y criterio de salida concretado (C-1 a C-10): `docs/plan_etapa2.md`.
 
 - [ ] Criterio ZNSSD
 - [ ] IC-GN con funciones de forma de primer y segundo orden
@@ -160,6 +162,8 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 09-12-2026 | 2 | **Etapa 2 en curso: T-01 a T-03 hechas.** T-01: documentación heredada de la etapa 1 al día (`api.md` §0, §6 y §7; `convenciones.md` §8; `instrucciones_proyecto.md`; `CLAUDE.md`). T-02: DIC Challenge 2D 1.0 y 2.0 en `datasets/` (fuera de git), inventario de 267 imágenes (todas de 8 bit) en `validacion/inventario_datasets.json`, lector con la verdad de referencia en la convención propia (`validacion/datos.py`) y 18 tests con el marcador `data` (pasan en Linux con los datos; Windows y CI sin probar). Hallazgos en `docs/validacion_etapa2.md` §1: signos de TexGen y de la mesa, escalón en y de la 3b, centro de rotación (256, 256), anchuras distintas en la muestra 14 y resultados por código del 2.0 disponibles. T-03: decisiones D-030 a D-038 (criterio frente a los códigos publicados, datos, funciones de forma, dependencias, formato 0.2, regla k = 2, versión 0.3.0, T-26 sí, diseño del núcleo 2D); P-4 y P-7 resueltos; API propuesta en `api.md` §9. Sin código del paquete. Ninguna casilla de la etapa 2 se marca todavía |
+| 09-12-2026 | 2 | Creado y revisado `docs/plan_etapa2.md`: tareas T-01 a T-29 (la T-29 verifica el error del propio generador sintético antes de las campañas), criterio de salida concretado en C-1 a C-10 (interpolación, IC-GN, estimación inicial y propagación, R-U1/R-U3, R-E1/R-E2/R-E6, R-S5, DIC Challenge 1.0 y 2.0, R-D4/R-D5, CI y documentación), decisiones previas DE-1 a DE-8 y avisos A-1 a A-9 (entre ellos: R-E1 exige en la práctica σ_u ≈ 0,01 px; «a nivel de códigos publicados» no es medible sin concretar, datos del Challenge en 8 bit frente a R-D1, umbral de R-S5 sin imágenes reales). Solo documentación |
 | 08-12-2026 | 1 y 2 | **Etapa 1 completada; versión 0.2.0.** Criterio de salida C-1 a C-7 cumplido con evidencia en `docs/plan_etapa1.md` §9: núcleo C++ con MSVC de VS 2026 (D-021) y CMake, 0 avisos, `ctest` OK; extensión pybind11 compilada (D-022); 82 tests pytest en Windows con `RDIC_REQUIRE_CORE=1` y 0 omitidos; CI en verde en Ubuntu y Windows con Python 3.10–3.13 (D-025); `Project` con h5py, `append_frames` atómico (D-024) y `new_result` sin colisiones; serie sintética completa en `.rdic.h5`; R-D5 con doble ejecución en procesos distintos. Decisiones D-021 a D-029; P-1, P-6 y P-10 resueltos. Cambios de API: `append_frames`, `new_result` y ángulos en radianes en `synthetic` (incompatible, D-026). La etapa 2 pasa de «En curso» a «Pendiente»: ZNSSD existe en NumPy y C++ y coincide con `rel = 1e-12`, pero ninguna tarea de la etapa 2 está hecha. T-16 (opcional) no se ha hecho |
 | 07-12-2026 | 1 | Creado `docs/plan_etapa1.md`: tareas T-01 a T-16, criterio de salida concretado en C-1 a C-7 y decisiones previas DE-1 a DE-7. Solo documentación |
 | 07-12-2026 | 1 y 3 | Copias de la calibración actualizadas en el Contexto (2.4.1, con la 2.5.0 en desarrollo; ahora también `decisiones.md`). `docs/` actualizado: `api.md` §5 (claves `format_version`, `image_set_sha256` y `richelieu_version`; limitaciones vigentes), `convenciones.md`, `decisiones.md` (D-020 propuesta y P-11) y el Plan. Conflicto señalado con R-C2 (escala y referencias de longitud). Solo documentación: sin cambios de código ni ejecución de nada |

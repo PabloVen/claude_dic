@@ -1,6 +1,6 @@
 # Registro de decisiones de richelieu_dic
 
-**Fecha:** 2026-12-08 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Fecha:** 2026-12-09 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 Este documento recoge **por qué** el proyecto es como es. El **qué** está en otros documentos:
 
@@ -57,6 +57,15 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-027 | Definición de la API pública | 1 | Vigente |
 | D-028 | Repositorio remoto en GitHub, privado, rama `main` | 1 | Vigente |
 | D-029 | Versión 0.2.0 al cerrar la etapa 1 | 1 | Vigente |
+| D-030 | Criterio «a nivel de códigos publicados» del DIC Challenge | 2 | Vigente |
+| D-031 | Datos de validación del DIC Challenge e imágenes de 8 bit | 2 | Vigente |
+| D-032 | Funciones de forma y orden de los parámetros | 2 | Vigente (resuelve P-4) |
+| D-033 | Dependencias de la etapa 2 | 2 | Vigente |
+| D-034 | Formato `.rdic.h5` 0.2: resultados 2D y patrón de speckle | 2 | Vigente (resuelve P-7; sin implementar) |
+| D-035 | Regla «valor con su incertidumbre» (k = 2) y sesgo de deformación provisional | 2 | Vigente |
+| D-036 | Versión 0.3.0 al cerrar la etapa 2 | 2 | Vigente |
+| D-037 | Tareas opcionales de la etapa 2 | 2 | Vigente |
+| D-038 | Diseño del núcleo 2D: módulos, estados, rejilla y ROI | 2 | Vigente (valores por defecto provisionales) |
 
 ---
 
@@ -392,6 +401,128 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Alternativa descartada:** 0.1.1, reservada para cambios sin efecto en la API.
 - **Verificación (T-15):** tras reinstalar, `HAVE_CORE` = `True`, `_core.version()` = `0.2.0` y `__version__` = `0.2.0`; 82 tests pasan con `RDIC_REQUIRE_CORE=1`.
 
+## D-030 · Criterio «a nivel de códigos publicados» del DIC Challenge (DE-1)
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** el criterio de salida de la etapa 2 en el Plan es «DIC Challenge 2D a nivel de códigos publicados», que no es medible tal cual (aviso A-1 de `plan_etapa2.md`).
+- **Decisión:**
+  - En las muestras 14 y 15 del Challenge 1.0 y en el Challenge 2.0, el ruido y el sesgo (y el MEI en el 2.0) del código propio deben quedar **dentro del intervalo** de los códigos locales (por subsets) publicados. El **objetivo** es no ser peor que su mediana.
+  - Las cifras del 2.0 se recalculan con el mismo método para el código propio y para los publicados, a partir de `Results/` (§1.8 de `validacion_etapa2.md`). Las del 1.0 se leen de las tablas 4 a 8 del artículo, que en el PDF son imágenes.
+  - Si alguna cifra no se puede obtener con una incertidumbre aceptable, se sustituye por OpenCorr y DICe ejecutados sobre las mismas imágenes y con los mismos parámetros. En ese caso, el ruido y el sesgo propios deben ser ≤ 1,5 veces los suyos (provisional). OpenCorr y DICe se compilan fuera del repositorio (D-001).
+- **Alternativas descartadas:** exigir ser mejor que todos los códigos (no es el propósito del Challenge); comparar solo con globales o con todos (los globales filtran de otra forma).
+- **Consecuencias:** C-7 y C-8 de `plan_etapa2.md` quedan medibles. Con los ficheros de `Results/`, la comparación con el 2.0 no necesita digitalizar figuras.
+- **Verificación:** T-24.
+
+## D-031 · Datos de validación del DIC Challenge y tratamiento de las imágenes de 8 bit (DE-2)
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** el usuario ha copiado el DIC Challenge 2D 1.0 y 2.0 y los dos artículos en `datasets/`. Todas las imágenes son de 8 bit, y R-D1 dice «nunca 8 bit» (aviso A-2).
+- **Decisión:**
+  - Los datos siguen fuera de git, en `datasets/dic_challenge_1/` y `datasets/dic_challenge_2/` (o `RDIC_DATASETS`). En git solo van el inventario (`validacion/inventario_datasets.json`, con el SHA-256 de cada imagen) y el lector (`validacion/datos.py`).
+  - Las imágenes ajenas se procesan en memoria como `float64`, sin reescalar. R-D1 se aplica a las imágenes propias. Si alguna vez se archivan en `.rdic.h5`, van como `uint16` con sus valores 0–255 y `bit_depth = 8` en la cámara.
+  - La verdad de referencia se convierte una sola vez, en el lector, a la convención propia (lagrangiana, `x` = columna, ángulos positivos de `+x` hacia `+y`), y sus signos se comprueban con las imágenes.
+  - Lista cerrada de conjuntos para R-U1 y R-U3 en C-7: **Sample3, Sample6 y Sample16**. La 16 entra, al contrario que en la propuesta del plan, porque el fichero de la mesa da las posiciones del encoder con ±0,00084 px.
+- **Hallazgos que fija esta decisión** (detalle en `validacion_etapa2.md` §1.6 y §1.9):
+  - En las muestras 1 y 2 (TexGen) la «Y» apunta hacia arriba (`v = −0,05·k`).
+  - En la 16 la imagen se mueve hacia −x (`u = −posición`).
+  - En la 3b el escalón es en y, en las filas `y ≥ 256`.
+  - Las rotaciones de las muestras 8 y 9 son de −k° alrededor de (256, 256).
+  - En la 14 hay que recortar las deformadas de 2049 a 2048 columnas.
+  - La 12 es una TIFF de paleta.
+  - Las carpetas de resultados del 2.0 tienen intercambiados los nombres Star5 y Star6.
+- **Alternativas descartadas:** convertir las imágenes a 16 bit en disco (duplica datos sin ganar nada); excluir el Challenge por ser de 8 bit (es la referencia de la comunidad).
+- **Consecuencias:** las muestras 10, 11, 11b, 12, 13 y 17 no tienen verdad utilizable y solo sirven para robustez y comparación cualitativa. La verdad del 2.0 (`Estrella`) es provisional hasta T-23. Para leer la verdad de las muestras 14 a 16 hace falta `openpyxl` (D-033).
+- **Verificación (T-02, 2026-12-09):** `src/tests/test_validation_data.py`, 18 tests en Linux (Python 3.13, NumPy 2.5, SciPy 1.18, tifffile 2026.9) con los datos completos: pasan. Sin datos, los 18 se omiten. Dos errores introducidos a propósito (signo de `v` en la muestra 1 y centro de rotación en 255,5) hacen fallar los tests correspondientes. El inventario hecho con tifffile coincide en las 267 imágenes con una lectura independiente con PIL. Windows **no probado**.
+
+## D-032 · Funciones de forma y orden de los parámetros (DE-3; resuelve P-4)
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** el vector de parámetros del IC-GN se guarda en `.rdic.h5` y lo leen las etapas 4 y 5; cambiarlo después rompería ficheros y código.
+- **Decisión:**
+  - Orden de la ecuación 5.3 de la Guía de iDICs: `p = (u, v, ux, uy, vx, vy, uxx, uyy, vxx, vyy, uxy, vxy)`, con `ux = ∂u/∂X`, etc. El primer orden son los 6 primeros elementos.
+  - Desarrollo de Taylor con ½ en los cuadrados: `d_x = u + ux·Δx + uy·Δy + ½·uxx·Δx² + ½·uyy·Δy² + uxy·Δx·Δy` (igual `d_y` con `v`). Los parámetros son derivadas verdaderas.
+  - `Δ = X − X_c` se mide en la imagen de referencia desde el centro del subset. `p[2:6]` es `H` (`convenciones.md` §4) en orden de filas.
+  - Unidades: px, px/px y px/px².
+- **Alternativas descartadas:**
+  - Orden por componente `(u, ux, uy, v, vx, vy)`, el de Pan y OpenCorr: comparar con ellos solo exige reordenar.
+  - Coeficientes polinómicos sin ½: obligan a recordar un factor 2 al pasar a deformaciones.
+- **Consecuencias:** `convenciones.md` §6 fijada. La norma de parada y el escalado de parámetros usan `M = (L − 1)/2` con los factores `M`, `M²/2` y `M²` (Anexo A.5 de `plan_etapa2.md`).
+- **Verificación:** T-07 (`p[2:6]` coincide con `ground_truth(...).grad`; `uxx = a` reproduce `u = ½ a Δx²`).
+
+## D-033 · Dependencias de la etapa 2 (DE-4)
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Decisión:**
+  - **C++:** sin Eigen ni OpenMP en esta etapa. Los sistemas de 6 × 6 y 12 × 12 se resuelven con un Cholesky propio, para controlar el orden de las sumas (R-D5, D-015). El paralelismo es de la etapa 7, y los resultados de esta etapa son la línea base para R-T3.
+  - **FFT de la estimación inicial:** `scipy.fft` en Python, sin versión C++. Su oráculo de test es la búsqueda exhaustiva con `zncc_ref` (excepción documentada a D-002: no hay versión C++ que validar).
+  - **OpenCV:** `opencv-python-headless`, solo para la estimación por características (T-11). La variante con GUI trae su propio Qt y puede chocar con PySide6. Se añade a las dependencias cuando se haga T-11.
+  - **openpyxl:** en el extra `dev`, para leer la verdad del Challenge (`validacion/`). No es dependencia del paquete.
+  - **Tests C++:** sin framework externo. La macro `CHECK` pasa a una cabecera común (`cpp/tests/check.hpp`) cuando haya más de un test; las comparaciones masivas C++–NumPy se hacen en pytest.
+- **Alternativas descartadas:** Eigen (más dependencia y menos control de la vectorización); OpenMP ya (mezcla la validación del método con la del paralelismo); GoogleTest o Catch2 (dependencia para pocos tests).
+- **Consecuencias:** si en las etapas 4 o 5 hace falta álgebra lineal más seria, se reconsidera Eigen con una entrada nueva.
+- **Verificación:** `pyproject.toml` (extra `dev`); T-05, T-09, T-11.
+
+## D-034 · Formato `.rdic.h5` 0.2: resultados 2D y patrón de speckle (DE-5; resuelve P-7)
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente (se implementa en T-13 y T-14)
+- **Decisión:**
+  - **Resultados:** `/results/dic2d_NNN/` con los datasets `x`, `y` `(N,)`; `p` `(N, 6|12)`; `znssd` `(N,)`; `iterations` `(N,)` `int16`; `status` `(N,)` `uint8`; y `sigma_formal` `(N, 6|12)`. También el atributo `grid_shape`. Compresión gzip con shuffle, y los atributos `kind`, `parameters`, `inputs` y `provenance` como en 0.1.
+  - `parameters` guarda **todos** los parámetros con su valor efectivo, también los que se dejaron por defecto. `inputs` guarda la cámara, los índices y el SHA-256 de cada imagen (R-D4).
+  - **Patrón de speckle:** `centers`, `sigmas` y `amplitudes` como datasets en `/ground_truth/pattern`, más los atributos del dominio y de las intensidades.
+  - Ficheros nuevos con `format_version = "0.2"`. Los 0.1 se siguen abriendo (misma versión mayor) y admiten resultados nuevos.
+- **Alternativas descartadas:**
+  - El patrón como atributo JSON: los atributos HDF5 tienen un límite práctico de 64 KB y un patrón de 4504 × 4504 px tiene del orden de 10⁶ motas.
+  - Guardar solo la semilla: NumPy no garantiza el mismo flujo de `Generator` entre versiones.
+  - Un fichero por resultado: rompe D-003.
+- **Consecuencias:** P-5 (esquema definitivo e intercambio de la covarianza) sigue abierto para las etapas 3 y 4.
+- **Verificación:** T-14 (ida y vuelta exacta; fichero 0.1 que admite resultados; escritura atómica como D-024).
+
+## D-035 · Regla de decisión «valor con su incertidumbre» y sesgo de deformación provisional (DE-6)
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** la regla del proyecto («el valor medido, con su incertidumbre, por debajo del exigido») necesita un factor de cobertura y una forma de estimar la incertidumbre. Los puntos de una misma imagen no son independientes porque sus subsets se solapan.
+- **Decisión:**
+  - Factor de cobertura **k = 2** (≈ 95 %).
+  - **Sesgo:** se cumple si `|b̂| + 2·u(b̂) ≤ límite`. `u(b̂)` sale de la dispersión entre realizaciones independientes (patrón y ruido distintos), no entre puntos de una misma imagen.
+  - **Ruido:** se cumple si `σ̂ + 2·u(σ̂) ≤ límite`. `σ̂` es la media cuadrática de las σ espaciales de cada par, y `u(σ̂)` la desviación típica entre pares dividida por √N.
+  - **Sesgo del gradiente ≤ 100 µε (provisional):** la mitad de R-E1, en la misma proporción que R-U3 respecto a R-U1.
+- **Choque con los requisitos (aviso):** la Etapa 0 no fija ningún sesgo de deformación. Los 100 µε son un requisito interno de la etapa 2 hasta que se revise la Etapa 0; no se relajan sin una entrada nueva.
+- **Alternativas descartadas:** k = 1 (demasiado permisivo); incertidumbre con √(número de puntos) (la infravalora mucho).
+- **Verificación:** C-4 y C-5 de `plan_etapa2.md` (T-19, T-20).
+
+## D-036 · Versión 0.3.0 al cerrar la etapa 2 (DE-7)
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Decisión:** 0.3.0 en los tres sitios (D-013) al cerrar la etapa. La etapa añade API (`dic2d`, formato 0.2, `Quadratic`, `SpecklePattern.from_dict`) sin romper la existente. Un cambio incompatible imprevisto se anota en `api.md` §8 y no cambia el número: con versión mayor 0 no hay compromiso de estabilidad.
+- **Verificación:** T-28.
+
+## D-037 · Tareas opcionales de la etapa 2 (DE-8)
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Decisión:**
+  - **T-26 (imágenes reales de una DMK 38UX541): se hace.** Al menos 20 imágenes estáticas de 12 bit de una probeta pintada en la configuración de referencia y pares de una superficie uniforme a varias exposiciones. Resuelve, total o parcialmente, P-9, el umbral de R-S5 (A-3) y la representatividad del ruido sintético (A-4).
+  - **Validación cruzada con OpenCorr y DICe:** solo si D-030 la exige. Con `Results/` del 2.0 no hace falta para ese reto.
+- **Consecuencias:** T-26 necesita al usuario (cámara, probeta, iluminación) y el software del fabricante; la adquisición propia es de la etapa 8.
+
+## D-038 · Diseño del núcleo 2D: módulos, estados, rejilla y ROI
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente. Los valores por defecto son provisionales hasta T-10 y T-19
+- **Contexto:** T-03 fija el diseño antes del código. El detalle técnico está en el Anexo A de `plan_etapa2.md`.
+- **Decisión:**
+  - **Módulos:**
+    - Python: paquete `richelieu_dic.dic2d` con `interpolation`, `shape`, `icgn`, `initial`, `propagation`, `strain` y `quality`. Es API lo que exporta su `__init__` (D-027). `strain` no se exporta: la API de deformaciones es de la etapa 5.
+    - C++: cabeceras `rdic/bspline.hpp`, `rdic/shape.hpp`, `rdic/icgn.hpp` y `rdic/propagation.hpp`, con funciones puras sobre punteros y tamaños.
+  - **Interpolación:** B-spline cúbica y quíntica con prefiltrado recursivo, borde en espejo de muestra entera (como `mode="mirror"` de SciPy) e inicialización causal truncada igual en NumPy y en C++. Un punto cuya huella deformada sale de la imagen se marca; no se extrapola.
+  - **IC-GN con ZNSSD**, actualización compuesta inversa. En el segundo orden se usa la matriz de 6 × 6, que trunca la composición en segundo orden; T-07 mide su error.
+  - **Códigos de estado** (`uint8`): `0` convergido · `1` sin converger en `max_iter` · `2` Hessiana singular · `3` fuera de la imagen · `4` subset constante · `5` ZNCC bajo el umbral · `6` no alcanzado o fuera de la ROI · `7` divergencia o valores no finitos. Con estado distinto de 0, `p = NaN`.
+  - **Rejilla:** puntos en `(x₀ + i·s, y₀ + j·s)`. Por defecto, `(x₀, y₀)` son múltiplos del paso desde el píxel (0, 0), para que dos correlaciones (y, en la etapa 4, las dos cámaras) compartan puntos. Se guarda en `parameters`.
+  - **ROI:** la máscara decide qué puntos se calculan (el centro dentro de la máscara y el subset entero dentro de la imagen). El subset usa todos sus píxeles; recortarlo en bordes y grietas es de la etapa 6.
+  - **Propagación:** montículo por ZNSSD con desempate por índice de rejilla; vecinos a 4. El valor inicial del vecino es la función de forma del padre evaluada en el vecino. Una semilla por componente conexa no alcanzada.
+  - **Sin estado compartido entre puntos** en el núcleo: el resultado de cada punto no depende del orden ni de la composición del lote (necesario para paralelizar en la etapa 7 sin cambiar resultados).
+  - **Valores por defecto provisionales:** subset 25 px, paso 8 px, orden 1, `tol = 1e-4` px (norma en el borde del subset), `max_iter = 20` y ZNCC mínimo 0,8. El interpolante por defecto se decide en T-19.
+- **Consecuencias:** `api.md` §9 recoge la API propuesta (no implementada). Los parámetros de cálculo pasan a ser API cuando se implementen (D-027, punto 4).
+- **Verificación:** tareas T-04 a T-16 de `plan_etapa2.md`.
+
 ---
 
 ## Pendientes de decisión
@@ -401,11 +532,11 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | ~~P-1~~ | Grados o radianes en el generador sintético. **Resuelto por D-026** | Antes de ampliar la API de `synthetic` | `convenciones.md` §1 |
 | P-2 | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión | Etapa 3 | `convenciones.md` §2.4 |
 | P-3 | Ejes, origen y eje de carga del marco de la probeta | Etapa 5 | `convenciones.md` §2.5 |
-| P-4 | Funciones de forma y orden de sus parámetros | Etapa 2 | `convenciones.md` §6 |
+| ~~P-4~~ | Funciones de forma y orden de sus parámetros. **Resuelto por D-032** | Etapa 2 | `convenciones.md` §6 |
 | P-5 | Esquema definitivo de `.rdic.h5` y cómo se intercambia la covarianza de la calibración (el `.npz` ya está versionado) | Etapas 3 y 4 | `api.md` §5 |
 | ~~P-6~~ | Qué cuenta como API pública. **Resuelto por D-027** | Antes de la 0.2.0 | `api.md` §1 |
-| P-7 | Guardar el patrón de speckle completo con la verdad de referencia | Etapa 2 | `api.md` §3.4 |
+| ~~P-7~~ | Guardar el patrón de speckle completo con la verdad de referencia. **Resuelto por D-034** (se implementa en T-13 y T-14) | Etapa 2 | `api.md` §3.4 |
 | P-8 | Proveedor del patrón de calibración y de la barra | Compra antes de fin de mes | D-012 |
-| P-9 | Valores reales de ruido de las DMK 38UX541 (caracterización tipo EMVA 1288) | Etapa 2 (validación con sintéticas realistas) | D-014 |
+| P-9 | Valores reales de ruido de las DMK 38UX541 (caracterización tipo EMVA 1288) | Etapa 2: T-26, que se hace (D-037) | D-014 |
 | ~~P-10~~ | Comportamiento de `append_frames` cuando `timestamps` no tiene la misma longitud que las imágenes. **Resuelto por D-024** | Antes de la etapa 8 | `api.md` §4.2 |
 | P-11 | Cómo cumplir R-C2 con la escala de la calibración (paso tecleado, referencias sin incertidumbre certificada) y confirmar D-020 | Etapa 3 | D-020, `api.md` §5 |

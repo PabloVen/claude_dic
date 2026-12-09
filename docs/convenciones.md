@@ -1,6 +1,6 @@
 # Convenciones de richelieu_dic
 
-**Versión documentada:** 0.2.0 · **Fecha:** 2026-12-08 · **Original:** `docs/convenciones.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Versión documentada:** 0.2.0 · **Fecha:** 2026-12-09 (§6 con las funciones de forma de D-032) · **Original:** `docs/convenciones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 Fuentes: código 0.1.0, `docs/formato_proyecto.md`, instrucciones del proyecto, Plan, Etapa 0 y convenciones de richelieu_calibration 2.4.1 (copia de solo lectura de 2026-12-07 en el Contexto, `richelieu calibration convenciones.md`; si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración). Cada convención indica su estado: **fijada** (por el proyecto o por el código 0.1.0), **heredada** de la calibración o **abierta**. Los detalles de interfaz están en `api.md`.
 
@@ -80,7 +80,9 @@ El plan prevé «alineación con la probeta» (etapa 5). No hay definición de e
 | VSG | `VSG = (n_w − 1)·s + L_subset`, en px y en mm. **Se informa siempre** (R-E6) | Fijada |
 | ZNCC | Correlación cruzada normalizada de media cero, en [−1, 1] | Fijada (código 0.1.0) |
 | ZNSSD | `2 (1 − ZNCC)`, en [0, 4]; 0 = coincidencia perfecta. Invariante a cambios afines de intensidad | Fijada (código 0.1.0) |
-| Funciones de forma | Primer y segundo orden; orden de los parámetros | Abierta (etapa 2) |
+| Funciones de forma | Primer orden (6 parámetros) y segundo orden (12). `p = (u, v, ux, uy, vx, vy, uxx, uyy, vxx, vyy, uxy, vxy)`; `d_x = u + ux·Δx + uy·Δy + ½·uxx·Δx² + ½·uyy·Δy² + uxy·Δx·Δy` (igual `d_y` con `v`); `Δ = X − X_c` en la referencia desde el centro del subset; `p[2:6]` es `H` en orden de filas; px, px/px y px/px² | Fijada (D-032; sin código hasta T-07) |
+| Estado de un punto | `0` convergido · `1` sin converger · `2` Hessiana singular · `3` fuera de la imagen · `4` subset constante · `5` ZNCC bajo el umbral · `6` no alcanzado o fuera de la ROI · `7` divergencia; con estado ≠ 0, `p = NaN` | Fijada (D-038; sin código) |
+| Rejilla | Puntos en `(x₀ + i·s, y₀ + j·s)`; por defecto `(x₀, y₀)` múltiplos del paso desde el píxel (0, 0) | Fijada (D-038; sin código) |
 
 Configuraciones de referencia (Etapa 0): estándar 25 px / paso 8 / ventana 7 × 7 → VSG 73 px (5,5 mm); fina 21 px / paso 4 / ventana 5 × 5 → VSG 37 px (2,8 mm).
 
@@ -98,7 +100,7 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 ## 8. Reproducibilidad y código
 
 - Sin `-ffast-math` ni `-march=native`; `/fp:precise` en MSVC y `-fno-fast-math` en los demás (en `CMakeLists.txt`). Mismo resultado bit a bit con los mismos datos y parámetros, en la misma máquina (R-D5). Comprobado con una doble ejecución en procesos distintos (generador, `.rdic.h5` y núcleo; `test_reproducibility.py`, T-09); falta un ensayo completo con correlación.
-- Núcleo en C++17; aplicación en Python ≥ 3.10 (CI en 3.11, 3.12 y 3.13). Cada algoritmo se escribe primero en NumPy con sufijo `_ref` y la versión C++ se valida contra él.
+- Núcleo en C++17; aplicación en Python ≥ 3.10 (CI en 3.10, 3.11, 3.12 y 3.13; D-025). Cada algoritmo se escribe primero en NumPy con sufijo `_ref` y la versión C++ se valida contra él.
 - **Los tests Python están en `src/tests/`** y los tests C++ en `cpp/tests/` (D-019). Lo fijan `pyproject.toml` (`testpaths`), el README y la CI. `src/tests/` no se empaqueta: `wheel.packages` solo incluye `src/richelieu_dic`.
 - La versión está en tres sitios (`CMakeLists.txt`, `pyproject.toml` y el respaldo de `__version__`) y debe coincidir.
 - Estilo: `ruff` con longitud de línea 110.
@@ -110,6 +112,6 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 2. Traducción entre el marco del patrón de círculos y el marco de pose (sección 2.4).
 3. Ejes y origen del marco de la probeta (sección 2.5).
 4. ~~Grados frente a radianes en el generador sintético~~: resuelto, radianes (D-026).
-5. Orden de los parámetros de las funciones de forma (etapa 2).
+5. ~~Orden de los parámetros de las funciones de forma~~: resuelto (D-032, §6).
 6. Esquema final de `.rdic.h5` (hoy 0.1) y cómo se intercambia la covarianza de la calibración (D7 de la calibración: decidida, no implementada).
 7. Escala absoluta y referencias de longitud frente a R-C2 (D-020, P-11).

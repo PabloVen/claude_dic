@@ -18,7 +18,7 @@ DOCUMENTOS
 - Las sesiones con el repositorio conectado (app de escritorio) leen docs/ directamente. Si una sesión no tiene el repositorio (web, móvil) y necesita un documento de docs/, pídelo al usuario en lugar de suponer su contenido.
 
 CONVENCIONES (compatibles con la calibración)
-- mm en el espacio, px en imagen, µε en informes (deformación adimensional en el código). Ángulos en radianes en el núcleo, grados solo en la GUI (excepción abierta: el generador sintético usa grados).
+- mm en el espacio, px en imagen, µε en informes (deformación adimensional en el código). Ángulos en radianes en el núcleo y en el generador sintético (D-026); grados solo en la GUI.
 - Marco global = cámara 1 = izquierda; X2 = R·X1 + T (T en mm, se espera T_x < 0). Distorsión Brown-Conrady (k1, k2, p1, p2, k3).
 - Imagen: el centro del píxel (fila r, columna c) está en (x = c, y = r); pendiente de verificar con la calibración, que tampoco la tiene fijada para cornerSubPix (P4, D17).
 - Cinemática lagrangiana: x = X + u(X), H = ∂u/∂X, F = I + H; tensores Green-Lagrange, Hencky e ingenieril, tracción positiva. ZNSSD = 2(1 − ZNCC) en [0, 4].
@@ -49,7 +49,7 @@ USUARIO
 
 PLAN
 - Etapas: 0 especificación · 1 infraestructura y generador sintético · 2 núcleo 2D IC-GN · 3 calibración · 4 estéreo · 5 deformaciones · 6 robustez · 7 rendimiento · 8 adquisición · 9 GUI · 10 validación e incertidumbre (GUM).
-- Estado (08-12-2026): etapas 0 y 1 completadas; código 0.2.0 (ZNSSD/ZNCC en C++ y NumPy, generador sintético en radianes, formato HDF5 0.1). Verificado en Windows (VS 2026) y en la CI de GitHub (Ubuntu y Windows, Python 3.10–3.13): núcleo C++ y ctest, extensión pybind11, 82 tests pytest sin omitidos, HDF5 con h5py, reproducibilidad bit a bit. Siguiente: etapa 2 (correlación 2D).
+- Estado (08-12-2026): etapas 0 y 1 completadas; código 0.2.0 (ZNSSD/ZNCC en C++ y NumPy, generador sintético en radianes, formato HDF5 0.1). Verificado en Windows (VS 2026) y en la CI de GitHub (Ubuntu y Windows, Python 3.10–3.13): núcleo C++ y ctest, extensión pybind11, 82 tests pytest sin omitidos, HDF5 con h5py, reproducibilidad bit a bit. Siguiente: etapa 2 (correlación 2D), en curso desde 09-12-2026 con el plan de docs/plan_etapa2.md.
 - Plan y seguimiento: https://claude.ai/artifact/3d4XdC89T5PiDoEqH3oZ7H · Requisitos de la etapa 0: https://claude.ai/artifact/C7uTCCYmd5T2KZ9PWNQ4x8
 
 REGLAS

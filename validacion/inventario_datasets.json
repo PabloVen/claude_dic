@@ -1,0 +1,2672 @@
+{
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_00.tif": {
+  "sha256": "5539987cf4486c1637cd2a869a38f66a09a277a250562719ee95b223209465a5",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_01.tif": {
+  "sha256": "158bd3a617891cf7a4afcfeb8f1e0cde4f8c58be664ce0d73a3d7b9c690cadd6",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_02.tif": {
+  "sha256": "e79fb7d094815893fa86013bd3a89d968f848669035a45aca5d330284fbd0930",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_03.tif": {
+  "sha256": "b7f0cf5bd75a4ad71407f282f3152376c52eaffb3dadfdf5b3a6cd5bcc7dd0c7",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 15,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_04.tif": {
+  "sha256": "f42e911eb0ae4d0b58f08f38152912f52c2426a81ad3e9ed94ee10ec90bfbc7e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 20,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_05.tif": {
+  "sha256": "a1c80ff382606fd6ddbbf32a213911224ef2a66c43a959ac8e1487627614fc71",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 25,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_06.tif": {
+  "sha256": "3fbba8e0b203c4a186db4f2d951509c9fc298c0f38833df366af7046eaf29bbc",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 30,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_07.tif": {
+  "sha256": "e7cc33b35e940553ff59b2befa055ea7abf043fcbd2b3e5f4faa663cf35b7b53",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 35,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_08.tif": {
+  "sha256": "5d4a3c336b2af47b9489228414829574111677c4e98d9db18ffa2eb2a993f199",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 40,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_09.tif": {
+  "sha256": "f655d8603bdc4b7371b35cbd6b8153ba449cd7f471cd25a705a0b6974cf91c43",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 45,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_10.tif": {
+  "sha256": "042e120b175cb277821e1c5965112dfb23201cb33542007a45c1c7eb85ab535d",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 50,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_11.tif": {
+  "sha256": "ada0011f60a0a0e9262a7bfcbe5d2075756599d5a282d8c9e86e34c68f48207c",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 55,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_12.tif": {
+  "sha256": "071986f3c491f1b38aa70e27046948cf52a550cb2d1d2c1705f688d74b5e4355",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 60,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_13.tif": {
+  "sha256": "a8f37d2fbc774bac7af40519cf66dc3d49f0d726936ec866c62fc52624402d85",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 65,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_14.tif": {
+  "sha256": "38ab6566800e3ecfc090575ccc9a3c85d2f5d825fd210fb45846b908f9ecb8ee",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 70,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_15.tif": {
+  "sha256": "91fbae3801f2ae3ebb186f32cd7b5d47143fbe6e18158cfc38e32d2738eb6c18",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 75,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_16.tif": {
+  "sha256": "81c30f81fd4b3569e580b109eb19ea1314a97f7c4bbba6951a3895b0c2799298",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 80,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_17.tif": {
+  "sha256": "0c8f977da678f28a887420e686164f69ae9a944e8acdbf8d04a24ca038f2619f",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 85,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_18.tif": {
+  "sha256": "d628894481ced4b49afb89b2ba6a153b18b4c31fccd8bd809695528a6e13e7e0",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 90,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_19.tif": {
+  "sha256": "21222b8f432c5576a04a41af23d353d922f93c4810c64faa4c3cc529838b505b",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 95,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample1/trxy_s2_20.tif": {
+  "sha256": "66bf40640f18ee6727d190c2744c5d89064e53eaaec0388f10717ed0d7840e35",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 100,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_00.tif": {
+  "sha256": "f15fc58aff7d440f30a487a46adb7348d0fb3d9a43228871c3ec8598eb98e14a",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 31,
+  "max": 224
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_01.tif": {
+  "sha256": "f6ad1b5cf5d21b9b07a1aff70f75198486df69735002caef9b0d3fdf73a2c852",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 30,
+  "max": 225
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_02.tif": {
+  "sha256": "71a66bed66a1e4c2f7b6d43ef676b65dc7d6c52f5c040f835330dd57266de1c3",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 30,
+  "max": 225
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_03.tif": {
+  "sha256": "171f93a4a10a93140be4af107610da132506f2c04b6a1c79e034d7bcc674ac97",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 29,
+  "max": 226
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_04.tif": {
+  "sha256": "26fd149afdddc7eb2db20434a68a638cb1a2e7b0bcd3de6624c7bf2db07e33a7",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 31,
+  "max": 226
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_05.tif": {
+  "sha256": "3131bf593365aaab5ffa8e0ae6bff79792fd45e99661341d8c28f0477b2d5a0d",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 30,
+  "max": 225
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_06.tif": {
+  "sha256": "d1b103f11c4f969a02361adb6dd8ddfa94d308de08262587551dad9a9609e4c9",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 30,
+  "max": 226
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_07.tif": {
+  "sha256": "0b1470d262ebb076b5f393b8266df20e3b8588a164bc35b61ce14bc722acb3e7",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 31,
+  "max": 225
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_08.tif": {
+  "sha256": "b62c54ebb083b4650d149c74e352f9bd75f6c078f4eb2d823259a23b64d5898e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 28,
+  "max": 227
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample10/Sample10/aaa_b2_09.tif": {
+  "sha256": "16961e0a13ab772ac6507bfee47a3c6e1a8d9ab8c7a8779f09e6499b1888c9eb",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 31,
+  "max": 227
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_00.tif": {
+  "sha256": "52ec453e9a5d5c92c101a878e83ada319c282c7d52fd1570300ecefd49cedd0b",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 43,
+  "max": 133
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_01.tif": {
+  "sha256": "fae61e4e21f0b37e164e8685ef7d60900e630f16d6fae4860b20f8a51b77297b",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 42,
+  "max": 132
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_02.tif": {
+  "sha256": "12e00bca17086044c75efdf281d0fc6ee7dc57b6607a899d8f818706c5aec5b5",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 42,
+  "max": 132
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_03.tif": {
+  "sha256": "4660b4d4d77daaa351587112700faf7c3f9dfa64fdf4e802ef8101bdfc26d807",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 42,
+  "max": 132
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_04.tif": {
+  "sha256": "2e739d684f1531d83c714906a68cc29db1e3bbbeb05137021be6fdb4404b1aa4",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 43,
+  "max": 132
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_05.tif": {
+  "sha256": "16982b43f159c0029d42f05db8f22b931694935f717d6b0d04f99578eb0fee1e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 39,
+  "max": 133
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_06.tif": {
+  "sha256": "0234126da7241fc2073d99a39e49a3b76771a0cc39b4ece5ff0fd134b944df80",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 42,
+  "max": 132
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_07.tif": {
+  "sha256": "2283f8567ab8f7f98c58a6d46c387976e01cefa5f10a6aa26f127d3e91be641d",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 42,
+  "max": 132
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_08.tif": {
+  "sha256": "9eeb6ca5283efd02b5fecea66ec685b916ab4fcf7de5b53426cb5c9e6b828a87",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 41,
+  "max": 133
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11/Sample11/aab_b2_09.tif": {
+  "sha256": "68385fa095d69bf7f71a76d38260e34321faf6a21aa8dbef414ecb12a9ddcdf7",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 39,
+  "max": 132
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11b/Sample11b/Sample 11b Tri-0.01.tif": {
+  "sha256": "43581c3958c6e54f5afe01018d89d3c77dd4655b1fd30c8ec6777df7bebfe632",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 20,
+  "max": 186
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11b/Sample11b/Sample 11b Tri-0.05.tif": {
+  "sha256": "2b9cae0d4eab479267fb93a0a6792a5a2857b2e706ac63baf99db4731ccafc76",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 19,
+  "max": 185
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11b/Sample11b/Sample 11b Tri-0.1.tif": {
+  "sha256": "a34d853029a89c92342f0af546624f684945a5d99928dd413fc413cc8b49f88b",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 18,
+  "max": 188
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11b/Sample11b/Sample 11b Tri-0.5.tif": {
+  "sha256": "3cca189bff7e0ecc6fc5dbe361b30d48c7d606d8a2fcb9ec04ae41ac795fe689",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 19,
+  "max": 185
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11b/Sample11b/Sample 11b Tri-1.tif": {
+  "sha256": "4732b3376c10a27b9cedc7ffc971bdbff91e85a8cee12129a78456fbd626b4de",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 19,
+  "max": 186
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample11b/Sample11b/Sample11b Reference.tif": {
+  "sha256": "842633f5aae06d42b61d1c2fbec735c0d241982d678ec8b6c4d2b5b147eda938",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 21,
+  "max": 186
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_00.tiff": {
+  "sha256": "590a69e5d5e3baf14d6f5084d367a4df413c9cf064f72e7208fd3584e3942412",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_01.tiff": {
+  "sha256": "29664226d557141e0357edde46d2764e5b6057a030d3d4ee77eaccb402bbf176",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_02.tiff": {
+  "sha256": "c1368fde744d2c4fc5db34467f2367d8f3432d215daabaf6a3302723b0c879f6",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_03.tiff": {
+  "sha256": "8eceb2a60711430d7a25ed848ba2f4481fa013bb1c43125f6fc121d02f461b38",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_04.tiff": {
+  "sha256": "75345cd6b95b0dce01934ac98db871b6999c1de79ea1d588d9ed3eade380cd2b",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_05.tiff": {
+  "sha256": "c8bc2c493deb8ca429e8aeb5486fa199276b401f242f6300bed0196920db56d8",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_06.tiff": {
+  "sha256": "28bf852b5d4000bd5a7d649ab11986fb5b7f7614810761df602e086a12105f72",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_07.tiff": {
+  "sha256": "14b75bcb58fed6c6f8e99cd480fe4e82ce713bdbeae976b32fc9cc5349faf57e",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_08.tiff": {
+  "sha256": "f61d51bf408bfed5181f72e3f4a9a2abcebaf60d14ed9411f12380a3233ae093",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_09.tiff": {
+  "sha256": "f3cfe65e6982d91a96a22b902a2a877bf22e8631cac1eba67669edd13caf10e4",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_10.tiff": {
+  "sha256": "419d2af33f7a1a327c9d00d7befd6684d95854e5352c012e136742a2f9267b39",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample12/oht_cfrp_11.tiff": {
+  "sha256": "f254453b8bb35de32f0480b5e504566d260f54996bc93929b4c2fff8804aa786",
+  "shape": [
+   1040,
+   400
+  ],
+  "dtype": "uint8",
+  "min": 7,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-000_0.tif": {
+  "sha256": "64453fe79b5bae4830eb76d779c127eba131968268ec3f82e3a51f874b97c53f",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 254
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-020_0.tif": {
+  "sha256": "0963e0c16b27bfcd5893eaa190b1b8b193ba1cc76b1d73e6fcc88c43d139b336",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-040_0.tif": {
+  "sha256": "8e554a89f0f9df55832d3f2b52d1bf92bdeee3ad1ef7341a031d0bd2ce7c2244",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 251
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-060_0.tif": {
+  "sha256": "aaf6ce4608a4b03fa66c749bc3eae1cf0ef0281cdbc4c04480d8962a4433f063",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-080_0.tif": {
+  "sha256": "17df40a1745754f706eba1d5637b8092c85ba6a3895c237d7d09cb63b17d3249",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-100_0.tif": {
+  "sha256": "2531d2368f59b68d41b4e04da570ec297eb5d81caf481c6fcd9b43d77b2ee3f7",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-120_0.tif": {
+  "sha256": "89dcd33d30c123b828cd2eed7365cf416c24677a329deda9c8488f979ab19332",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-140_0.tif": {
+  "sha256": "c47889ed57a8c25e27a9d9a6dd8150f1c3f4096f77a7207151bdcfed7b18362c",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 225
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-160_0.tif": {
+  "sha256": "6dafac28cd64b936d6e845818d14df2dd85c2cd95d8274cee4ef7163461b59ba",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 224
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-180_0.tif": {
+  "sha256": "b6e8875f9c43da114bb41ba016238ef4033e3083701eb7d5a4cb6e71f8530d30",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 228
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-200_0.tif": {
+  "sha256": "2cd82d6129d0272b7f193f9096355b7a27f1fc25baabdd191e9ed87ecdb1d249",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 228
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-220_0.tif": {
+  "sha256": "f5ab3d530b843434ca30579efcc4382d6edb7faa3f0e50e97891ab117694ef55",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 231
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-240_0.tif": {
+  "sha256": "f0ade5a841d7581d40531d577ad6b243db1a8e0601f022122e9b4924eb549059",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 226
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-260_0.tif": {
+  "sha256": "90516f123844c5ee804745c312d54aea8d6ea59a743ad0f617912e480542f8a0",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 233
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-280_0.tif": {
+  "sha256": "a99daaffca6b3675c96653dbc1ae48aad0f240390c7fefb4950600994ec1c1da",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 234
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-300_0.tif": {
+  "sha256": "1e093a47bf0fa7c9b8532ae058f3f9afded7f2766d0c516bba896ad92bfcfa28",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 243
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-320_0.tif": {
+  "sha256": "d5136a37eaa3ba66058118f4c300aa2945adc9f174adcd5497c3d452959363bb",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 244
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-340_0.tif": {
+  "sha256": "61a072aa6a1fe567937f8927cc1db2653fb374583a066a2142ae2daa9f4a97f5",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 247
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-360_0.tif": {
+  "sha256": "ad174f574ee59a3767a5a500a1d58a02acb357c9d9935bcc125b0c8ad11131a0",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 240
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-380_0.tif": {
+  "sha256": "64c0bd7e61f29d792710393ab60bfe2c57064b5b56e06be4da341aae2e369917",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 245
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-400_0.tif": {
+  "sha256": "2a9152f6552b14ad9f546be42c8ed787ef6a5b8526c39d87155a0e45ffb3c026",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 248
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-420_0.tif": {
+  "sha256": "4dc6263782314db56fc29dd22983212f79c993cb700e28be602810c13c5314c3",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-440_0.tif": {
+  "sha256": "fd9e26e6d58b211a91df489c0be1c89df434e52d0ca9e8d149c5dcc4fb3539ac",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 228
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-460_0.tif": {
+  "sha256": "ffa78f3d4371da115e9a86d17867f7cb7f59e2d9a4f950ff0d1d459c0b159656",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 213
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-480_0.tif": {
+  "sha256": "a149555605d3c28a9bc8f816f3ad3a9e61a5964a499711418a898efdf56b5238",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 2,
+  "max": 211
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-500_0.tif": {
+  "sha256": "3489771dcfbb5655f7fe3ea5ec2fb007794d8ac9bf847111a75cea45e23d20bc",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 205
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-520_0.tif": {
+  "sha256": "425a3c204a657c3576d32d68fb7e316aed99aa37361d37eb8720b2d04e1f5b44",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 205
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-540_0.tif": {
+  "sha256": "388b7086a957e43fb96493288382900682e3a1e4b5cfef50b897a5dea34e8f17",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 206
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-560_0.tif": {
+  "sha256": "2cef316c0c142968ce9b4264a789a613b23469bf064b4d786458cf8ec0c589d6",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 202
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-580_0.tif": {
+  "sha256": "0800652e0f60716d25e2218c616a2a74834715962e81e04a931918d8c0dd8854",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 200
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-600_0.tif": {
+  "sha256": "2097fddcee8fef7543f68e38bb3166c9c5b104936676645377be058a3a42534b",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 202
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-620_0.tif": {
+  "sha256": "bdce17444f1aaeb294753b06a496561edc997278872e9f0879c8abc26e2c64b7",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 201
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-640_0.tif": {
+  "sha256": "e8158453b8393d891e4b9f266e4d28c8e0927a2854dfb133f72eda38dd30cf04",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 200
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-660_0.tif": {
+  "sha256": "28beaedcba90f5d67bc916059616f3a341103915fb7616dcd1fa58520a8dd8f0",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 200
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-680_0.tif": {
+  "sha256": "ddca4a8ab7275a895981760276f6912069dbd29672039006c2b8a1d1bbbbc616",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 201
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-700_0.tif": {
+  "sha256": "790100deb66a2ecde8b492fdf9ac9cd5e7b24791a420d050c51767289d614512",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 203
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-720_0.tif": {
+  "sha256": "f1b67c610521f001bafddd5f54ac4c19671d5c138fabc488f54d24ad73425213",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 199
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-740_0.tif": {
+  "sha256": "aae5c10283e7d8190d71eadadcc03f1f3fc1b27cb06d578182259eb66c2ef2e1",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 197
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-760_0.tif": {
+  "sha256": "20676b2ca11cdd1ae6e54d45da785832db68ba0c8f8357fb4531fb4b3f54eb62",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 199
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-780_0.tif": {
+  "sha256": "2855f7d7a0fc3354ebc75cc43678b8fae8ae4fef33f00f3b9c38b3f876b9ed6e",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 199
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-800_0.tif": {
+  "sha256": "b5c46ecb24da7e3bf4a716284df4ab9ac97a7e8206a3bef6daf0ee0516d02ef7",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 200
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-820_0.tif": {
+  "sha256": "9161427eb6bca3c9a0ad31617fd0c7b7751546520d485afe7a4ff3e2ddd17011",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 4,
+  "max": 202
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-840_0.tif": {
+  "sha256": "a4181c242a0fd1860689733cd36282e6b98f3d83a7e3b1bea51b8de433b53487",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 197
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-860_0.tif": {
+  "sha256": "0cb7b5315388cc2a499207aa459974084df6c56204f403368241f40f872673ab",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 201
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-880_0.tif": {
+  "sha256": "7fd46ba41a39c69fa7d81d6f4568447f7727887b0a7cdee3f247606b89b44b08",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 197
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-885_0.tif": {
+  "sha256": "e6a8cfc08d2af8636f60d9d0955d678fea2561d592c3d2aacf941774ce831abd",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 199
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-890_0.tif": {
+  "sha256": "48a6bee219fdb730114e7510af50c39c70b0877e94c4ba0f478eea6a43f5855f",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 198
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-895_0.tif": {
+  "sha256": "5d716323a4a91e8454a43281c5011f7e4badecf29f519e3ba0b2fa59907ce669",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 199
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-900_0.tif": {
+  "sha256": "7ea3bb17e4545e1c4be7cce7ab67f35e211e6bf6a1b4737dc4867fd07a60dd78",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 195
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-905_0.tif": {
+  "sha256": "ed5f7fe1cf67283810c42a1a2a711aa9f411e2c249a68cfa943d53d248b45126",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 197
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-910_0.tif": {
+  "sha256": "e2574423d767cf2ee726ecd1ba6ef0f4e9acb95095424e2d8375d2faca63045a",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 196
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample13/pw-0mil-p2-n14-915_0.tif": {
+  "sha256": "620a35ff2a40592e644eb7c7b7beebb99af8e1534633f4855f58eb0512e3e8b9",
+  "shape": [
+   1392,
+   1040
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 139
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample14/Sample14 L1 Amp0.1.tif": {
+  "sha256": "f563df9fe0f77829c5b2544aceb76ea8d4884c30173bbe053f8a498c2b1165f9",
+  "shape": [
+   589,
+   2049
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample14/Sample14 L3 Amp0.1.tif": {
+  "sha256": "34e53a5ff0fe222d7d7d231c4842da2927c56b093e2b48cb97ed8c17f4332d79",
+  "shape": [
+   589,
+   2049
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample14/Sample14 L5 Amp0.1.tif": {
+  "sha256": "8ed79dd1999980a6132d4533e246f247f22881be4d5532c76f9ea91dbcc039e6",
+  "shape": [
+   589,
+   2049
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample14/Sample14 Reference.tif": {
+  "sha256": "7ae58f54de62b5e39efd1833180399983010c07e4e03e96713d251fbaee12ebf",
+  "shape": [
+   589,
+   2048
+  ],
+  "dtype": "uint8",
+  "min": 6,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/P200_K100_N2.tif": {
+  "sha256": "f161c261bb350ed1499361e340293ee47eeae7d3098aee7fdfafd9e76ebbeae1",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 67,
+  "max": 183
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/P200_K150_N2.tif": {
+  "sha256": "6f29fe474306e11445169e1765cc31201da0ff953d5566358085e3ce597cca0a",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 67,
+  "max": 182
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/P200_K200_N2.tif": {
+  "sha256": "5e7e585db63d1bf323eb5c6553c378ebb1eccf6ad1b37488f82c1a78b35657f0",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 67,
+  "max": 182
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/P200_K250_N2.tif": {
+  "sha256": "9ec3becc261f599204cb3e76487c327baa00beb947b92c91a8c7150cb3346b5f",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 68,
+  "max": 182
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/P200_K300_N2.tif": {
+  "sha256": "7472d21d9d6f7414f40e31eaf21e6bef905c9955cc21547c2af9c9f8ae7f5b7b",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 67,
+  "max": 182
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/P200_K350_N2.tif": {
+  "sha256": "5a1ae489b45d65da6074eaddf17978937bd74ccadf2423fea982408c2b6c42a2",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 66,
+  "max": 183
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/P200_K400_N2.tif": {
+  "sha256": "b5d327de18ecbdadc1b074f1e8dbd5a81289e02bfc676eda09df8d409f00feb4",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 67,
+  "max": 182
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/P200_K50_N2.tif": {
+  "sha256": "776aa1d5e112e235ed16bfc484131576ec4fd8efae8793b4968ba6fc057e1141",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 67,
+  "max": 182
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample15/Reference.tif": {
+  "sha256": "f6da5071cd8d08e2da5c9a7f13e96e3ad4e2ec8b38280fdae620d208fdf746db",
+  "shape": [
+   1000,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 68,
+  "max": 182
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0000_0-Dec-Avg 00000.tif": {
+  "sha256": "998bd4e222e1efe9a49525f20adf562e15e95eb27dbe2c7904c2b8509799c78f",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0005_0-Dec-Avg 00005.tif": {
+  "sha256": "6d6c129c42c7e07be4f819dfea12f1aedfb3593bd6d7b91f89650c6c5c3964ed",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0010_0-Dec-Avg 00010.tif": {
+  "sha256": "b33d899332413e00ac273d8aaf130b1c77402ece59d886a8272de4caee57d494",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0015_0-Dec-Avg 00015.tif": {
+  "sha256": "883ce08ef0779a7e5fe0f5d5bf62662bcdeffe84b96b69857fbd0f64f35ed58a",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0020_0-Dec-Avg 00020.tif": {
+  "sha256": "982860b161cc389130709062a121a7fb97c2840084f2b7d1a26d4d79a9436655",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0025_0-Dec-Avg 00025.tif": {
+  "sha256": "7f1cf14d72f1830b4cee395eff0b1cd30fd98c9c6dcd347e50a9dc9230a2583c",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0030_0-Dec-Avg 00030.tif": {
+  "sha256": "15c255ba3b120755c691a88275fe4e7f9e4064c6d87359f77f68604f41e72503",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0035_0-Dec-Avg 00035.tif": {
+  "sha256": "7b34d4156365fcfb72789bbb0825d21496539bc3b6ad3355565297e56dbfc47c",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0040_0-Dec-Avg 00040.tif": {
+  "sha256": "831932ab42184ab7582babcabdb82f9c815b249afd34ab838a233ffd62f34605",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0045_0-Dec-Avg 00045.tif": {
+  "sha256": "f7eb44ea0c2dd21ad4e1b84bccb7f212c8a5925d9494a92893fb6d8134afde53",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample16/Sample16/50pix-test1-0050_0-Dec-Avg 00050.tif": {
+  "sha256": "1cf78e936fd00f816e2064a7d896a52093d1be80556143b653291657908b2ee7",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample17/Sample17/GRAS-test1-0000_0.tif": {
+  "sha256": "678751eb4d560d5c1d05a504ce8d65f2ddffacae5b39b39b97e7534e01395e95",
+  "shape": [
+   2048,
+   2448
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample17/Sample17/GRAS-test1-0005_0.tif": {
+  "sha256": "435ff40656ff75ec78d2c8c132f34343c7f7257b77b8d90346b0eee4c44de546",
+  "shape": [
+   2048,
+   2448
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample17/Sample17/GRAS-test1-0010_0.tif": {
+  "sha256": "ee907bff59914f74daa67ce9ca6d1ab863e20ffff1ef58387fe9997cf19afe1a",
+  "shape": [
+   2048,
+   2448
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample17/Sample17/GRAS-test1-0020_0.tif": {
+  "sha256": "e8d74018f5c642090384b515db87bb5eb5b2a945141b6c527ffdeece55819e97",
+  "shape": [
+   2048,
+   2448
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 241
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample17/Sample17/GRAS-test1-0040_0.tif": {
+  "sha256": "520507ad23628f2fe0e8c5190e3c66425451c252f88f606eb9a423923284314d",
+  "shape": [
+   2048,
+   2448
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 248
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample17/Sample17/GRAS-test1-0050_0.tif": {
+  "sha256": "2daaff4947f1f735d67894d5aa07d66cc3e993f12e1bd11be712b45a9069bc17",
+  "shape": [
+   2048,
+   2448
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 232
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_00.tif": {
+  "sha256": "2a26f68a05e1e59f7968683ac3bc235e1c8a4b2d749b7eedfa4a43bc8dc298e8",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 107
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_01.tif": {
+  "sha256": "c0551503165de7c904453e55042f894a7c41adbaf63ceecf0ebe0c1fab30bbbe",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 100
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_02.tif": {
+  "sha256": "382c14776190709a6b626acdf6d5996fc2d61ddac580f76c55e698f8a0d53390",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 101
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_03.tif": {
+  "sha256": "3805b65e8f2c8f7ccbffb87052ec38e433d3e97a0122e4040fc39e17cecf853e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 107
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_04.tif": {
+  "sha256": "a04047111378607bd22c622b64ad6f51ed2fb0e456ca731fa0717a931fcd039c",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 106
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_05.tif": {
+  "sha256": "ea69f0d83a3c39febb1ed3464aed239833fcf39cff34f23b2af42a4c467a5026",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 107
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_06.tif": {
+  "sha256": "c1fc1052ee8890c4f1b943ba8734d1a0681856cf0e5ce2a13346bc27edd22651",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 104
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_07.tif": {
+  "sha256": "e15b7d436861780bc7285ff43736a78900ea3b68e9ea6d67e16fa16db5fe0088",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 104
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_08.tif": {
+  "sha256": "b8cd744a07be6fb864087513db17c67b7426659958a3586832ef24c199d2c9c2",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 102
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_09.tif": {
+  "sha256": "c313d5ecd76a1b680db8a0e65d821828fa49ad5a1675403d3c5707d74df95970",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 107
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_10.tif": {
+  "sha256": "fb6666b18f2fa3908094e4b8306f0a071c621db9285d1b4aaaba1a72b64c0d07",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 106
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_11.tif": {
+  "sha256": "64ab066e12c2643b7b36a3041d396e27189d837ceca9d186b0f0d1ed2e854ad9",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 108
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_12.tif": {
+  "sha256": "1ffd1ec19ba1cba04723f60730c26a558f295545fb0a97cbc51ad21fadae97f4",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 103
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_13.tif": {
+  "sha256": "0f6ea691d5182ea530477554cb6a6803e45565a6bddd86704f2b0d67b38a4de7",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 108
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_14.tif": {
+  "sha256": "8d5ca95b651c198ec4a9b1b9f20fc694d51bd502f15e7b0055970e9e1cff9bb9",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 108
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_15.tif": {
+  "sha256": "719c7a07ca5973cdb42df9ed7e9812e0bdd093cba864b5e2d46291ce05836781",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 102
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_16.tif": {
+  "sha256": "ce51648eb434a98d8dbc17684175cd35b41946a11b2c7d3935885fa57cd66da0",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 106
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_17.tif": {
+  "sha256": "0898180b67839e33d4173dd40a367971433b72d61a309f4c0b8cc1fd79e36213",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 107
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_18.tif": {
+  "sha256": "bb0d3c0fb3d2a7e7a0cfba93837968208efdd4980902c827102a678caffd5d87",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 98
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_19.tif": {
+  "sha256": "247998cb83b4ca8049ef406402b3077eb588bfbdebc9178a454b171604ae58e5",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 103
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample2/trs2_b8_20.tif": {
+  "sha256": "89ff09db88fe13662ab4194f3a559a64f1b424171e6fa97a69622b2685c43237",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 110
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3 Reference.tif": {
+  "sha256": "75afe31a6abb41ce621e4161328a63578ce3d2fdc1d8c3e054d4d4fa66b3f0c3",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 18,
+  "max": 243
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-000 X0.00 Y0.00 N2 C0 R0.tif": {
+  "sha256": "fee97d2b710ce3f6154a6647b188cfba21e0e6ad36d3e4af8e3e19ceab1ebf8d",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 16,
+  "max": 246
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-001 X0.10 Y0.10 N2 C0 R0.tif": {
+  "sha256": "fa70c3a2cc9677142c77eb9c027e4388c712eaf8dae3d14ff3bdb3190baf1c46",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 15,
+  "max": 245
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-002 X0.20 Y0.20 N2 C0 R0.tif": {
+  "sha256": "87a4ff2edee51ccf4237f3a71c936fb85a70ac48ca59e35692554d088ea3b5ec",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 14,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-003 X0.30 Y0.30 N2 C0 R0.tif": {
+  "sha256": "0b4826444d6a73b089ee4ffae4d273b63da490cb05cc9fc530a5bddd3a0208ce",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-004 X0.40 Y0.40 N2 C0 R0.tif": {
+  "sha256": "9e2f5369def62f7f1051828d89c774cc71f81b8b80f5bafdd855a39378ff31bd",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-005 X0.50 Y0.50 N2 C0 R0.tif": {
+  "sha256": "b1f914635254f53a76507499b9ac1db66bf68a49c7f07e0d98569cc57fe825fe",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 6,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-006 X0.60 Y0.60 N2 C0 R0.tif": {
+  "sha256": "b96d5b5d8e28ba579c7c4c499b650810820528ecb6d9f719c1735b682a0ea2fd",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 3,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-007 X0.70 Y0.70 N2 C0 R0.tif": {
+  "sha256": "826fd70abb8659017b0a02ceeb54fb9b01e55c3650bfc0d3f362089498207f51",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 3,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-008 X0.80 Y0.80 N2 C0 R0.tif": {
+  "sha256": "c13b00e18a96f592ba76efa2b9e300daf362d10d1c1a7911e4cf5db31cedfff0",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 248
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-009 X0.90 Y0.90 N2 C0 R0.tif": {
+  "sha256": "f63e2053ddefeaeb2e0233c96b455b301a3cc6cf1384870ca2343bb92ed72236",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 245
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3/Sample3-010 X1.00 Y1.00 N2 C0 R0.tif": {
+  "sha256": "e7062880400179de577dc21bbd50f552fe7daf969fef51d990bb22f170d3cd10",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 242
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3b/Sample3b/Sample3 Half005.tif": {
+  "sha256": "d38a407b4966f2fd002b125397fb7231f31e8e8c9db8511c1730c9c6239359d8",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 18,
+  "max": 243
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3b/Sample3b/Sample3 Half01 02.tif": {
+  "sha256": "e5a772e89c88ddbc0d472afeb72a5580ac80f1baf562603058dbba9de021582e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 18,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3b/Sample3b/Sample3 Half01.tif": {
+  "sha256": "2c7f167100e199d18cd6696e334e8b9316d0089d8ccb454f39ae8e185bf7a0bd",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 18,
+  "max": 243
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3b/Sample3b/Sample3 Half02.tif": {
+  "sha256": "cdeb94ba946e2123d3043e0b52246366096df14fd9bb3950ae41e63ccb0c092e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 18,
+  "max": 251
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3b/Sample3b/Sample3 Half025.tif": {
+  "sha256": "2208aad46fb605314b48a7c28fb9a7ca7ef0d8ea67369ae86260019570a82e71",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 18,
+  "max": 254
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3b/Sample3b/Sample3 Half05.tif": {
+  "sha256": "047c7b2a9e7c045f7ffd52037297b17409483ad261d94ee894b76ee66161dbd4",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 12,
+  "max": 255
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample3b/Sample3b/Sample3 Reference.tif": {
+  "sha256": "75afe31a6abb41ce621e4161328a63578ce3d2fdc1d8c3e054d4d4fa66b3f0c3",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 18,
+  "max": 243
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample 4 Reference.tif": {
+  "sha256": "cd421e2fc4f798cd13a877c7bbc06cd68833cec2ce61d8a7566f6e0bbe1acd88",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-000 X0.00 Y0.00 N8 C50 R0.tif": {
+  "sha256": "b3edcae22cd9a4348a304340980ca57222018e7d85d7aad717b8f45d47e020e7",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-001 X0.10 Y0.10 N8 C50 R0.tif": {
+  "sha256": "f45c3a2a2efd8d07c58612d737a0970553277834a9168f87abf241f8e4fa39b5",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-002 X0.20 Y0.20 N8 C50 R0.tif": {
+  "sha256": "6b5003453918dda96f460106fc86ac73aa01b49359d4b8de0f5fbd3c090d7296",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-003 X0.30 Y0.30 N8 C50 R0.tif": {
+  "sha256": "db9c9a63ba2c8fc520c32f86c4498a8f30dd15c1f8c8f7004b361635e8b37637",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-004 X0.40 Y0.40 N8 C50 R0.tif": {
+  "sha256": "52a7fb45e400aff34df8b5a44d5d16cd532cbd47d824ccb7f082ff9cbe3d570f",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-005 X0.50 Y0.50 N8 C50 R0.tif": {
+  "sha256": "e31114b00720606b7e5eb0d1531cf01b0f63166ad4f97f29b7b4e0c93bd7e556",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-006 X0.60 Y0.60 N8 C50 R0.tif": {
+  "sha256": "0827b33a01e37b0a8dc5915c3b02727916d8c8899d23ee2b494a744d660e70f2",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-007 X0.70 Y0.70 N8 C50 R0.tif": {
+  "sha256": "48cf8765923bbd4fe296262c5319b5f881f00f4f7904f2dad8fc4ce03d603cbd",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-008 X0.80 Y0.80 N8 C50 R0.tif": {
+  "sha256": "47cfaba22665dab045c64de6c176d0086003b8ff69a88ed25733620eeac42e1e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-009 X0.90 Y0.90 N8 C50 R0.tif": {
+  "sha256": "954553f94cff295927bdca96df26041cde9261dcde543a4c939069ce0e89a135",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample4/Sample4-010 X1.00 Y1.00 N8 C50 R0.tif": {
+  "sha256": "828e8f199891f1c6c0c472d8313769867385e7450ed8f90a038481b02079606d",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 50
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5 Reference.tif": {
+  "sha256": "842633f5aae06d42b61d1c2fbec735c0d241982d678ec8b6c4d2b5b147eda938",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 21,
+  "max": 186
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-000 X0.00 Y0.00 N2 C75 R10.tif": {
+  "sha256": "ff49995f5f9d0be87db2ed3d63241ede7e36ada25ff680edc8d0886fe8af3e13",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 85
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-001 X0.10 Y0.10 N2 C100 R20.tif": {
+  "sha256": "ad89ff5cf96781f9fb9df3914f54eff109f63bee1d62365b876e04d9bfb1a3f1",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 20,
+  "max": 120
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-002 X0.20 Y0.20 N2 C50 R50.tif": {
+  "sha256": "4e3ce82817ab48b2fe55888bc7c1aa72adb183eb373b7cd212f2fde7a6996e3c",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 50,
+  "max": 100
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-003 X0.30 Y0.30 N2 C150 R10.tif": {
+  "sha256": "d72247b96d8bcdb95d430dccff1faee17f52bae6afa142d1dd16ade0a90cfa4a",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 160
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-004 X0.40 Y0.40 N2 C75 R50.tif": {
+  "sha256": "811d2f0cbfb640d934d49871041985b2d2b46aa7ca39f704a741214850cb76cf",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 50,
+  "max": 125
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-005 X0.50 Y0.50 N2 C150 R10.tif": {
+  "sha256": "a7a186eb2092cfeae036566fc32e1a0656b71c0b1f42a60240c3e6c62912fbf2",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 160
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-006 X0.60 Y0.60 N2 C200 R0.tif": {
+  "sha256": "1cfd30ab37e0cae186b7320699975bdb6a6fd84e39a8ebb17672c17f4ea3d24e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 200
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-007 X0.70 Y0.70 N2 C50 R25.tif": {
+  "sha256": "ca43ae82a5aa39cd59c000e952084229e2f8700b927d1bbd3db81d392c710658",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 25,
+  "max": 75
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-008 X0.80 Y0.80 N2 C75 R25.tif": {
+  "sha256": "933f7807c0f36bee9a2ef6fb39cc7202fe25c210adbfca6e6597483b43a327da",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 25,
+  "max": 100
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-009 X0.90 Y0.90 N2 C100 R10.tif": {
+  "sha256": "6b9554ee41bee12de2754b748abf52b95ed6c2b014a1eab38df810e7ee45afe6",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 110
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample5/Sample5-010 X1.00 Y1.00 N2 C200 R5.tif": {
+  "sha256": "2fe07af2d13d8ee81fe5e16ed18c959638110210ea530760fc1f510b7ec67d9f",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 5,
+  "max": 205
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample 6 Reference Image.tif": {
+  "sha256": "87f30c4b92f78e411fabba133ce2d32edd1a00c471647ebd76dcb85ff6e1eeae",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 156
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y00 X00.tif": {
+  "sha256": "a825a4c8f042b30c6f8e4960af00a52cf2d32bed327e56f686c830913f26d084",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 156
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y01 X01.tif": {
+  "sha256": "a5b6c7616fece2510583c926ad3877e80abc54e549bc20bd52335fb031060ec5",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 156
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y02 X02.tif": {
+  "sha256": "5b3996156957115c62376201407c1d949531cc6edc95db408e69476a94a20dbd",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 155
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y03 X03.tif": {
+  "sha256": "55e969c5fb002143aef1f6588b8ff26f2716962c786d6a1906f600d3a1ed0c28",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 155
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y04 X04.tif": {
+  "sha256": "8376ead4e84b067bbe6b21139b2d416fb86001dc3fbd97a52a01fd1c1d65dd8b",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 10,
+  "max": 156
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y05 X05.tif": {
+  "sha256": "920affc5c54016b6569d17e49c101e79c888687ed95e39fdb6f0024a156a5ef4",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 156
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y06 X06.tif": {
+  "sha256": "593d2502a973c4f29ee6d3bce40b76b108e9797297335950370f04d36fbaad78",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 157
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y07 X07.tif": {
+  "sha256": "0f478c70f96a47f07175a394052ad610b67e62d8f196a9d4e271c27e0c3a28dc",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 157
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y08 X08.tif": {
+  "sha256": "e352705ae3bbffb8ea2bbfd14dcf08fe57707156dad22a3fcbe8dbd89acb54f4",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 156
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y09 X09.tif": {
+  "sha256": "0c9b85883d3eb7c7e1c0fb4d29be88ff33b26e11e975cc29d589008cd0c48f6b",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 156
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample6/Sample6-Pro Dot G0_Y10 X10.tif": {
+  "sha256": "3854bdbc01846570c5a50dda11fbb2e84ebd0c7f20592cdc080b301315e3b968",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 11,
+  "max": 156
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y00 X00.tif": {
+  "sha256": "c1f581fb11133d98bd0a0a05637c1aea7c9a166dee1971c39c375cf6ee1963e4",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y01 X01.tif": {
+  "sha256": "07a18a38a35b01b2243c873cbed8db186f1f8b8f1ba2954a47dde331a11c5868",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 222
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y02 X02.tif": {
+  "sha256": "8a3a7f29e3123ee2dd5674c978507e9b979c35f6c0e8e7de3bbe4e8bf6ce9109",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 222
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y03 X03.tif": {
+  "sha256": "1f8fb0d4e028aa4ca37ac81c6d2f931a58a4e9a39b911bf2a7edc53590a3a668",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 221
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y04 X04.tif": {
+  "sha256": "abfc0b17c190c7ef5b6d5cd793ce2ffbbb6065de9adaee9a0d2acd7d1132d4ae",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 221
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y05 X05.tif": {
+  "sha256": "22e88d203c92088c1c24346e3d7674744d7af09fdaf6f01c64e2a4c2a916582d",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 222
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y06 X06.tif": {
+  "sha256": "950b46207f3807c5c296b98544e6a9f9c82d2b5f7ebdae0657f5f0d487c8a50a",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 222
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y07 X07.tif": {
+  "sha256": "f7f4b7b04ab34f22250d11c4e2967086c24460280c4780ace6fd2053f81ab860",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y08 X08.tif": {
+  "sha256": "02890a0ed7a0844cc96a0f6145ca8c3574416e00ef7353ee13bdfc3213f7b47c",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y09 X09.tif": {
+  "sha256": "660810cd9ffd61c234af5c46d0462284e46c524e6f6b1350bea7e565c65a6880",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-LCG24-Y10 X10.tif": {
+  "sha256": "82f4ba783553bf93bee2c9b79e4253fc0818227c16e4a2a10d025ec3d84a64fc",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample7/Sample7-Reference Image.tif": {
+  "sha256": "de3b3b569e6323f2391aa77dadf54255fb6d6da469ef3d07dd29899b3d35c857",
+  "shape": [
+   325,
+   487
+  ],
+  "dtype": "uint8",
+  "min": 33,
+  "max": 223
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_00.tif": {
+  "sha256": "24018f167b5dc8679822a782ea21d71217f205691b9d4363483c75259f5c48bf",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_01.tif": {
+  "sha256": "61676489784a82e97017e1996ebe4e4c63f1a3522be19a39081a7c0907579be4",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_02.tif": {
+  "sha256": "cc209fc6fc00add9e63ac06572f36bdb67f0f91330e26c831276a15e6739fa93",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_03.tif": {
+  "sha256": "5260009bb4a297f2c1f1524213f2524ac96e417a1200404af390d07661396ed4",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_04.tif": {
+  "sha256": "fc9e8824fc8eb4d478a4c7676186a22ee0cc27721f578aeae25dd069a8a3a387",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_05.tif": {
+  "sha256": "f6f8560e74430815ec38df841867da008106cdbfae1fb2bc8ea5fe6308cf2ce0",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_06.tif": {
+  "sha256": "95f1998d7f1dde585ba53784561583c1331f28c18a62c46b2fd73746224ac797",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_07.tif": {
+  "sha256": "96ea61704b8a6f0b0c2b191e513d38ee98235f9eca90ae19e6628c69d3dc2627",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_08.tif": {
+  "sha256": "6153d2273bf3e7083e3ac4feaea49dfb9f185e799356e25bf220daeaa819a2fd",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_09.tif": {
+  "sha256": "f98c6e0d799a32bb8755baa5cb2457252d235166f3bfc68ccba4b43b0ced51fc",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample8/Rot_s1/rot_s1_10.tif": {
+  "sha256": "c3a89ae340dd25b547b12f2799183862f7a27ff4202004b71f0a18ccd1ae30ec",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 250
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9 Reference.tif": {
+  "sha256": "54c2cad801d9335daee5341d32f5650b418c9205e2f2c13e64552faa0633f322",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 185
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-01.tif": {
+  "sha256": "9ad66229296673a86d3a160d0464426960c30cc9f166d6a33150d5253d1a337e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 186
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-02.tif": {
+  "sha256": "6f86bedc9bba9c1f43716707c30bfba886a6e6b0da63fa469b3be8e95066d3e0",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 183
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-03.tif": {
+  "sha256": "b1a9e81ab09eb00fb15cfb912560e9e457c1ac252954a00017b9bb2f1dafd8bd",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 186
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-04.tif": {
+  "sha256": "15483241cf98a83da1d3c6bdf3ce24078077a70e3ee36fb3e6939b2e7dce4d4e",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 183
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-05.tif": {
+  "sha256": "7727b8bc207b4447cb3bd09fec94f1b531e2b3fc6aae987021469cd2380bb67c",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 184
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-06.tif": {
+  "sha256": "d14a7419760f8a14e4ae1291fe3e603fdaee10cf5f68fe2a4b89c01498e91a3f",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 186
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-07.tif": {
+  "sha256": "f15e3e7d4b292c8b55fe2859b0157b5f9d67dd8008dcd6f79d4b81d2bbbc9dab",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 183
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-08.tif": {
+  "sha256": "d2ef953fc9446c6c50ecf4e50f1e697c8009af582892f40934b41900d6c028ec",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 185
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-09.tif": {
+  "sha256": "4793eafd241277c1953cb00c5bcc5ee724a78d9d6cc72577656916cfddf1386b",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 184
+ },
+ "dic_challenge_1/2D-Challenge 1.0/Sample9/Sample9-10.tif": {
+  "sha256": "80401cd1e0904f58d553c3af96eaabe2a5197f1f392bb816bfaa4bff0aaabe50",
+  "shape": [
+   512,
+   512
+  ],
+  "dtype": "uint8",
+  "min": 0,
+  "max": 181
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star1NoNoise/Star1NoNoise/DIC_Challenge_Wave_Deformed_NoiseFree.tif": {
+  "sha256": "fc240912efdcbc5b5acb98eb1eafe88ac5880d67db2cc3ed72db3944761721c9",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 51,
+  "max": 205
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star1NoNoise/Star1NoNoise/DIC_Challenge_Wave_Reference_NoiseFree.tif": {
+  "sha256": "e805c37fe814aa8857ba1b05ef4cbd6b0b6c181b5d282a6c47f6a73dae296f75",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 51,
+  "max": 205
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star2Noise/Star2Noise/DIC_Challenge_Wave_Deformed_Noisy.tif": {
+  "sha256": "45a2c168290472e83d9e6ee323ced4e16666f9d4b3f263dd5d1723247b532089",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 45,
+  "max": 211
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star2Noise/Star2Noise/DIC_Challenge_Wave_Noisy2.tif": {
+  "sha256": "5521ad7cbe706d387f6780345fa36e0170ffa2e92dca9c181cc33fcf7e8b7b85",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 46,
+  "max": 212
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star2Noise/Star2Noise/DIC_Challenge_Wave_Reference_Noisy.tif": {
+  "sha256": "7549905c5d87c13948f6b452511b12a61343c4f406d8d4afd249fd8e8739dac0",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 46,
+  "max": 212
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star3NoNoiseStrain/Star3NoNoiseStrain/DIC_Challenge_Wave_Deformed_Strain.tif": {
+  "sha256": "e68f66b5f99eac75fbda9ff1c9e83072f24c780da003e18a54da2c87507de886",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 51,
+  "max": 205
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star3NoNoiseStrain/Star3NoNoiseStrain/DIC_Challenge_Wave_Reference_Strain.tif": {
+  "sha256": "82815f3a5e443540b874bfc8ccf64f7210fd90635c3804e2a4e73ce2e2bad808",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 51,
+  "max": 205
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star4NoiseStrain/Star4NoiseStrain/DIC_Challenge_Wave_Deformed_Strain_Noise.tif": {
+  "sha256": "cff6b8def77cba67bf4ba4dec8fb1c37808a96fde94d4490e42968ec50fc35ee",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 45,
+  "max": 211
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star4NoiseStrain/Star4NoiseStrain/DIC_Challenge_Wave_Reference_Strain_Noise.tif": {
+  "sha256": "768b99a206c949c5adef406f4c8e629139109fdf22ff7336db7f3406730061d1",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 46,
+  "max": 210
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star4NoiseStrain/Star4NoiseStrain/DIC_Challenge_Wave_Strain_Noise2.tif": {
+  "sha256": "9ef06aab899ab9cdadb7ec409afb055602279785ec0e4599050236ccad3e1609",
+  "shape": [
+   501,
+   2000
+  ],
+  "dtype": "uint8",
+  "min": 46,
+  "max": 212
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star5LargeNoisy/Star5LargeNoisy/DIC_Challenge_Star_Noise.tif": {
+  "sha256": "51d5b6096a4266a761ffa7b22b9260b502de07f652ccea9c931a93bd942fbfa8",
+  "shape": [
+   501,
+   4000
+  ],
+  "dtype": "uint8",
+  "min": 46,
+  "max": 211
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star5LargeNoisy/Star5LargeNoisy/DIC_Challenge_Star_Noise_Def.tif": {
+  "sha256": "9e8fead4be3fd2995b5668374cf129828469de22ccaf1daf1ff5f57c1c272d2c",
+  "shape": [
+   501,
+   4000
+  ],
+  "dtype": "uint8",
+  "min": 45,
+  "max": 209
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star5LargeNoisy/Star5LargeNoisy/DIC_Challenge_Star_Noise_Ref.tif": {
+  "sha256": "cb42521721ef98efdc81a6c6f2139e8f91e2a10ffd061ecef156154df56bfd2f",
+  "shape": [
+   501,
+   4000
+  ],
+  "dtype": "uint8",
+  "min": 44,
+  "max": 209
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star6StrainNoisy/Star6StrainNoisy/DIC_Challenge_Star_Strain_Noise.tif": {
+  "sha256": "ff6b62701af7a23dff8760d025d568ede338fe0103d84f3c17d2d65611c16ef6",
+  "shape": [
+   501,
+   4000
+  ],
+  "dtype": "uint8",
+  "min": 45,
+  "max": 212
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star6StrainNoisy/Star6StrainNoisy/DIC_Challenge_Star_Strain_Noise_Def.tif": {
+  "sha256": "fa4123dc714b914172c5654257649d09e27d9b1451e0e7508c0aee1d3768d851",
+  "shape": [
+   501,
+   4000
+  ],
+  "dtype": "uint8",
+  "min": 45,
+  "max": 210
+ },
+ "dic_challenge_2/2D-Challenge 2.0/Star6StrainNoisy/Star6StrainNoisy/DIC_Challenge_Star_Strain_Noise_Ref.tif": {
+  "sha256": "696d156cc13be5c6294e73856a190c2ec43f67a2bf80e17185b22d698a9b6a86",
+  "shape": [
+   501,
+   4000
+  ],
+  "dtype": "uint8",
+  "min": 45,
+  "max": 211
+ }
+}
