@@ -1,20 +1,10 @@
 // Tests mínimos del núcleo sin dependencias externas (se ejecutan con ctest).
 #include <cmath>
-#include <cstdio>
 #include <stdexcept>
 #include <vector>
 
+#include "check.hpp"
 #include "rdic/core.hpp"
-
-static int failures = 0;
-
-#define CHECK(cond)                                                       \
-    do {                                                                  \
-        if (!(cond)) {                                                    \
-            std::fprintf(stderr, "FALLO %s:%d: %s\n", __FILE__, __LINE__, #cond); \
-            ++failures;                                                   \
-        }                                                                 \
-    } while (0)
 
 int main() {
     std::vector<double> f = {1, 5, 2, 8, 3, 9, 4, 7};
@@ -46,6 +36,5 @@ int main() {
 
     CHECK(rdic::version() == RDIC_VERSION);
 
-    if (failures == 0) std::printf("test_core: OK\n");
-    return failures == 0 ? 0 : 1;
+    return rdic_test::report("test_core");
 }

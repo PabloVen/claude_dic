@@ -42,10 +42,11 @@ jobs:
         # Desde un directorio ajeno para probar el paquete instalado, no el árbol de fuentes.
         # RDIC_REQUIRE_CORE=1: la sesión falla si falta la extensión o h5py (src/tests/conftest.py),
         # así que no puede quedar en verde con tests omitidos. Incluye test_reproducibility.py (R-D5).
+        # Los tests `slow` (p. ej. la imagen de 4504 × 4504 px de T-05) quedan fuera del job principal.
         working-directory: ${{ runner.temp }}
         env:
           RDIC_REQUIRE_CORE: "1"
-        run: python -m pytest ${{ github.workspace }}/src/tests -ra
+        run: python -m pytest ${{ github.workspace }}/src/tests -ra -m "not slow"
 
   lint:
     name: ruff

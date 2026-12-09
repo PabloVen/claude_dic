@@ -1,14 +1,18 @@
-"""Tests de la B-spline de referencia (T-04, condición C-1 de la etapa 2; D-039).
+"""Tests de la B-spline (condición C-1 de la etapa 2; D-039).
 
-Criterio de aceptación en ``docs/plan_etapa2.md``, T-04, puntos 1 a 5.
+Referencia NumPy: criterio de T-04 (puntos 1 a 5 de ``docs/plan_etapa2.md``). Versión C++
+(``_core.BSplineImage``): criterio de T-05, al final del fichero.
 """
 
 from __future__ import annotations
+
+from concurrent.futures import ThreadPoolExecutor
 
 import numpy as np
 import pytest
 from scipy import ndimage
 
+from richelieu_dic import core
 from richelieu_dic.dic2d import bspline_prefilter_ref, bspline_value_grad_ref, bspline_value_ref
 from richelieu_dic.dic2d.interpolation import _POLES, _horizon
 
@@ -279,3 +283,140 @@ def test_input_not_modified():
     copy = img.copy()
     bspline_prefilter_ref(img, 5)
     np.testing.assert_array_equal(img, copy)
+
+
+# === Versión C++: _core.BSplineImage (T-05) =================================================
+#
+# Criterio: C++ = referencia con max|C++ − ref| ≤ 1e-12 · max|ref| en cada array (coeficientes,
+# valor, ∂f/∂x, ∂f/∂y), en 10⁴ puntos con puntos a ≤ 2 px del borde.
+
+needs_core = pytest.mark.skipif(not core.HAVE_CORE, reason="núcleo C++ no compilado")
+REL_CPP = 1e-12
+
+
+def _close(a, ref, rel=REL_CPP):
+    a = np.asarray(a)
+    ref = np.asarray(ref)
+    assert a.shape == ref.shape
+    np.testing.assert_array_equal(np.isnan(a), np.isnan(ref))
+    m = ~np.isnan(ref)
+    assert np.max(np.abs(a[m] - ref[m]), initial=0.0) <= rel * np.max(np.abs(ref[m]), initial=0.0)
+
+
+@needs_core
+@pytest.mark.parametrize("degree", DEGREES)
+@pytest.mark.parametrize("shape", [(6, 7), (20, 33), (70, 90), (31, 120)])
+@pytest.mark.parametrize("dtype", [np.float64, np.float32, np.uint8, np.uint16])
+def test_cpp_matches_reference(degree, shape, dtype):
+    h, w = shape
+    rng = np.random.default_rng(100 + h + w)
+    if np.issubdtype(dtype, np.integer):
+        img = rng.integers(0, np.iinfo(dtype).max if dtype is np.uint8 else 4095, size=shape).astype(dtype)
+    else:
+        img = rng.uniform(0, 4095, size=shape).astype(dtype)
+    b = core._core.BSplineImage(img, degree)
+    assert (b.rows, b.cols, b.degree) == (h, w, degree)
+    c_ref = bspline_prefilter_ref(img, degree)
+    _close(b.coefficients, c_ref)
+
+    x, y = _points_with_borders(h, w, n=10_000, seed=h * w)
+    f, fx, fy = b.value_grad(x, y)
+    f_ref, fx_ref, fy_ref = bspline_value_grad_ref(c_ref, x, y, degree)
+    assert np.all(np.isfinite(f))
+    _close(f, f_ref)
+    _close(fx, fx_ref)
+    _close(fy, fy_ref)
+    np.testing.assert_array_equal(b.value(x, y), f)
+
+
+@needs_core
+@pytest.mark.parametrize("degree", DEGREES)
+def test_cpp_outside_domain_and_shapes(degree):
+    h, w = 12, 17
+    b = core._core.BSplineImage(_image((h, w)), degree)
+    x = np.array([-1e-9, w - 1 + 1e-9, 3.0, 3.0, np.nan, np.inf, 0.0, w - 1.0])
+    y = np.array([3.0, 3.0, -1e-9, h - 1 + 1e-9, 3.0, 3.0, 0.0, h - 1.0])
+    for arr in b.value_grad(x, y) + (b.value(x, y),):
+        assert np.all(np.isnan(arr[:6])) and np.all(np.isfinite(arr[6:]))
+
+    assert b.value(3.5, 4.25).shape == ()
+    assert all(a.shape == () for a in b.value_grad(3.5, 4.25))
+    xx, yy = np.meshgrid(np.linspace(1, 15, 5), np.linspace(1, 10, 4))
+    assert b.value(xx, yy).shape == (4, 5)
+    assert b.value(np.array([]), np.array([])).shape == (0,)
+    with pytest.raises(ValueError):
+        b.value(np.zeros(3), np.zeros(4))
+    with pytest.raises(ValueError):
+        b.value_grad(np.zeros((2, 3)), np.zeros(6))
+
+
+@needs_core
+@pytest.mark.parametrize("degree", DEGREES)
+def test_cpp_errors(degree):
+    B = core._core.BSplineImage
+    for bad in (np.nan, np.inf, -np.inf):
+        img = _image((20, 20))
+        img[4, 7] = bad
+        with pytest.raises(ValueError):
+            B(img, degree)
+    B(_image((degree + 1, degree + 1)), degree)  # justo el soporte: admitido
+    for shape in [(degree, 20), (20, degree)]:
+        with pytest.raises(ValueError):
+            B(_image(shape), degree)
+    for shape in [(30,), (10, 10, 3), ()]:
+        with pytest.raises(ValueError):
+            B(np.ones(shape), degree)
+    for d in (0, 1, 2, 4, 6):
+        with pytest.raises(ValueError):
+            B(_image((10, 10)), d)
+
+
+@needs_core
+def test_cpp_coefficients_view():
+    img = _image((10, 12))
+    b = core._core.BSplineImage(img, 5)
+    c = b.coefficients
+    assert c.shape == (10, 12) and c.dtype == np.float64 and not c.flags.writeable
+    with pytest.raises(ValueError):
+        c[0, 0] = 1.0
+    expected = c.copy()
+    del b  # la vista mantiene vivo el objeto
+    np.testing.assert_array_equal(c, expected)
+    np.testing.assert_array_equal(img, _image((10, 12)))  # la imagen de entrada no cambia
+
+
+@needs_core
+@pytest.mark.parametrize("degree", DEGREES)
+def test_cpp_thread_safe(degree):
+    b = core._core.BSplineImage(_image((200, 300), seed=4), degree)
+    rng = np.random.default_rng(8)
+    chunks = [(rng.uniform(0, 299, 20_000), rng.uniform(0, 199, 20_000)) for _ in range(16)]
+    sequential = [b.value_grad(x, y) for x, y in chunks]
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        parallel = list(pool.map(lambda xy: b.value_grad(*xy), chunks))
+    for s, p in zip(sequential, parallel):
+        for a, c in zip(s, p):
+            np.testing.assert_array_equal(a, c)
+
+
+@needs_core
+@pytest.mark.slow
+def test_cpp_full_size_image():
+    # Imagen de 4504 × 4504 px (≈ 162 MB de coeficientes): se prefiltra sin error y coincide con la
+    # referencia en una franja de filas (la comparación completa necesitaría ≈ 0,5 GB más).
+    n = 4504
+    img = np.random.default_rng(0).integers(0, 4096, size=(n, n)).astype(np.uint16)
+    for degree in DEGREES:
+        b = core._core.BSplineImage(img, degree)
+        c = b.coefficients
+        assert c.shape == (n, n) and np.all(np.isfinite(c[::97]))
+        rng = np.random.default_rng(degree)
+        x = rng.uniform(0, n - 1, 2000)
+        y = rng.uniform(0, n - 1, 2000)
+        f = b.value(x, y)
+        assert np.all(np.isfinite(f))
+        del b, c
+    # Comparación con la referencia en una imagen alta y estrecha que recorre los 4504 px por filas.
+    strip = img[:, :64]
+    for degree in DEGREES:
+        _close(core._core.BSplineImage(strip, degree).coefficients, bspline_prefilter_ref(strip, degree))
