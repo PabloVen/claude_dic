@@ -1,6 +1,6 @@
 # Plan de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-03 hechas el 2026-12-09) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
+**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta la fila de la etapa 2 del
 `Plan de desarrollo — Aplicación DIC 3D.md` (duración estimada: 8–10 semanas). Su criterio de salida, «DIC Challenge
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`. Esta etapa es la primera verificación de R-U1 y R-U3
   y la primera medida de R-E1, R-E2 y R-E6 (tabla de verificación de la Etapa 0). También fija el umbral de R-S5.
-- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-038 (la siguiente libre es **D-039**); P-4 y P-7
+- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-039 (la siguiente libre es **D-040**); P-4 y P-7
   resueltos por D-032 y D-034; P-9 se trata en T-26 (D-037).
 - Validación: `validacion_etapa2.md` (datos del DIC Challenge en §1; cifras de las campañas en §2 a §10).
 - API: `api.md` (§1 qué es API, §2 núcleo, §3 generador, §4.2 `Project`, §8 registro de cambios).
@@ -156,13 +156,13 @@ D-038.
 
 ### Bloque B — Interpolación (C-1)
 
-#### [ ] T-04 · B-spline cúbica y quíntica en NumPy (`_ref`)
+#### [x] T-04 · B-spline cúbica y quíntica en NumPy (`_ref`)
 - **Cubre:** C-1 · **Depende de:** T-03.
 - **Ficheros:** `src/richelieu_dic/dic2d/interpolation.py` (nuevo), `src/tests/test_interpolation.py` (nuevo).
 - **Contenido:** `bspline_prefilter_ref(image, degree)`, `bspline_value_ref(coeffs, x, y, degree)` y `bspline_value_grad_ref(...)` para grados 3 y 5, con borde en espejo y horizonte de inicialización según el Anexo A.2. Coordenadas según D-016: el centro del píxel `(r, c)` está en `(x = c, y = r)`.
 - **Aceptación:**
   1. En posiciones enteras reproduce la imagen con error ≤ 1e-11 del rango.
-  2. Una imagen constante y una rampa lineal se reproducen a ≥ 10 px del borde con error ≤ 1e-10.
+  2. Una imagen constante y una rampa lineal se reproducen a ≥ 10 px del borde con error ≤ 1e-10. **Afinado (D-039):** con el borde en espejo la rampa solo se reproduce a ≥ 20 px en la cúbica y a ≥ 30 px en la quíntica; la constante, en todo el dominio.
   3. Frente a `scipy.ndimage.spline_filter` + `map_coordinates(order=n, mode="mirror", prefilter=False)` en 5000 puntos aleatorios, incluidos los bordes: diferencia ≤ 1e-9 del rango (provisional). Si la diferencia viene de una convención de borde distinta, se documenta y se justifica la tolerancia.
   4. El gradiente analítico coincide con diferencias centrales (h = 1e-4) con error relativo ≤ 1e-6 en el interior.
   5. Imagen con NaN o menor que el soporte del spline: `ValueError`.
@@ -453,6 +453,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 09-12-2026 | T-04 | C-1 (referencia NumPy) | Windows: Python 3.11.9, NumPy 2.4.6, SciPy 1.17.1, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel i9 (Intel64 Family 6 Model 141) | `src/richelieu_dic/dic2d/` (`__init__.py`, `interpolation.py`): `bspline_prefilter_ref`, `bspline_value_ref` y `bspline_value_grad_ref`, grados 3 y 5. `src/tests/test_interpolation.py`: 51 tests. Criterio: (1) muestras enteras ≤ 1e-11 del rango, con lados ≤ K y > K y con `uint8`/`uint16`; (2) afinado por D-039 (rampa a ≥ 20 px en la cúbica y ≥ 30 px en la quíntica; constante en todo el dominio); (3) frente a SciPy (`mode="mirror"`) en 5000 puntos con bordes y esquinas: ≤ 1e-9 del rango; medido con 4504 × 4504 px: valor 1,3e-15 (cúbica) y 1,2e-14 (quíntica) del rango, coeficientes 3,1e-15 y 4,2e-13; (4) gradiente frente a diferencias centrales ≤ 1e-6; (5) `ValueError` con NaN/inf, lado < n + 1, imagen no 2D y grado distinto de 3 y 5. Dos errores introducidos a propósito (polos quínticos + 1e-7; x↔y en la evaluación) hacen fallar 9 y 23 tests. Prefiltro (`validacion/tiempos_bspline.py`, semilla 0): 512 × 512 px, 0,011 s (cúbica) y 0,016 s (quíntica); 4504 × 4504 px, 0,84 s y 1,00 s (SciPy: 0,85 s y 1,19 s). Suite completa: `151 passed`, 0 omitidos (82 + 18 de datos + 51); se instaló `openpyxl` en el `.venv`, que faltaba, y los 18 tests de datos del Challenge pasan por primera vez en Windows. `ruff check src examples validacion`: sin avisos. Hallazgo: efecto del borde en espejo (D-039, punto 5) | C++ (T-05). CI sin ejecutar (próximo push). Error de interpolación frente a la distancia al borde: T-06 (D-039) |
 | 09-12-2026 | T-03 | C-2, C-9, C-10 (preparación) | — | Decisiones DE-1 a DE-8 aceptadas por el usuario y registradas como D-030 a D-037; diseño del núcleo 2D como D-038 (módulos, códigos de estado, rejilla anclada, ROI, valores por defecto provisionales). P-4 y P-7 resueltos. `convenciones.md` §6 (funciones de forma, estados, rejilla) y §9; `api.md` §9 con la API propuesta, marcada «no implementada». Sin cambios de código del paquete | Valores por defecto definitivos en T-10 y T-19 |
 | 09-12-2026 | T-02 | C-7, C-8 (preparación) | Linux (contenedor): Python 3.13.18, NumPy 2.5.3, SciPy 1.18.1, tifffile 2026.9.20, openpyxl 3.1.5, pytest 9.1.1, ruff 0.16.9; PC del usuario: lectura con PIL 12.3 | `validacion/datos.py` (lector y catálogo con verdad en la convención propia), `validacion/inventario_datasets.json` (267 TIFF), `src/tests/test_validation_data.py` (18 tests, marcador `data`) y `docs/validacion_etapa2.md` §1. Con los datos completos: `18 passed`; sin datos: `18 skipped`. Toda la suite en el contenedor (sin extensión ni h5py): `77 passed, 23 skipped`, sin errores por `--strict-markers`. `ruff check src examples validacion`: sin avisos. Dos errores introducidos a propósito (signo de v en la muestra 1, centro de rotación 255,5) hacen fallar sus tests. Inventario con tifffile = inventario con PIL en las 267 imágenes. Hallazgos: todas las imágenes de 8 bit; signos (TexGen con y hacia arriba, muestra 16 hacia −x), escalón de la 3b en y, rotaciones de −k° alrededor de (256, 256), muestra 14 con 2049 columnas, muestra 12 de paleta, carpetas Star5 y Star6 intercambiadas en `Results/`, verdad del 2.0 sin fase documentada. Lista cerrada para R-U: 3, 6 y 16 (D-031). `pyproject.toml`: marcadores `data` y `slow`, `--strict-markers`, `openpyxl` en `dev`; `ci.yml`: `ruff` también en `validacion` | Windows y CI no probados (`RDIC_REQUIRE_CORE=1 pytest -ra` con los datos en el PC; el próximo push ejecuta la CI). Verdad del 2.0 provisional (T-23) |
 | 09-12-2026 | T-01 | C-10 | — | `api.md` §0 (tests, extensión en Linux, `.rdic.h5`, CI y Windows al día), §6 (CMake ≥ 4.2, D-022; extra `dev`) y §7 (pendientes de la etapa 1 resueltos); `convenciones.md` §8 (CI 3.10–3.13); `instrucciones_proyecto.md` (radianes en el generador, D-026; etapa 2 en curso); `CLAUDE.md` (estructura con `validacion/`, `datasets/`, `plan_etapa2.md` y `validacion_etapa2.md`; datos y marcador `data`; estado). `grep -rn "excepción abierta" docs CLAUDE.md` solo la encuentra citada en `plan_etapa1.md` y en este plan | **[usuario]** El panel de instrucciones del Proyecto en claude.ai sigue diciendo «excepción abierta: el generador sintético usa grados» y «Siguiente: etapa 2»; copiar la línea de `instrucciones_proyecto.md` |
@@ -475,7 +476,8 @@ Orientativa: T-03 la confirma o la corrige antes de escribir código, y los camb
 ### A.2 B-spline con prefiltrado
 - Coeficientes por prefiltrado recursivo separable (causal y anticausal) en filas y en columnas. Polos: cúbica `z = √3 − 2`; quíntica `z₁ ≈ −0,430575347099973` y `z₂ ≈ −0,0430962882032647`. Ganancia `Π (1 − z)(1 − 1/z)`.
 - Borde en espejo de muestra entera (`d c b | a b c d | c b a`), como `mode="mirror"` de SciPy.
-- Inicialización causal truncada en `K = ⌈ln(1e-16)/ln|z|⌉` términos (o la longitud de la señal, si es menor), igual en NumPy y en C++, para que coincidan.
+- Inicialización causal truncada en `K = ⌈ln(1e-16)/ln|z|⌉` términos si la señal tiene más de K muestras; si no, fórmula exacta del espejo (D-039, que corrige «o la longitud de la señal, si es menor»). Igual en NumPy y en C++, para que coincidan.
+- Dominio de evaluación `[0, W − 1] × [0, H − 1]`; fuera, `NaN`. Lado mínimo `n + 1` (D-039).
 - Evaluación: `f(x, y) = Σ c[i, j] β⁽ⁿ⁾(x − j) β⁽ⁿ⁾(y − i)` con soporte de `n + 1` muestras por eje; gradiente con la derivada de `β⁽ⁿ⁾`.
 - El espejo es solo un recurso del prefiltro: un POI cuya huella deformada, más el soporte, salga de la imagen se marca con `status = 3`; no se extrapola.
 

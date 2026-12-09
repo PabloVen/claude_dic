@@ -66,6 +66,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-036 | Versión 0.3.0 al cerrar la etapa 2 | 2 | Vigente |
 | D-037 | Tareas opcionales de la etapa 2 | 2 | Vigente |
 | D-038 | Diseño del núcleo 2D: módulos, estados, rejilla y ROI | 2 | Vigente (valores por defecto provisionales) |
+| D-039 | Detalles de la B-spline de referencia: inicialización, dominio y efecto del borde | 2 | Vigente |
 
 ---
 
@@ -522,6 +523,26 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - **Valores por defecto provisionales:** subset 25 px, paso 8 px, orden 1, `tol = 1e-4` px (norma en el borde del subset), `max_iter = 20` y ZNCC mínimo 0,8. El interpolante por defecto se decide en T-19.
 - **Consecuencias:** `api.md` §9 recoge la API propuesta (no implementada). Los parámetros de cálculo pasan a ser API cuando se implementen (D-027, punto 4).
 - **Verificación:** tareas T-04 a T-16 de `plan_etapa2.md`.
+
+---
+
+## D-039 · Detalles de la B-spline de referencia: inicialización, dominio y efecto del borde
+
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** al implementar la referencia NumPy (T-04) aparecen detalles que el Anexo A.2 de `plan_etapa2.md` y D-038 no fijaban, o fijaban de forma inexacta, y uno de los criterios de aceptación de T-04 resulta imposible con el borde en espejo de D-038.
+- **Decisión:**
+  1. **Inicialización causal:** si la señal tiene más de `K = ⌈ln(1e-16)/ln|z|⌉` muestras (K = 28 en la cúbica; 44 y 12 en la quíntica), suma truncada de K términos; si no, la fórmula exacta del espejo (Unser, 1999; es la de SciPy). Sustituye a «o la longitud de la señal, si es menor» de A.2, que no es exacta: una imagen de 30 px fallaría frente a SciPy. Ambas ramas son deterministas y la versión C++ (T-05) las replica.
+  2. **Dominio de evaluación:** `0 ≤ x ≤ W − 1`, `0 ≤ y ≤ H − 1` (centros de los píxeles extremos, D-016). Fuera, o con coordenadas no finitas, valor y gradiente son `NaN`; no se extrapola. Dentro, el soporte usa los coeficientes reflejados en espejo, como `map_coordinates(mode="mirror")`.
+  3. **Tamaño mínimo:** cada lado ≥ `n + 1` muestras (4 en la cúbica, 6 en la quíntica); si no, `ValueError`.
+  4. **Error relativo del gradiente** (T-04, punto 4): `max|g_analítico − g_dif| / max|g_dif|`, por componente, en puntos a ≥ 10 px del borde; el error relativo punto a punto no está definido donde el gradiente se anula.
+  5. **Criterio 2 de T-04 afinado:** la rampa lineal se exige con error ≤ 1e-10 a ≥ 20 px del borde en la cúbica y a ≥ 30 px en la quíntica, no a ≥ 10 px; la constante, en todo el dominio. El espejo convierte la rampa en una «V» y el error decae como `|z|^d`. Medido por DN/px de pendiente (igual que SciPy con `mode="mirror"`, hasta 1e-14):
+
+     | Distancia al borde [px] | 2 | 5 | 10 | 15 | 20 | 25 | 30 |
+     | --- | --- | --- | --- | --- | --- | --- | --- |
+     | Cúbica | 1,1e-2 | 2,2e-4 | 3,0e-7 | 4,2e-10 | 6e-13 | — | — |
+     | Quíntica | 2,9e-2 | 2,3e-3 | 3,4e-5 | 5,0e-7 | 7,4e-9 | 1,1e-10 | 1,6e-12 |
+- **Consecuencias:** el espejo es solo un recurso del prefiltro, pero cerca del borde el interpolante no reproduce la imagen que habría fuera de él. Con un gradiente de speckle de, por ejemplo, 100 DN/px, el error de interpolación a 2 px del borde es del orden de 1 DN, mientras que `status = 3` (A.2) solo marca los puntos cuya huella más el soporte salen de la imagen. Es una posible fuente de sesgo para los POI junto al borde (R-U3). **T-06 mide el error de interpolación en función de la distancia al borde** y, si hace falta, se decide un margen mínimo en una entrada nueva antes de T-12.
+- **Verificación:** `src/tests/test_interpolation.py` (T-04); la versión C++ se valida contra la referencia en T-05.
 
 ---
 

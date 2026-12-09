@@ -1,6 +1,6 @@
 # API pública de richelieu_dic
 
-**Versión documentada:** 0.2.0 (código del repositorio, leído completo) · **Fecha:** 2026-12-09 (§0, §6 y §7 al día; §9, API propuesta de la etapa 2) · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Versión documentada:** 0.2.0 (código del repositorio, leído completo) · **Fecha:** 2026-12-09 (§0, §6 y §7 al día; §2.1, interpolación de T-04; §9, API propuesta de la etapa 2) · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia de solo lectura (2026-12-07; versión 2.4.1, con la 2.5.0 en desarrollo) está en el Contexto (`richelieu calibration api.md`) y no se edita aquí. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Test C++ (`cpp/tests/test_core.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK |
-| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos; Windows **no probado** |
+| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`; CI sin ejecutar todavía |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0` (`0.2.0` tras T-15). Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -57,6 +57,23 @@ double zncc (const double* f, const double* g, std::size_t n);
 - Las sumas usan compensación de Kahan para que el resultado no dependa de la escala de las intensidades.
 - Valor de referencia de los tests: `znssd([1,5,2,8,3,9,4,7], [2,4,3,7,3,8,6,6]) = 0,14181298666350162`.
 - `rdic::version()` devuelve la versión de CMake (`RDIC_VERSION`). La versión está en **tres sitios** que hay que mantener iguales: `CMakeLists.txt`, `pyproject.toml` y el valor de respaldo de `richelieu_dic.__version__` (`0.1.0+src`).
+
+## 2.1 Interpolación B-spline: `richelieu_dic.dic2d` (referencia NumPy, T-04)
+
+Primera parte del núcleo 2D (D-038, D-039). Por ahora solo la referencia NumPy; la versión C++ (`rdic::BSplineImage`) llega en T-05.
+
+| Función | Entrada | Salida |
+|---|---|---|
+| `bspline_prefilter_ref(image, degree=3)` | Imagen 2D de tipo numérico real (`uint8`, `uint16`, `float32`, `float64`…), convertida a `float64` sin reescalar; `degree` 3 o 5 | Coeficientes `float64` de la misma forma |
+| `bspline_value_ref(coeffs, x, y, degree=3)` | Coeficientes de `bspline_prefilter_ref` con el mismo grado; `x` (columna) e `y` (fila) en px, que se difunden entre sí | Valores con la forma difundida |
+| `bspline_value_grad_ref(coeffs, x, y, degree=3)` | Ídem | Tupla `(f, ∂f/∂x, ∂f/∂y)`, gradiente en DN/px |
+
+- Prefiltro recursivo separable con borde en espejo de muestra entera, como `scipy.ndimage.spline_filter(mode="mirror")`; inicialización causal truncada a `K = ⌈ln(1e-16)/ln|z|⌉` términos, o exacta si el lado tiene ≤ K muestras (D-039).
+- Coordenadas según D-016: el centro del píxel `(r, c)` está en `(x = c, y = r)`; en las posiciones enteras se reproduce la imagen.
+- Dominio `0 ≤ x ≤ W − 1`, `0 ≤ y ≤ H − 1`. Fuera, o con coordenadas no finitas, valor y gradiente son `NaN` (no se extrapola).
+- `ValueError` si el grado no es 3 o 5, si la imagen no es 2D o no es numérica, si tiene NaN o inf, o si algún lado tiene menos de `degree + 1` muestras (también para los coeficientes).
+- Cerca del borde el espejo no reproduce la imagen que habría fuera: una rampa tiene un error de 1e-2 por DN/px de pendiente a 2 px del borde (D-039, punto 5).
+- Coinciden con `map_coordinates(order=n, mode="mirror", prefilter=False)` hasta ≈ 1e-14 del rango (T-04).
 
 ## 3. Generador sintético: `richelieu_dic.synthetic`
 
@@ -187,7 +204,7 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 
 Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests en Windows, CI, definición de API pública (D-027) y `append_frames` (D-024).
 
-1. Funciones de la etapa 2 (interpolación, funciones de forma, IC-GN, estimación inicial, propagación, MIG): sin implementar; API propuesta en la sección 9 (D-038).
+1. Funciones de la etapa 2 (funciones de forma, IC-GN, estimación inicial, propagación, MIG): sin implementar; API propuesta en la sección 9 (D-038). La interpolación de referencia ya existe (§2.1); falta su versión C++ (T-05).
 2. Guardar el patrón de speckle completo con la verdad de referencia y resultados 2D en `.rdic.h5` 0.2 (D-034; T-13 y T-14).
 3. Lector del `.npz` de la calibración (con `format_version`) y, cuando exista, de su covarianza (sección 5; etapa 3).
 4. Funciones de las etapas 4 y siguientes (estéreo, deformaciones): sin implementar.
@@ -196,6 +213,7 @@ Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests e
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-09 | 0.3.0 (en desarrollo) | Nuevo `richelieu_dic.dic2d` con `bspline_prefilter_ref`, `bspline_value_ref` y `bspline_value_grad_ref` (T-04, D-039; sección 2.1). La versión del paquete sigue siendo 0.2.0 hasta el cierre de la etapa (D-036) |
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
 | 2026-12-08 | 0.2.0 | **Versión 0.2.0** (D-029), cierre de la etapa 1. Reúne los cambios de las filas siguientes con fecha 2026-12-08 |
 | 2026-12-08 | 0.2.0 | Sección 1 confirmada (D-027): qué cuenta como API pública, con `core` como módulo y `FORMAT_NAME`/`FORMAT_VERSION` fuera de la API. Sin cambios de código |
@@ -205,9 +223,9 @@ Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests e
 | 2026-12-08 | 0.2.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
 | 2026-12-07 | 0.1.0 | Sin cambios de código. Sección 5 actualizada con la calibración 2.4.1: claves `format_version`, `image_set_sha256` y `richelieu_version`, `.rcproj` y limitaciones vigentes (D-020) |
 
-## 9. API propuesta de la etapa 2 (no implementada)
+## 9. API propuesta de la etapa 2 (implementada solo en parte)
 
-Diseño de D-038 y del Anexo A de `docs/plan_etapa2.md`. **Nada de esta sección existe todavía en el código**:
+Diseño de D-038 y del Anexo A de `docs/plan_etapa2.md`. **Salvo la interpolación de referencia (§2.1, T-04), nada de esta sección existe todavía en el código**:
 cuando se implemente, pasa a las secciones 2 a 4 y se anota en la 8. Los valores por defecto son provisionales
 hasta T-10 y T-19.
 
@@ -238,8 +256,8 @@ imagen · `4` subset constante · `5` ZNCC bajo el umbral · `6` no alcanzado o 
 valores no finitos. Con estado distinto de 0, `p = NaN`.
 
 Funciones de referencia (`_ref`, también API como contrato de test): `bspline_prefilter_ref`,
-`bspline_value_ref`, `bspline_value_grad_ref`, `icgn_ref` y las de `shape`. Su firma exacta se fija al
-implementarlas (T-04, T-07, T-08).
+`bspline_value_ref`, `bspline_value_grad_ref`, `icgn_ref` y las de `shape`. Las de interpolación ya existen
+(§2.1); la firma de las demás se fija al implementarlas (T-07, T-08).
 
 ### 9.2 Núcleo C++
 
