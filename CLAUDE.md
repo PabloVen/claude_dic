@@ -22,7 +22,8 @@ datasets/                 DIC Challenge 2D 1.0 y 2.0 y sus artículos (fuera de 
 .github/workflows/ci.yml  CI en Linux y Windows
 docs/                     api.md, convenciones.md, formato_proyecto.md y decisiones.md
                           (de richelieu_dic), más el Plan, plan_etapa1.md, plan_etapa2.md,
-                          validacion_etapa2.md, la Etapa 0 e instrucciones_proyecto.md
+                          validacion_etapa2.md, retomar.md (cómo retomar en una conversación nueva),
+                          la Etapa 0 e instrucciones_proyecto.md
 ```
 `docs/api.md` y `docs/convenciones.md` son los de **richelieu_dic**. Los de richelieu_calibration no están en este repositorio: viven en su propio repositorio y, como copia de solo lectura (de 2026-12-07), en el Contexto del Proyecto de Claude. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
@@ -85,4 +86,4 @@ Etapas 0 y 1 completadas. Etapa 2 (núcleo de correlación 2D) en curso según `
 - Comprobado en Windows (VS 2026, MSVC 19.52, Python 3.11.9): núcleo C++ con CMake y `ctest` (3/3), 0 avisos con `/W4` y con g++ 8.3 `-Wall -Wextra -Wpedantic`; extensión compilada (`True 0.2.0`); 340 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos, incluidos los 18 de datos del DIC Challenge y uno `slow` (10-12-2026, T-10; la CI usa `-m "not slow"`); `ruff` sin avisos.
 - Comprobado en la CI (GitHub Actions, run #14 sobre el commit `8d8e636`, 10-12-2026): C++ (`ctest` 2/2) y Python en Ubuntu 26.04 (GCC 15.2, `-march=x86-64-v3` por defecto) y Windows con Python 3.10–3.13; 172 tests por job, con los 18 de datos omitidos (sin datos en la CI) y el `slow` deseleccionado; `ruff` OK. La 0.2.0 se comprobó en el run #8 (`4eee884`, etiqueta `Version-0.2.0`).
 - Sin comprobar: correlación completa (rejilla, estimación inicial y propagación no existen), lectura de la calibración, ensayo real completo para R-D5, imagen de 4504 × 4504 px en `.rdic.h5` (T-16, opcional).
-Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.
+Ver el plan en `docs/`. Para retomar en una conversación nueva (flujo de cada tarea, comandos y trampas del entorno): `docs/retomar.md`. Actualizar este apartado al cerrar cada etapa.
