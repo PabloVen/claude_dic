@@ -1,6 +1,6 @@
 # Validación de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 completo (T-02); §2 a §10 pendientes · **Plan:** `docs/plan_etapa2.md`
+**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 y §2 completos (T-02, T-06); §3 a §10 pendientes · **Plan:** `docs/plan_etapa2.md`
 
 Resumen de las campañas de validación de la etapa 2: datos, cifras, semillas y commit de cada resultado. Los
 scripts están en `validacion/`, las salidas completas en `salida/` (fuera de git) y la línea base para R-T3 en
@@ -175,7 +175,93 @@ menor que el de un par real. Se informa por separado.
 
 ## 2. Error de interpolación (T-06, E-11)
 
-Pendiente.
+Diagnóstico sin umbral: decide, junto con T-19, el interpolante por defecto (D-038) y mide el efecto del borde en
+espejo que pedía D-039.
+
+### 2.1 Método
+
+- **Script:** `validacion/error_interpolacion.py` (commit `eb79ab0`); tests en `src/tests/test_error_interpolacion.py`.
+  Ejecución: `python validacion/error_interpolacion.py` (≈ 12 min en el PC de desarrollo); salidas en `salida/t06/`
+  (`resultados.json`, `error_vs_s.png`, `borde.png`).
+- **Imágenes:** 256 × 256 px, `Camera()` por defecto (`supersample` 5, `psf_sigma` 0,5 px), **sin ruido ni
+  cuantización**: se compara la irradiancia `float64` (fracción del pozo lleno), así que solo se mide la
+  interpolación. Motas de 3, 4 y 5 px (`generate_speckle(diameter=…)`, cobertura y contraste por defecto; rango medio
+  de la imagen 0,749 del pozo lleno), 5 patrones por diámetro. El margen del patrón es el de por defecto más 64 px
+  (la densidad de motas no cambia), para poder renderizar la imagen ampliada del punto 2.4.
+- **Semillas:** `SeedSequence(2026).spawn(3)[i].spawn(5)[j]` para el patrón j del diámetro i.
+- **Traslación:** `s ∈ {0; 0,05; …; 1}` px en x y, por separado, en y. Como `D_s(x) = R(x − s)`, se compara
+  `D_s[r, c]` con el spline de `R` evaluado en `(c − s, r)` (o `(c, r − s)`). Interpolante: `_core.BSplineImage`,
+  grados 3 y 5.
+- **Métrica:** RMS de `f − D_s` a ≥ 20 px del borde, dividido por el rango de `R`; media cuadrática entre los dos
+  ejes y los 5 patrones. También el máximo absoluto.
+- **Entorno:** PC de desarrollo (Windows 11, Intel Core i7-11800H), Python 3.11.9, NumPy 2.4.6, núcleo C++ 0.2.0.
+
+### 2.2 Error en el interior
+
+RMS del error relativo al rango (las cifras de s y 1 − s coinciden; con s = 0 y s = 1 el error es ≈ 1e-16, lo que
+confirma la convención `x` = columna y el signo):
+
+| Mota [px] | Grado | s = 0,1 px | s = 0,25 px | s = 0,5 px | Equivalente con s = 0,5 en DN de 12 bit | Máximo absoluto (todas las s) |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 3 | 3,3e-4 | 8,0e-4 | 1,17e-3 | 3,6 | 1,1e-2 |
+| 3 | 5 | 1,7e-4 | 3,9e-4 | 5,5e-4 | 1,7 | 5,7e-3 |
+| 4 | 3 | 1,2e-4 | 2,9e-4 | 4,4e-4 | 1,3 | 4,4e-3 |
+| 4 | 5 | 4,2e-5 | 9,7e-5 | 1,38e-4 | 0,42 | 2,1e-3 |
+| 5 | 3 | 4,8e-5 | 1,2e-4 | 1,88e-4 | 0,58 | 2,2e-3 |
+| 5 | 5 | 1,2e-5 | 2,7e-5 | 3,8e-5 | 0,12 | 7,7e-4 |
+
+- El error es máximo en s = 0,5 px y simétrico en `s ↔ 1 − s`; x e y dan lo mismo (diferencia ≤ 1,3 %).
+- La dispersión entre patrones es pequeña: desviación típica ≤ 3,1 % del RMS (con s = 0,5).
+- La quíntica reduce el error a la mitad con motas de 3 px, a un tercio con 4 px y a un quinto con 5 px. Con motas
+  de 3 px la cúbica deja un error de 3,6 DN (RMS), comparable al ruido de la cámara simulada en los grises medios
+  (≈ 30 DN con 10 000 e⁻), aunque sistemático en lugar de aleatorio: es el origen del sesgo subpíxel en «S» que mide
+  E-2 (T-19).
+- El máximo es unas 10 veces el RMS: se concentra en los flancos más abruptos de las motas.
+- Figura: `salida/t06/error_vs_s.png`.
+
+### 2.3 Control del generador (A-8)
+
+Patrón 0 de cada diámetro, traslación en x, con `supersample` 15 frente a 5:
+
+| Mota [px] | Cúbica, s = 0,5 (ss 5 / ss 15) | Quíntica, s = 0,5 (ss 5 / ss 15) | `max_s RMS(D₁₅ − D₅)` |
+| --- | --- | --- | --- |
+| 3 | 1,195e-3 / 1,185e-3 | 5,72e-4 / 5,64e-4 | 2,7e-4 |
+| 4 | 4,43e-4 / 4,40e-4 | 1,43e-4 / 1,41e-4 | 1,7e-4 |
+| 5 | 1,83e-4 / 1,83e-4 | 3,75e-5 / 3,72e-5 | 1,2e-4 |
+
+- Las curvas de error de interpolación cambian ≤ 1,3 % con 15 subpíxeles: E-11 no depende de la integración del
+  generador.
+- Pero la imagen misma cambia (1e-4 a 3e-4 del rango, RMS), tanto como el error de interpolación de la quíntica.
+  Ese error es casi igual en `R` y en `D_s` y se cancela en esta comparación; si se cancela también en el
+  desplazamiento medido es lo que mide T-29 (E-14).
+
+### 2.4 Efecto del borde en espejo (D-039)
+
+Con s = 0,5 px, a una distancia k del borde, **exceso** RMS del spline de `R` respecto al de una imagen 64 px más
+ancha (o alta) de la misma escena, en la que esas posiciones son interiores. Se compara con el RMS del interior
+del punto 2.2. Es una diferencia sin ruido estadístico; el borde inicial se comporta igual por simetría.
+
+| Mota [px] | Grado | Exceso / interior en k = 0, 1, 2, 3, 5 px | k con exceso ≤ 10 % / ≤ 1 % del interior [px] |
+| --- | --- | --- | --- |
+| 3 | 3 | 19 · 5,1 · 1,4 · 0,37 · 0,026 | 4 / 6 |
+| 3 | 5 | 45 · 18 · 7,6 · 3,3 · 0,60 | 8 / 10 |
+| 4 | 3 | 40 · 11 · 2,9 · 0,77 · 0,055 | 5 / 7 |
+| 4 | 5 | 140 · 55 · 23 · 10 · 1,9 | 9 / 12 |
+| 5 | 3 | 81 · 22 · 5,8 · 1,6 · 0,11 | 6 / 7 |
+| 5 | 5 | 440 · 170 · 73 · 31 · 5,8 | 10 / 13 |
+
+- El exceso decae como `|z|^k`: factor 0,27 por píxel en la cúbica (`z = √3 − 2`) y 0,43 en la quíntica (su polo
+  dominante). Por eso la quíntica, más exacta en el interior, necesita más distancia al borde.
+- En valores absolutos (motas de 4 px, cúbica): ≈ 54 DN en el píxel del borde, ≈ 4 DN a 2 px, ≈ 0,07 DN a 5 px.
+  Junto al borde, el error del espejo es mucho mayor que el de interpolación.
+- Consecuencia: un subset cuya huella toca los últimos píxeles de la imagen está sesgado aunque no salga de ella
+  (`status = 3` de A.2 solo lo detecta si sale). Propuesta de margen mínimo en **D-041** (pendiente de confirmar).
+- Figura: `salida/t06/borde.png`.
+
+### 2.5 Qué no se ha medido aquí
+
+Imágenes con ruido y cuantización, deformaciones no rígidas y el efecto de este error sobre el desplazamiento
+medido (sesgo subpíxel): son E-1, E-2 y E-4 (T-19, T-20). El error del propio generador: E-14 (T-29).
 
 ## 3. Criterio de parada y radio de convergencia (T-10, E-10)
 

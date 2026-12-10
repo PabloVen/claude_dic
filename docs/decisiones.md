@@ -68,6 +68,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-038 | Diseño del núcleo 2D: módulos, estados, rejilla y ROI | 2 | Vigente (valores por defecto provisionales) |
 | D-039 | Detalles de la B-spline de referencia: inicialización, dominio y efecto del borde | 2 | Vigente |
 | D-040 | Sin contracción en FMA (`-ffp-contract=off`) en GCC y Clang | 2 | Vigente (amplía D-015) |
+| D-041 | Margen mínimo al borde de la imagen para la interpolación | 2 | Propuesta |
 
 ---
 
@@ -556,6 +557,20 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Decisión:** `-ffp-contract=off` en GCC y Clang, junto a `-fno-fast-math` (`CMakeLists.txt`, todos los objetivos: núcleo, extensión y tests). Se mantiene el test de igualdad exacta entre `value` y `value_grad`, que es el que lo detectó. La CI muestra en Linux la arquitectura de destino de `g++` y si define `__FMA__`.
 - **Justificación:** R-D5 pide el mismo resultado bit a bit en la misma máquina, y la contracción hace que el redondeo dependa de la versión del compilador y de cómo optimice cada función; también separaría Linux de Windows. El coste es pequeño: el núcleo no se compila con `-march` y las FMA solo aparecerían si el compilador apunta por defecto a una CPU con FMA.
 - **Verificación:** CI #14 (commit `8d8e636`) en verde: el diagnóstico confirma que el GCC 15.2 de Ubuntu 26.04 apunta por defecto a `-march=x86-64-v3` (define `__FMA__` y `__AVX2__`); con `-ffp-contract=off`, `ctest` 2/2 en Ubuntu y Windows y pytest con 172 pasados, 18 omitidos (marcador `data`, sin datos en la CI) y 1 deseleccionado (`slow`) en los 8 jobs (Python 3.10–3.13). En local, g++ 8.3 con `-mfma` genera 87 FMA en `bspline.cpp` y ninguna con `-ffp-contract=off`.
+
+---
+
+## D-041 · Margen mínimo al borde de la imagen para la interpolación
+
+- **Fecha:** 2026-12-10 · **Etapa:** 2 · **Estado:** propuesta, pendiente de confirmar por el usuario (completa D-038 y la consecuencia de D-039)
+- **Contexto:** D-039 encargó a T-06 medir el error de interpolación en función de la distancia al borde. La campaña E-11 (`validacion_etapa2.md` §2.4) muestra que el borde en espejo añade un error que decae como `|z|^k` (factor 0,27 por píxel en la cúbica y 0,43 en la quíntica). Con motas de 4 px y s = 0,5 px es 40 veces el error interior en el píxel del borde (≈ 54 DN de 12 bit con la cúbica) y 2,9 veces a 2 px. Queda por debajo del 10 % del error interior a 4–6 px (cúbica) y a 8–10 px (quíntica), según el diámetro. `status = 3` (A.2) solo marca los puntos cuya huella más el soporte salen de la imagen, así que un subset junto al borde queda sesgado sin marcar.
+- **Decisión (propuesta):**
+  1. Un POI recibe `status = 3` si alguna posición de su huella deformada (no solo el soporte) queda a menos de `m` px de un borde de la imagen: `x < m`, `x > W − 1 − m`, y lo mismo en y.
+  2. `m = 6` px con la cúbica y `m = 10` px con la quíntica: exceso ≤ 10 % del error interior para motas de 3 a 5 px (≤ 1 % en la cúbica).
+  3. Se comprueba en cada iteración de IC-GN con la huella actual, como el `status = 3` de A.2. El margen se guarda en `parameters` y no es configurable en la etapa 2.
+- **Justificación:** la cifra sale de la medida, no de una regla de soporte. El coste es pequeño: con un subset de 25 px, el centro del POI más cercano al borde pasa de unos 14–15 px (semiancho más soporte) a 18 px (cúbica) o 22 px (quíntica); en una imagen de 4504 px es una franja despreciable. Alternativas descartadas: extrapolar fuera de la imagen (inventa datos) y ponderar el subset (es de la etapa 6).
+- **Consecuencias:** T-08/T-09 (IC-GN) y T-12 (rejilla) aplican el margen; A.2 y la definición de `status = 3` se actualizan al confirmar. T-19 comprueba que los POI junto al margen no tienen sesgo mayor que los interiores. Si el interpolante por defecto (T-19) es la quíntica, el margen efectivo es 10 px.
+- **Verificación:** `validacion/error_interpolacion.py` (E-11, commit `eb79ab0`) y, al implementarlo, un test de T-09 o T-12 con un POI a `m − 1` y a `m` px del borde.
 
 ---
 
