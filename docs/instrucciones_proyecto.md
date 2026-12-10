@@ -8,7 +8,7 @@ Proyecto: richelieu_dic, aplicación de escritorio de DIC 3D estéreo con calida
 STACK Y ENTORNO
 - Núcleo C++17 (CMake, scikit-build-core, pybind11); app en Python ≥ 3.10 con NumPy, SciPy, OpenCV, PySide6 y PyVista/VTK; datos en HDF5 (.rdic.h5, esquema en docs/formato_proyecto.md).
 - OpenCorr y DICe solo como referencia y validación cruzada, nunca como dependencia.
-- Windows, Visual Studio 2026 (D-021), Intel Core i9, NVIDIA RTX 3080. Cálculo offline; objetivo orientativo de 60 s por estado.
+- Windows, Visual Studio 2026 (D-021). Desarrollo y pruebas en un Intel Core i7-11800H; producción en un Intel Core i9 con NVIDIA RTX 3080 (D-011). Cálculo offline; objetivo orientativo de 60 s por estado, que se comprueba en producción.
 
 DOCUMENTOS
 - Repositorio claude_dic, carpeta docs/ (originales): api.md (API propia de richelieu_dic), convenciones.md, decisiones.md (registro D-NNN y pendientes P-N), formato_proyecto.md, Etapa 0 — Requisitos metrológicos DIC 3D.md, Plan de desarrollo — Aplicación DIC 3D.md e instrucciones_proyecto.md. También CLAUDE.md en la raíz.

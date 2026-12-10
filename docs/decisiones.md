@@ -193,6 +193,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - El procesado es offline y sin límite de tiempo.
   - Objetivos orientativos: ≤ 60 s por estado con la configuración estándar (≈ 160 000 puntos) y ≤ 8 h por ensayo de 500 estados.
   - Equipo: Intel Core i9 y NVIDIA RTX 3080. La GPU solo se usará si la CPU no alcanza los objetivos (etapa 7).
+  - **Aclaración (2026-12-10):** ese es el equipo de **producción**, donde se usará la aplicación. El desarrollo y las pruebas se hacen en otro PC, con un Intel Core i7-11800H. Los tiempos medidos en desarrollo son orientativos; los objetivos se comprueban en el de producción.
 - **Regla:** ninguna optimización de velocidad puede empeorar los requisitos de precisión (R-T3).
 
 ## D-012 · Patrón de calibración de círculos de 300 × 250 mm con marcas O/X/Y

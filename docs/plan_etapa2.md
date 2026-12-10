@@ -33,8 +33,9 @@ Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta
     y las cifras que cierran una condición, a §10.
 - Al terminar una tarea: marcar su casilla, añadir una fila en §10 y decir qué se ha probado (con la salida de los
   comandos) y qué no.
-- **[usuario]**: necesita una acción o una decisión del usuario. **[Windows]**: se ejecuta en el PC con
-  Visual Studio 2026 (D-021).
+- **[usuario]**: necesita una acción o una decisión del usuario. **[Windows]**: se ejecuta en el PC de
+  desarrollo con Visual Studio 2026 (D-021; Intel Core i7-11800H). El equipo de producción (Intel Core i9 y
+  NVIDIA RTX 3080, D-011) es otro: los tiempos de esta etapa son de desarrollo y orientativos.
 - Si una tarea choca con un requisito o con una decisión vigente, se para y se avisa antes de seguir.
 
 ## 2. Estado de partida (09-12-2026)
@@ -368,7 +369,8 @@ D-038.
 #### [ ] T-27 · Tiempos de referencia (E-12; informativa)
 - **Cubre:** información para la etapa 7 (no es condición) · **Depende de:** T-12 **[Windows]**.
 - **Contenido:** tiempo por POI (subset de 25 px; órdenes 1 y 2; cúbica y quíntica; un hilo), prefiltro de 4504 × 4504 px, propagación de ≈ 160 000 POI y memoria máxima. Contexto: con 3 correlaciones por estado estéreo y ≈ 160 000 POI, 60 s por estado son ≈ 125 µs por correlación con un hilo; con paralelismo, ese presupuesto se multiplica por el número de hilos útiles.
-- **Aceptación:** cifras registradas en §10 y en `docs/validacion_etapa2.md` §10. Si las sumas compensadas resultan ser el cuello de botella, se anota para la etapa 7: no se quitan aquí (D-015).
+- **Equipo:** se mide en el PC de desarrollo (i7-11800H) y, si está disponible, también en el de producción (i9); R-T1 se juzga con el de producción (D-011).
+- **Aceptación:** cifras registradas en §10 y en `docs/validacion_etapa2.md` §10, con el equipo de cada cifra. Si las sumas compensadas resultan ser el cuello de botella, se anota para la etapa 7: no se quitan aquí (D-015).
 
 ### Bloque G — Cierre
 

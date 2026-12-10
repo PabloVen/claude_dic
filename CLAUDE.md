@@ -38,7 +38,9 @@ Según el README (Windows). Ver «Estado» para lo que se ha probado y lo que no
 - Cada algoritmo se escribe primero en NumPy (sufijo `_ref`, en `core.py`) y la versión C++ se valida contra él en los tests. Sin extensión compilada, `core` usa la referencia (`HAVE_CORE = False`).
 - App en Python con PySide6 y PyVista/VTK (aún sin código). Datos en HDF5 (`.rdic.h5`, formato 0.1).
 - OpenCorr y DICe solo como referencia y validación cruzada, no como dependencia.
-- Entorno: Windows, Visual Studio 2026 (MSVC 14.52, D-021), Intel i9, RTX 3080. Cálculo offline (objetivo orientativo: 60 s por estado). GPU solo si no se alcanzan los objetivos.
+- Entorno de desarrollo (donde se compila y se prueba): Windows 11, Visual Studio 2026 (MSVC 14.52, D-021), Intel Core i7-11800H.
+- Entorno de producción (donde se usará la aplicación): Intel Core i9 y NVIDIA RTX 3080 (D-011). Los tiempos medidos en desarrollo son orientativos; R-T1 se comprueba en producción.
+- Cálculo offline (objetivo orientativo: 60 s por estado). GPU solo si no se alcanzan los objetivos.
 
 ## Convenciones
 Detalle en `docs/convenciones.md`. Resumen:
