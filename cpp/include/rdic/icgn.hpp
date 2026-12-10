@@ -16,13 +16,16 @@
 
 namespace rdic {
 
-/// Códigos de estado (A.7). El 5 (ZNCC bajo el umbral) y el 6 (no alcanzado) son de la correlación completa.
+/// Códigos de estado (A.7). El 5 (ZNCC bajo el umbral) y el 6 (no alcanzado) los asigna la propagación
+/// (rdic/propagation.hpp), no icgn.
 enum IcgnStatus : std::uint8_t {
     kConverged = 0,
     kMaxIter = 1,
     kSingular = 2,
     kOutside = 3,
     kConstant = 4,
+    kLowZncc = 5,    ///< convergido, pero con ZNCC < zncc_min (se conservan znssd e iterations)
+    kUnreached = 6,  ///< no elegible (fuera de la ROI) o no alcanzado
     kDiverged = 7,
 };
 

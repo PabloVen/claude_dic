@@ -19,7 +19,8 @@ else()
 endif()
 
 # ---- Núcleo numérico (sin dependencia de Python) ----
-add_library(rdic_core STATIC cpp/src/core.cpp cpp/src/bspline.cpp cpp/src/shape.cpp cpp/src/icgn.cpp)
+add_library(rdic_core STATIC cpp/src/core.cpp cpp/src/bspline.cpp cpp/src/shape.cpp cpp/src/icgn.cpp
+            cpp/src/propagation.cpp)
 target_include_directories(rdic_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/cpp/include)
 target_compile_options(rdic_core PRIVATE ${RDIC_WARN})
 target_compile_definitions(rdic_core PUBLIC RDIC_VERSION="${PROJECT_VERSION}")
@@ -49,4 +50,8 @@ if(RDIC_BUILD_TESTS)
   target_link_libraries(test_icgn PRIVATE rdic_core)
   target_compile_options(test_icgn PRIVATE ${RDIC_WARN})
   add_test(NAME test_icgn COMMAND test_icgn)
+  add_executable(test_propagation cpp/tests/test_propagation.cpp)
+  target_link_libraries(test_propagation PRIVATE rdic_core)
+  target_compile_options(test_propagation PRIVATE ${RDIC_WARN})
+  add_test(NAME test_propagation COMMAND test_propagation)
 endif()
