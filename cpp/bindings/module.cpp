@@ -3,12 +3,16 @@
 #include <pybind11/pybind11.h>
 #include <pybind11/stl.h>
 
+#include <cstdint>
 #include <memory>
+#include <string>
 #include <tuple>
 #include <vector>
 
 #include "rdic/bspline.hpp"
 #include "rdic/core.hpp"
+#include "rdic/icgn.hpp"
+#include "rdic/shape.hpp"
 
 namespace py = pybind11;
 
@@ -102,6 +106,81 @@ py::array_t<double> bspline_coefficients(py::object self) {
     return a;
 }
 
+// ---- Funciones de forma (T-09) ----
+
+int order_from(const Array& p) {
+    if (p.ndim() != 1 || (p.size() != 6 && p.size() != 12))
+        throw std::invalid_argument("p debe ser un vector de 6 o 12 parámetros");
+    return p.size() == 6 ? 1 : 2;
+}
+
+std::tuple<py::array_t<double>, py::array_t<double>> shape_displacement(const Array& p, const Array& dx,
+                                                                         const Array& dy) {
+    const int order = order_from(p);
+    const auto shape = checked_shape(dx, dy);
+    py::array_t<double> ux(shape), uy(shape);
+    const double* pp = p.data();
+    const double* px = dx.data();
+    const double* py_ = dy.data();
+    double* pux = ux.mutable_data();
+    double* puy = uy.mutable_data();
+    for (py::ssize_t i = 0; i < dx.size(); ++i) rdic::displacement(pp, order, px[i], py_[i], pux[i], puy[i]);
+    return {ux, uy};
+}
+
+py::array_t<double> shape_warp_matrix(const Array& p) {
+    const int order = order_from(p);
+    const py::ssize_t k = order == 1 ? 3 : 6;
+    py::array_t<double> M({k, k});
+    rdic::warp_matrix(p.data(), order, M.mutable_data());
+    return M;
+}
+
+py::array_t<double> shape_compose_inverse_update(const Array& p, const Array& dp) {
+    const int order = order_from(p);
+    if (order_from(dp) != order) throw std::invalid_argument("p y dp deben tener el mismo orden");
+    py::array_t<double> out(p.size());
+    if (!rdic::compose_inverse_update(p.data(), dp.data(), order, out.mutable_data()))
+        throw std::invalid_argument("W(dp) no es invertible");
+    return out;
+}
+
+// ---- IC-GN (T-09) ----
+
+py::tuple icgn_batch_py(const rdic::BSplineImage& ref, const rdic::BSplineImage& cur, const Array& x,
+                        const Array& y, const Array& p0, int subset, int order, double tol, int max_iter,
+                        bool nan_on_failure) {
+    rdic::IcgnOptions opts;
+    opts.subset = subset;
+    opts.order = order;
+    opts.tol = tol;
+    opts.max_iter = max_iter;
+    opts.nan_on_failure = nan_on_failure;
+    rdic::icgn_check(ref, cur, opts);
+    const py::ssize_t np_ = rdic::n_params(order);
+    if (x.ndim() != 1 || y.ndim() != 1 || x.size() != y.size())
+        throw std::invalid_argument("x e y deben ser vectores 1D de la misma longitud");
+    const py::ssize_t n = x.size();
+    if (p0.ndim() != 2 || p0.shape(0) != n || p0.shape(1) != np_)
+        throw std::invalid_argument("p0 debe tener forma (N, " + std::to_string(np_) + ")");
+    py::array_t<double> p({n, np_}), sigma({n, np_}), znssd(n);
+    py::array_t<std::int16_t> iterations(n);
+    py::array_t<std::uint8_t> status(n);
+    const double* px = x.data();
+    const double* py_ = y.data();
+    const double* pp0 = p0.data();
+    double* pp = p.mutable_data();
+    double* ps = sigma.mutable_data();
+    double* pz = znssd.mutable_data();
+    std::int16_t* pi = iterations.mutable_data();
+    std::uint8_t* pst = status.mutable_data();
+    {
+        py::gil_scoped_release release;
+        rdic::icgn_batch(ref, cur, px, py_, pp0, static_cast<std::size_t>(n), opts, pp, pz, pi, pst, ps);
+    }
+    return py::make_tuple(p, znssd, iterations, status, sigma);
+}
+
 }  // namespace
 
 PYBIND11_MODULE(_core, m) {
@@ -125,4 +204,15 @@ PYBIND11_MODULE(_core, m) {
              "Valor en (x, y) (x = columna, y = fila); NaN fuera de [0, cols-1] x [0, rows-1].")
         .def("value_grad", &bspline_value_grad, py::arg("x"), py::arg("y"),
              "Valor y gradiente (f, df/dx, df/dy) en (x, y); NaN fuera del dominio.");
+
+    m.def("shape_displacement", &shape_displacement, py::arg("p"), py::arg("dx"), py::arg("dy"),
+          "Desplazamiento (ux, uy) en (dx, dy); orden según len(p) (T-09).");
+    m.def("shape_warp_matrix", &shape_warp_matrix, py::arg("p"), "Matriz del warp, 3 x 3 o 6 x 6 (T-09).");
+    m.def("shape_compose_inverse_update", &shape_compose_inverse_update, py::arg("p"), py::arg("dp"),
+          "p o dp^-1 = M(p) M(dp)^-1; ValueError si W(dp) no es invertible (T-09).");
+    m.def("icgn_batch", &icgn_batch_py, py::arg("ref"), py::arg("cur"), py::arg("x"), py::arg("y"),
+          py::arg("p0"), py::arg("subset") = 25, py::arg("order") = 1, py::arg("tol") = 1e-4,
+          py::arg("max_iter") = 20, py::arg("nan_on_failure") = true,
+          "IC-GN con ZNSSD en N POI (T-09, D-043). ref y cur: BSplineImage del mismo grado. Devuelve "
+          "(p, znssd, iterations, status, sigma_formal).");
 }

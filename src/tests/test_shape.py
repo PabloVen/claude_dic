@@ -5,6 +5,7 @@ from __future__ import annotations
 import numpy as np
 import pytest
 
+from richelieu_dic import core
 from richelieu_dic.dic2d import (
     compose_inverse_update_ref,
     displacement_ref,
@@ -279,3 +280,49 @@ def test_singular_update():
     dp[5] = np.nan
     with pytest.raises(ValueError):
         compose_inverse_update_ref(np.zeros(12), dp)
+
+
+# === Versión C++: _core.shape_* (T-09) ===========================================================
+needs_core = pytest.mark.skipif(not core.HAVE_CORE, reason="núcleo C++ no compilado")
+
+
+def _random_params(rng, order):
+    scale = np.array([1.0, 1.0, 0.02, 0.02, 0.02, 0.02, 4e-4, 4e-4, 4e-4, 4e-4, 4e-4, 4e-4])[: 6 * order]
+    return rng.uniform(-1.0, 1.0, 6 * order) * scale
+
+
+@needs_core
+@pytest.mark.parametrize("order", [1, 2])
+def test_cpp_shape_igual_referencia(order):
+    """C++ = referencia (≤ 1e-14 relativo) en desplazamiento, matriz del warp y composición (esta, en px en el
+    borde del subset y relativa a M)."""
+    rng = np.random.default_rng(40 + order)
+    dx, dy = _subset(12)
+    for _ in range(50):
+        p = _random_params(rng, order)
+        dp = 0.1 * _random_params(rng, order)
+        ux, uy = core._core.shape_displacement(p, dx, dy)
+        rx, ry = displacement_ref(p, dx, dy)
+        np.testing.assert_allclose(ux, rx, rtol=0, atol=1e-14 * np.max(np.abs(rx)))
+        np.testing.assert_allclose(uy, ry, rtol=0, atol=1e-14 * np.max(np.abs(ry)))
+        M = warp_matrix_ref(p)
+        np.testing.assert_allclose(core._core.shape_warp_matrix(p), M, rtol=0, atol=1e-14 * np.max(np.abs(M)))
+        c = core._core.shape_compose_inverse_update(p, dp)
+        r = compose_inverse_update_ref(p, dp)
+        # En px en el borde del subset (factores de la norma de A.5) y relativo a M, la escala del warp: las
+        # primeras derivadas salen de (1 + ux) − 1 y algunas segundas de restas con cancelación, así que el
+        # error relativo por parámetro no está definido cerca de cero.
+        m = 12.0
+        s = np.array([1, 1, m, m, m, m, m * m / 2, m * m / 2, m * m / 2, m * m / 2, m * m, m * m])[: r.size]
+        assert np.max(s * np.abs(c - r)) <= 1e-14 * m
+
+
+@needs_core
+def test_cpp_shape_errores():
+    p = np.zeros(6)
+    with pytest.raises(ValueError):
+        core._core.shape_compose_inverse_update(p, np.array([0.0, 0.0, -1.0, 0.0, 0.0, 0.0]))
+    with pytest.raises(ValueError):
+        core._core.shape_compose_inverse_update(p, np.zeros(12))
+    with pytest.raises(ValueError):
+        core._core.shape_warp_matrix(np.zeros(7))

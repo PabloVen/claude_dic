@@ -193,11 +193,13 @@ def test_deformada_constante():
 
 
 @pytest.mark.parametrize("order", [1, 2])
-@pytest.mark.parametrize("direction", ["x", "y", "diagonal"])
+@pytest.mark.parametrize("direction", ["x", "y", "diagonal", "casi_singular"])
 def test_hessiana_singular(order, direction):
     yy, xx = _grid()
-    s = {"x": xx, "y": yy, "diagonal": xx + yy}[direction]
+    s = {"x": xx, "y": yy, "diagonal": xx + yy, "casi_singular": xx}[direction]
     img = 1000.0 + 300.0 * np.cos(2 * np.pi * s / 20.0)
+    if direction == "casi_singular":  # pivote positivo diminuto: lo detecta el umbral, no un NaN
+        img = img + 1e-5 * np.cos(0.7 * yy * yy + 1.3 * xx * yy + 0.4 * xx)
     _failed(icgn_ref(img, img, 100, 100, np.zeros(6 * order), order=order), STATUS_SINGULAR)
 
 
@@ -267,7 +269,8 @@ def test_lote_independiente(affine_case):
         {"order": 3},
         {"order": True},
         {"degree": 4},
-        {"tol": 0.0},
+        {"tol": -1.0},
+        {"tol": np.inf},
         {"tol": np.nan},
         {"max_iter": 0},
         {"max_iter": 2.5},
@@ -318,3 +321,220 @@ def test_simetria(speckle_pair, degree):
     assert abs(np.mean(ab.p[:, 1] + ba.p[:, 1])) <= 0.002
     # y la traslación se recupera (sin ruido; el sesgo de interpolación es ≪ 0,01 px)
     assert abs(np.mean(ab.p[:, 0]) - 0.37) <= 0.01 and abs(np.mean(ab.p[:, 1]) + 0.21) <= 0.01
+
+
+# -- nan_on_failure y tol = 0 en la referencia (T-09) --------------------------------------------------------
+def test_tol_cero_hace_max_iter(affine_case):
+    ref, cur, xc, yc = affine_case
+    res = icgn_ref(ref, cur, xc, yc, start(P_AFFINE), tol=0.0, max_iter=4)
+    _failed(res, STATUS_MAX_ITER)
+    assert res.iterations[0] == 4
+
+
+def test_nan_on_failure_false(affine_case):
+    ref, cur, xc, yc = affine_case
+    p0 = start(P_AFFINE)
+    raw = icgn_ref(ref, cur, xc, yc, p0, tol=0.0, max_iter=4, nan_on_failure=False)
+    assert raw.status[0] == STATUS_MAX_ITER and raw.iterations[0] == 4
+    assert np.all(np.isfinite(raw.p)) and np.isfinite(raw.znssd[0]) and np.all(raw.sigma_formal > 0)
+    assert np.max(np.abs(raw.p[0, :2] - P_AFFINE[:2])) <= 1e-4  # 4 iteraciones bastan aquí
+    # con convergencia, idéntico al valor por defecto
+    a = icgn_ref(ref, cur, xc, yc, p0)
+    b = icgn_ref(ref, cur, xc, yc, p0, nan_on_failure=False)
+    np.testing.assert_array_equal(a.p, b.p)
+    assert a.znssd[0] == b.znssd[0]
+    # fallos: p es la última calculada (p0 si el fallo es anterior a la primera actualización)
+    out = icgn_ref(ref, cur, 3.0, 3.0, p0, nan_on_failure=False)
+    assert out.status[0] == STATUS_OUTSIDE
+    np.testing.assert_array_equal(out.p[0], p0)
+    assert np.isnan(out.znssd[0]) and np.all(np.isnan(out.sigma_formal))
+
+
+# === Versión C++: _core.icgn_batch (T-09) ===================================================================
+needs_core = pytest.mark.skipif(not core.HAVE_CORE, reason="núcleo C++ no compilado")
+
+
+def _cpp(ref, cur, x, y, p0, *, order=1, degree=3, subset=25, tol=1e-4, max_iter=20, nan_on_failure=True):
+    B = core._core.BSplineImage
+    x = np.atleast_1d(np.asarray(x, dtype=np.float64))
+    y = np.atleast_1d(np.asarray(y, dtype=np.float64))
+    p0 = np.ascontiguousarray(np.broadcast_to(np.asarray(p0, dtype=np.float64), (x.size, 6 * order)))
+    p, znssd, it, st, sig = core._core.icgn_batch(
+        B(ref, degree), B(cur, degree), x, y, p0, subset, order, tol, max_iter, nan_on_failure
+    )
+    return IcgnResult(p=p, znssd=znssd, iterations=it, status=st, sigma_formal=sig)
+
+
+@pytest.fixture(scope="module")
+def noisy_pair():
+    """Par sintético con ruido (speckle de 4 px, afín + traslación subpíxel) y 200 POI al azar."""
+    from richelieu_dic.synthetic import Affine, render_image
+
+    shape = (256, 256)
+    pattern = generate_speckle(shape, 4.0, rng=np.random.default_rng(7))
+    cam = Camera()
+    d = Affine.from_strain(exx=0.004, eyy=-0.002, exy=0.001, center=(128.0, 128.0)) + Translation(0.37, -0.21)
+    a = render_image(pattern, None, shape, cam, rng=1).astype(np.float64)
+    b = render_image(pattern, d, shape, cam, rng=2).astype(np.float64)
+    rng = np.random.default_rng(3)
+    # a ≥ 12 + 10 px del borde: todo el subset dentro también con el margen de la quíntica (D-041)
+    return a, b, rng.uniform(24.0, 231.0, 200), rng.uniform(24.0, 231.0, 200)
+
+
+def _p0(n_points, order, u=0.37, v=-0.21):
+    p0 = np.zeros((n_points, 6 * order))
+    p0[:, 0], p0[:, 1] = u, v
+    return p0
+
+
+def _assert_same_finite(a, b, scale, tol):
+    """Igualdad de p escalada por los factores de A.5, con NaN en los mismos sitios."""
+    np.testing.assert_array_equal(np.isnan(a), np.isnan(b))
+    fin = np.isfinite(a)
+    assert np.max(np.abs((scale * (a - b))[fin]), initial=0.0) <= tol
+
+
+@needs_core
+@pytest.mark.parametrize("order", [1, 2])
+@pytest.mark.parametrize("degree", [3, 5])
+def test_cpp_iteraciones_fijas(noisy_pair, quad_case, order, degree):
+    """Criterio 1: tol = 0, max_iter = 5: C++ = referencia a 1e-10 (p escalada) y ZNSSD con rel 1e-12."""
+    from richelieu_dic.dic2d.icgn import norm_scale
+
+    a, b, X, Y = noisy_pair
+    ref_q, cur_q, xc, yc = quad_case
+    cases = [(a, b, X, Y, _p0(X.size, order))]
+    gx = xc + np.array([-30.0, 0.0, 25.0, 40.0])
+    gy = yc + np.array([20.0, 0.0, -35.0, 10.0])
+    p0q = np.broadcast_to(start(P_QUAD)[: 6 * order], (4, 6 * order))
+    cases.append((ref_q, cur_q, gx, gy, p0q))
+    scale = norm_scale(order, 25)
+    for ref, cur, x, y, p0 in cases:
+        kw = {"order": order, "degree": degree, "tol": 0.0, "max_iter": 5, "nan_on_failure": False}
+        r = icgn_ref(ref, cur, x, y, p0, **kw)
+        c = _cpp(ref, cur, x, y, p0, **kw)
+        np.testing.assert_array_equal(c.status, r.status)
+        np.testing.assert_array_equal(c.iterations, r.iterations)
+        assert np.all(r.status == STATUS_MAX_ITER)
+        _assert_same_finite(c.p, r.p, scale, 1e-10)
+        ok = np.isfinite(r.znssd)
+        z = r.znssd[ok]
+        # D-044: rel 1e-12, salvo la cancelación de f̂ − ĝ cuando la ZNSSD es casi nula (≈ 1e-15·√ZNSSD)
+        assert np.all(np.abs(c.znssd[ok] - z) <= np.maximum(1e-12 * z, 1e-14 * np.sqrt(z)))
+        rel_sigma = np.abs(c.sigma_formal[ok] - r.sigma_formal[ok]) / r.sigma_formal[ok]
+        assert np.all(rel_sigma <= np.maximum(1e-10, 1e-14 / np.sqrt(z))[:, None])
+
+
+@needs_core
+@pytest.mark.parametrize("order", [1, 2])
+def test_cpp_parada_normal(noisy_pair, order):
+    """Criterio 2: mismo status, iteraciones ±1 y ‖s·Δp‖ ≤ 10·tol."""
+    from richelieu_dic.dic2d.icgn import norm_scale
+
+    a, b, X, Y = noisy_pair
+    p0 = _p0(X.size, order)
+    r = icgn_ref(a, b, X, Y, p0, order=order)
+    c = _cpp(a, b, X, Y, p0, order=order)
+    np.testing.assert_array_equal(c.status, r.status)
+    assert np.max(np.abs(c.iterations.astype(int) - r.iterations)) <= 1
+    ok = r.status == STATUS_CONVERGED
+    assert np.count_nonzero(ok) >= 180
+    assert np.max(np.linalg.norm(norm_scale(order, 25) * (c.p[ok] - r.p[ok]), axis=1)) <= 10 * 1e-4
+
+
+@needs_core
+def test_cpp_estados_degenerados():
+    """Mismos estados que la referencia en los casos degenerados de T-08."""
+    yy, xx = _grid()
+    imgs = {
+        "constante": np.full((SIZE, SIZE), 1234.0),
+        "franjas": 1000.0 + 300.0 * np.cos(2 * np.pi * xx / 20.0),
+        "franjas_diagonales": 1000.0 + 300.0 * np.cos(2 * np.pi * (xx + yy) / 20.0),
+        # H casi singular con pivote positivo diminuto: solo lo detecta el umbral del pivote (D-043)
+        "casi_singular": 1000.0
+        + 300.0 * np.cos(2 * np.pi * xx / 20.0)
+        + 1e-5 * np.cos(0.7 * yy * yy + 1.3 * xx * yy + 0.4 * xx),
+        "analitica": analytic(xx, yy),
+    }
+    x = np.array([100.0, 100.0, 17.0, 18.0, 100.0])
+    y = np.array([100.0, 100.0, 100.0, 100.0, 100.0])
+    p0 = np.zeros((5, 6))
+    p0[1, 0] = np.nan
+    p0[4, 0] = 90.0
+    for img in imgs.values():
+        r = icgn_ref(img, img, x, y, p0)
+        c = _cpp(img, img, x, y, p0)
+        np.testing.assert_array_equal(c.status, r.status)
+        np.testing.assert_array_equal(np.isnan(c.p), np.isnan(r.p))
+    for name in ("franjas", "franjas_diagonales", "casi_singular"):
+        for order in (1, 2):
+            res = _cpp(imgs[name], imgs[name], 100, 100, np.zeros(6 * order), order=order)
+            assert res.status[0] == STATUS_SINGULAR
+
+
+@needs_core
+def test_cpp_lote_permutado(noisy_pair):
+    """Criterio 3: cada POI idéntico bit a bit con cualquier permutación y partición del lote."""
+    a, b, X, Y = noisy_pair
+    B = core._core.BSplineImage
+    fa, fb = B(a, 3), B(b, 3)
+    p0 = _p0(X.size, 2)
+    full = core._core.icgn_batch(fa, fb, X, Y, p0, order=2)
+    perm = np.random.default_rng(5).permutation(X.size)
+    shuffled = core._core.icgn_batch(fa, fb, X[perm], Y[perm], p0[perm], order=2)
+    inv = np.argsort(perm)
+    for k in range(5):
+        np.testing.assert_array_equal(shuffled[k][inv], full[k])
+    parts = [
+        core._core.icgn_batch(fa, fb, X[s], Y[s], p0[s], order=2)
+        for s in (slice(0, 7), slice(7, 150), slice(150, None))
+    ]
+    for k in range(5):
+        np.testing.assert_array_equal(np.concatenate([part[k] for part in parts]), full[k])
+
+
+@needs_core
+def test_cpp_dos_hilos(noisy_pair):
+    """Criterio 4: dos hilos a la vez dan lo mismo que en secuencia (el binding libera el GIL)."""
+    from concurrent.futures import ThreadPoolExecutor
+
+    a, b, X, Y = noisy_pair
+    B = core._core.BSplineImage
+    fa, fb = B(a, 3), B(b, 3)
+    p0 = _p0(X.size, 1)
+    halves = (slice(0, 100), slice(100, None))
+    seq = [core._core.icgn_batch(fa, fb, X[s], Y[s], p0[s]) for s in halves]
+    with ThreadPoolExecutor(max_workers=2) as pool:
+        par = list(pool.map(lambda s: core._core.icgn_batch(fa, fb, X[s], Y[s], p0[s]), halves))
+    for s_res, p_res in zip(seq, par, strict=True):
+        for k in range(5):
+            np.testing.assert_array_equal(p_res[k], s_res[k])
+
+
+@needs_core
+def test_cpp_argumentos_invalidos():
+    img = analytic(*_grid()[::-1])
+    B = core._core.BSplineImage
+    f3, f5 = B(img, 3), B(img, 5)
+    x = np.array([100.0])
+    p0 = np.zeros((1, 6))
+    bad = [
+        {"subset": 24},
+        {"subset": 3},
+        {"order": 3},
+        {"tol": -1.0},
+        {"tol": np.nan},
+        {"max_iter": 0},
+        {"max_iter": 40000},
+    ]
+    for kw in bad:
+        with pytest.raises(ValueError):
+            core._core.icgn_batch(f3, f3, x, x, p0, **kw)
+    with pytest.raises(ValueError):
+        core._core.icgn_batch(f3, f5, x, x, p0)  # grados distintos
+    with pytest.raises(ValueError):
+        core._core.icgn_batch(f3, B(img[:-1], 3), x, x, p0)  # formas distintas
+    with pytest.raises(ValueError):
+        core._core.icgn_batch(f3, f3, x, x, np.zeros((1, 12)))  # p0 de otro orden
+    with pytest.raises(ValueError):
+        core._core.icgn_batch(f3, f3, x, np.array([1.0, 2.0]), p0)  # x e y de longitudes distintas

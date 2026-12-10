@@ -154,8 +154,8 @@ def _check_args(ref, cur, x, y, p0, subset, order, degree, tol, max_iter):
     if isinstance(subset, bool) or int(subset) != subset or subset < 5 or subset % 2 == 0:
         raise ValueError(f"el subset debe ser un entero impar ≥ 5; es {subset!r}")
     subset = int(subset)
-    if not (np.isfinite(tol) and tol > 0):
-        raise ValueError(f"tol debe ser positivo; es {tol!r}")
+    if not (np.isfinite(tol) and tol >= 0):
+        raise ValueError(f"tol debe ser finito y ≥ 0; es {tol!r}")
     if isinstance(max_iter, bool) or int(max_iter) != max_iter or max_iter < 1:
         raise ValueError(f"max_iter debe ser un entero ≥ 1; es {max_iter!r}")
     ref = np.asarray(ref, dtype=np.float64)
@@ -176,12 +176,13 @@ def _check_args(ref, cur, x, y, p0, subset, order, degree, tol, max_iter):
 
 
 # -- IC-GN ---------------------------------------------------------------------------------------------------
-def _icgn_point(cf, cg, shape, xc, yc, p0, subset, order, degree, tol, max_iter):
+def _icgn_point(cf, cg, shape, xc, yc, p0, subset, order, degree, tol, max_iter, nan_on_failure):
     n = n_params(order)
     nan = np.full(n, np.nan)
+    p = np.array(p0, dtype=np.float64)
 
     def fail(status, it=0):
-        return nan, np.nan, it, status, nan
+        return (nan if nan_on_failure else p.copy()), np.nan, it, status, nan
 
     margin = MARGIN[degree]
     dx, dy = subset_offsets(subset)
@@ -200,12 +201,11 @@ def _icgn_point(cf, cg, shape, xc, yc, p0, subset, order, degree, tol, max_iter)
     chol = _Cholesky(J.T @ J, scale)
     if not chol.ok:
         return fail(STATUS_SINGULAR)
-    p = np.array(p0, dtype=np.float64)
     if not np.all(np.isfinite(p)):
         return fail(STATUS_DIVERGED)
 
     it = 0
-    converged = False
+    status = None
     while True:
         ux, uy = displacement_ref(p, dx, dy, order)
         xw, yw = xr + ux, yr + uy
@@ -216,24 +216,29 @@ def _icgn_point(cf, cg, shape, xc, yc, p0, subset, order, degree, tol, max_iter)
         if _is_constant(g, dg):
             return fail(STATUS_CONSTANT, it)
         r = fc - (df / dg) * gc
-        if converged:
+        if status is not None:
             break
         if it == max_iter:
-            return fail(STATUS_MAX_ITER, it)
+            status = STATUS_MAX_ITER
+            break
         dp = -chol.solve(J.T @ r)
         try:
-            p = compose_inverse_update_ref(p, dp, order)
+            p_new = compose_inverse_update_ref(p, dp, order)
         except ValueError:  # W(Δp) no invertible
             return fail(STATUS_DIVERGED, it + 1)
+        p = p_new
         it += 1
         if not np.all(np.isfinite(p)) or np.linalg.norm(scale * (p - p0)) > subset:
             return fail(STATUS_DIVERGED, it)
-        converged = np.linalg.norm(scale * dp) < tol
+        if np.linalg.norm(scale * dp) < tol:
+            status = STATUS_CONVERGED
 
+    if status != STATUS_CONVERGED and nan_on_failure:
+        return fail(status, it)
     znssd = math.fsum((fhat - gc / dg) ** 2)
     s2 = math.fsum(r * r) / (r.size - n)
     sigma = np.sqrt(s2 * chol.inverse_diag())
-    return p, znssd, it, STATUS_CONVERGED, sigma
+    return p, znssd, it, status, sigma
 
 
 def icgn_ref(
@@ -248,18 +253,24 @@ def icgn_ref(
     degree: int = 3,
     tol: float = 1e-4,
     max_iter: int = 20,
+    nan_on_failure: bool = True,
 ) -> IcgnResult:
     """IC-GN con ZNSSD en los POI ``(x, y)`` de la referencia (referencia NumPy, T-08).
 
     ``ref``, ``cur``: imágenes 2D de la misma forma (se convierten a ``float64`` sin reescalar).
     ``x`` (columna), ``y`` (fila): escalares o vectores 1D, enteros o no. ``p0``: valor inicial, ``(n,)``
     (común) o ``(N, n)``, con ``n`` = 6 (orden 1) o 12 (orden 2). ``subset``: lado impar ≥ 5, px. ``degree``:
-    B-spline 3 o 5. ``tol``: norma de A.5 de ``Δp`` (cambio de desplazamiento en el borde del subset, px).
-    ``max_iter``: número máximo de actualizaciones.
+    B-spline 3 o 5. ``tol`` ≥ 0: norma de A.5 de ``Δp`` (cambio de desplazamiento en el borde del subset, px);
+    con ``tol = 0`` se hacen exactamente ``max_iter`` actualizaciones. ``max_iter``: número máximo de
+    actualizaciones.
 
     Cada POI se calcula por separado (sin estado compartido, D-038). Los casos degenerados no lanzan
     excepción: se devuelven con su ``status`` y ``NaN``. ``znssd`` y ``sigma_formal`` (``√diag(s²·H⁻¹)``,
     ``s² = Σr²/(n − n_p)``, A.10) se evalúan con la ``p`` final.
+
+    ``nan_on_failure=False`` (diagnóstico; T-09 y E-10): con estado distinto de 0, ``p`` es la última
+    calculada (``p0`` si el fallo es anterior a la primera actualización) en lugar de ``NaN``; con estado 1
+    también se dan ``znssd`` y ``sigma_formal`` en esa ``p``.
     """
     ref, cur, x, y, p0, subset, order, degree, tol, max_iter = _check_args(
         ref, cur, x, y, p0, subset, order, degree, tol, max_iter
@@ -267,7 +278,7 @@ def icgn_ref(
     cf = bspline_prefilter_ref(ref, degree)
     cg = bspline_prefilter_ref(cur, degree)
     out = [
-        _icgn_point(cf, cg, ref.shape, xc, yc, pp, subset, order, degree, tol, max_iter)
+        _icgn_point(cf, cg, ref.shape, xc, yc, pp, subset, order, degree, tol, max_iter, nan_on_failure)
         for xc, yc, pp in zip(x, y, p0, strict=True)
     ]
     n = n_params(order)
