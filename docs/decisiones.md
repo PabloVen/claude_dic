@@ -65,13 +65,14 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-035 | Regla «valor con su incertidumbre» (k = 2) y sesgo de deformación provisional | 2 | Vigente |
 | D-036 | Versión 0.3.0 al cerrar la etapa 2 | 2 | Vigente |
 | D-037 | Tareas opcionales de la etapa 2 | 2 | Vigente |
-| D-038 | Diseño del núcleo 2D: módulos, estados, rejilla y ROI | 2 | Vigente (valores por defecto provisionales) |
+| D-038 | Diseño del núcleo 2D: módulos, estados, rejilla y ROI | 2 | Vigente (valores por defecto provisionales; `tol` y `max_iter` en D-045) |
 | D-039 | Detalles de la B-spline de referencia: inicialización, dominio y efecto del borde | 2 | Vigente |
 | D-040 | Sin contracción en FMA (`-ffp-contract=off`) en GCC y Clang | 2 | Vigente (amplía D-015) |
 | D-041 | Margen mínimo al borde de la imagen para la interpolación | 2 | Vigente (completa D-038) |
 | D-042 | Criterio de la composición truncada de segundo orden (T-07) | 2 | Vigente (afina un criterio de T-07) |
 | D-043 | Jacobiano, singularidad y estados del IC-GN de referencia (T-08) | 2 | Vigente (afina A.3, A.5 y A.7) |
 | D-044 | Comparación de la ZNSSD entre C++ y la referencia cuando es casi nula (T-09) | 2 | Vigente (afina un criterio de T-09) |
+| D-045 | Valores por defecto de parada del IC-GN y radio de convergencia (T-10) | 2 | Vigente (sustituye los de D-038) |
 
 ---
 
@@ -513,7 +514,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-038 · Diseño del núcleo 2D: módulos, estados, rejilla y ROI
 
-- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente. Los valores por defecto son provisionales hasta T-10 y T-19
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente. Los valores por defecto son provisionales hasta T-10 y T-19; `tol` y `max_iter` los fija D-045 (T-10)
 - **Contexto:** T-03 fija el diseño antes del código. El detalle técnico está en el Anexo A de `plan_etapa2.md`.
 - **Decisión:**
   - **Módulos:**
@@ -622,6 +623,20 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Decisión:** la ZNSSD se compara con `|ZNSSD_C++ − ZNSSD_ref| ≤ max(1e-12·ZNSSD, 1e-14·√ZNSSD)`. Con ZNSSD ≥ 1e-4 (cualquier imagen con ruido de cámara) es exactamente `rel 1e-12`; por debajo, el término de cancelación tiene 5 veces de margen sobre lo medido. `sigma_formal` (que no estaba en el criterio y se compara además) usa `rel ≤ max(1e-10, 1e-14/√ZNSSD)` por la misma razón (sale de `Σr²`).
 - **Justificación:** la cifra de `p`, que es la que importa para la medida, no cambia. La ZNSSD casi nula solo se da con imágenes sin ruido.
 - **Verificación:** `src/tests/test_icgn.py` (`test_cpp_iteraciones_fijas`).
+
+---
+
+## D-045 · Valores por defecto de parada del IC-GN y radio de convergencia (T-10)
+
+- **Fecha:** 2026-12-10 · **Etapa:** 2 · **Estado:** vigente, `tol` aceptado por el usuario el 2026-12-10 (sustituye los valores provisionales de D-038)
+- **Contexto:** la campaña E-10 (`docs/validacion_etapa2.md` §3) mide el efecto de `tol` y el radio de convergencia con imágenes sintéticas con ruido: 64 condiciones (subsets 15–31 px, órdenes 1 y 2, B-spline 3 y 5, dos estados y dos patrones). La regla escrita en T-10 («el mayor `tol` cuyo efecto sobre σ y sesgo es ≤ 0,001 px») da `tol = 1e-2`, con un efecto de 2,2e-4 px. Pero con `1e-2` un POI aislado cambia hasta 0,02 px, y las derivadas, hasta 5e-3 (RMS 1,6e-4). Supera el aviso de 1e-5 en el RMS de las derivadas que fijaba el plan de T-10, que es el 5 % de R-E1. Con `1e-3`, el RMS de las derivadas aún es 1,6e-5; con `1e-4`, 1,6e-6.
+- **Decisión:**
+  - `tol = 1e-4` px (norma de A.5) por defecto. Es una desviación de la regla escrita, más estricta, y la aceptó el usuario. El coste es ≈ 1 iteración por POI respecto a `1e-2` (mediana 4 frente a 3).
+  - `max_iter = 35` por defecto, en lugar de 20. Es el menor múltiplo de 5 ≥ 2 × p99,9: p99,9 = 17 sobre 772 534 POI convergidos con `tol = 1e-4`, juntando el estudio de `tol` y el radio. Con subset 15 y orden 2 el p99,9 es 58, así que esa combinación perderá algunos POI con estado 1.
+  - **Radio de convergencia** en traslación (≥ 99 % convergidos a la verdad, B-spline cúbica): 3,5 / 4,0 / 4,5 / 5,0 px con orden 1 y 2,0 / 3,0 / 3,5 / 4,0 px con orden 2, para subsets de 15 / 21 / 25 / 31 px. En rotación (inicio sin derivadas), ≥ 10° en todos los casos (no se probó más).
+  - **Precisión exigida a la estimación inicial (T-11):** ≤ 2,25 px con la configuración de referencia (subset 25, orden 1) y ≤ 1,75 px con orden 2.
+- **Justificación:** el criterio de parada no debe añadir error apreciable a lo que se mide, y las deformaciones salen del campo de desplazamientos o de las derivadas del subset. Con `1e-4`, el cambio por POI es ≤ 2e-4 px y el de las derivadas ≤ 1,6e-6 RMS, despreciable frente a R-U1 y R-E1. Más allá del radio aparecen convergencias falsas (`status = 0` en otro mínimo): 1,3 % a 5 px y 32 % a 8 px con subset 25.
+- **Verificación:** `validacion/convergencia.py --tol 1e-4`, `src/tests/test_convergencia.py`; valores por defecto iguales en `icgn_ref`, `rdic::IcgnOptions` y `_core.icgn_batch` (`test_valores_por_defecto_d045` y `test_icgn.cpp`).
 
 ---
 

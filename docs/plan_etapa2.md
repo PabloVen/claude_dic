@@ -1,6 +1,6 @@
 # Plan de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09; T-05 a T-09, el 2026-12-10) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
+**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09; T-05 a T-10, el 2026-12-10) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta la fila de la etapa 2 del
 `Plan de desarrollo — Aplicación DIC 3D.md` (duración estimada: 8–10 semanas). Su criterio de salida, «DIC Challenge
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`. Esta etapa es la primera verificación de R-U1 y R-U3
   y la primera medida de R-E1, R-E2 y R-E6 (tabla de verificación de la Etapa 0). También fija el umbral de R-S5.
-- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-044 (la siguiente libre es **D-045**); P-4 y P-7
+- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-045 (la siguiente libre es **D-046**); P-4 y P-7
   resueltos por D-032 y D-034; P-9 se trata en T-26 (D-037).
 - Validación: `validacion_etapa2.md` (datos del DIC Challenge en §1; cifras de las campañas en §2 a §10).
 - API: `api.md` (§1 qué es API, §2 núcleo, §3 generador, §4.2 `Project`, §8 registro de cambios).
@@ -224,13 +224,14 @@ D-038.
   5. `ctest` con `test_icgn`; 0 avisos.
 - **Hecho:** `rdic::icgn` e `icgn_batch` (`rdic/icgn.hpp`), `rdic/shape.hpp`, `_core.icgn_batch` y `_core.shape_*`. En la referencia, `tol ≥ 0` y `nan_on_failure` (para el criterio 1). D-044 (ZNSSD casi nula). Evidencia en §10.
 
-#### [ ] T-10 · Criterio de parada y radio de convergencia (E-10)
+#### [x] T-10 · Criterio de parada y radio de convergencia (E-10)
 - **Cubre:** C-2 · **Depende de:** T-09.
 - **Ficheros:** `validacion/convergencia.py` (nuevo), `docs/validacion_etapa2.md` §3, `docs/decisiones.md`.
 - **Contenido:**
   1. `tol ∈ {1e-2, 1e-3, 1e-4, 1e-5, 1e-6}` en la configuración de referencia: efecto sobre σ y sesgo, distribución de iteraciones.
   2. Radio de convergencia: error inicial de 0 a 8 px (paso 0,5) en traslación y de 0 a 10° en rotación; subsets de 15, 21, 25 y 31 px; órdenes 1 y 2; porcentaje de POI que convergen a la verdad.
 - **Aceptación:** `tol` por defecto = el mayor cuyo efecto sobre σ y sobre el sesgo es ≤ 0,001 px; `max_iter` por defecto por encima del percentil 99,9 de iteraciones, con margen; los dos y el radio de convergencia, registrados en una entrada D-NNN. El radio fija la precisión que T-11 debe dar.
+- **Hecho:** campaña en `validacion/convergencia.py`, resultados en `validacion_etapa2.md` §3. `tol = 1e-4` (la regla escrita daba `1e-2`, que se descartó por el efecto sobre las derivadas), `max_iter = 35` y radio en **D-045**. Evidencia en §10.
 
 ### Bloque D — Estimación inicial y propagación (C-3)
 
@@ -240,7 +241,7 @@ D-038.
 - **Contenido (Anexo A.6):** ZNCC por FFT con normalización por imágenes integrales; estimación afín por características (SIFT, prueba de razón, `cv2.estimateAffine2D` con RANSAC), con una copia normalizada a 8 bit **solo para detectar**, nunca para medir; elección automática de la semilla.
 - **Aceptación:**
   1. La ZNCC por FFT coincide con la búsqueda exhaustiva con `zncc_ref` en casos pequeños (plantilla de 21 px, búsqueda ±5 px): mismo máximo y valor a 1e-10. Este es su oráculo: el código Python es la implementación y no tiene versión C++ (DE-4).
-  2. Traslaciones (3,4; −2,7), (35,5; 12,2) y (120,3; −80,1) px en 512 × 512 px: error de la estimación ≤ la mitad del radio de convergencia de T-10.
+  2. Traslaciones (3,4; −2,7), (35,5; 12,2) y (120,3; −80,1) px en 512 × 512 px: error de la estimación ≤ la mitad del radio de convergencia de T-10: ≤ 2,25 px con subset 25 y orden 1, ≤ 1,75 px con orden 2 (D-045).
   3. Rotaciones de 2°, 5° y 10°, solas y con 50 px de traslación: el IC-GN de la semilla converge desde la estimación por características.
   4. 50 realizaciones con semillas distintas: 100 % de semillas correctas.
   5. Imagen sin textura: fallo explícito, no un valor.
@@ -459,6 +460,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 10-12-2026 | T-10 | C-2 (parada y radio) | Windows, Python 3.11.9, NumPy 2.4.6, núcleo C++ 0.2.0 (MSVC 19.52); Intel Core i7-11800H (PC de desarrollo) | `validacion/convergencia.py` (commit `d7ec54c`), `--tol 1e-4`, 797 s; 512 × 512 px con ruido, speckle de 4 px, 2 patrones, 64 condiciones de `tol` (subsets 15–31, órdenes 1–2, B-spline 3 y 5, dos estados) y radio con la cúbica. Regla escrita → `tol = 1e-2` (efecto 2,2e-4 px), pero el RMS de las derivadas (1,6e-4) supera el aviso de 1e-5 → **`tol = 1e-4`** (efecto 2,2e-6 px; derivadas RMS 1,6e-6; aceptado por el usuario). p99,9 de iteraciones 17 → **`max_iter = 35`** (antes 20). Radio en traslación (≥ 99 %): 3,5 / 4,0 / 4,5 / 5,0 px (orden 1) y 2,0 / 3,0 / 3,5 / 4,0 px (orden 2) para subsets 15 / 21 / 25 / 31; rotación ≥ 10° en todos. Convergencias falsas dentro del radio ≤ 0,6 %; a 8 px, hasta 34 %. Reproducibilidad: `--rapido` dos veces → JSON idéntico. D-045. pytest completo: 340 pasados, 0 omitidos; `ctest` 3/3 y 0 avisos con MSVC y g++ 8.3 | Precisión de T-11: ≤ 2,25 px (subset 25, orden 1); motas de 3 y 5 px en T-19 |
 | 10-12-2026 | T-09 | C-2 (C++), C-9 (independencia del lote) | Windows: MSVC 19.52 (VS 2026) con CMake 4.3.1, `/W4 /fp:precise`; g++ 8.3 (MinGW) con `-Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off`; Python 3.11.9, NumPy 2.4.6, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel Core i7-11800H (PC de desarrollo) | `rdic/shape.hpp`, `rdic/icgn.hpp` (`icgn`, `icgn_batch`, `icgn_check`), `_core.icgn_batch` y `_core.shape_*` (commit `ff44daf`); en la referencia, `tol ≥ 0` y `nan_on_failure` para poder comparar con iteraciones fijas (con estado 1, `p` era `NaN`). Criterio 1 (`tol = 0`, `max_iter = 5`; 200 POI de speckle de 4 px con ruido, afín + traslación, y 4 POI de la imagen analítica; órdenes 1 y 2, grados 3 y 5): estados e iteraciones iguales, ‖s·Δp‖∞ ≤ 1,3e-14 (pedido 1e-10), ZNSSD con rel ≤ 2,6e-14 con ruido; sin ruido, la ZNSSD casi nula pierde dígitos por cancelación (rel hasta 1,6e-8, abs ≤ 1,2e-18) → D-044. Criterio 2: estados e iteraciones iguales (diferencia 0) y ‖s·Δp‖ ≤ 1,3e-14. Criterio 3: lote permutado y partido idéntico bit a bit (pytest y `ctest`). Criterio 4: dos hilos = secuencial, bit a bit. Criterio 5: `ctest` 3/3, 0 avisos con MSVC y g++. Shape C++ = referencia (≤ 1e-14·M en px en el borde del subset). Errores introducidos en C++ (signo de `Δp`, sin proyección, umbral del pivote, ½ de `warp_matrix`): fallan 26/10, 1/9, 2/1 (ctest/pytest) y 1/6; el del pivote no lo detectaba ningún test hasta añadir franjas con una perturbación de 1e-5 DN (con franjas puras el pivote es 0 o negativo y lo detecta el NaN). Tiempo por POI (un hilo, subset 25, valores por defecto, ≈ 4 iteraciones): C++ 0,21 / 0,30 ms (cúbica, órdenes 1 / 2) y 0,31 / 0,42 ms (quíntica); referencia 14–25 veces más lenta. pytest completo: 325 pasados, 0 omitidos | Valores por defecto y radio de convergencia (T-10); Linux/GCC 15 en la CI |
 | 10-12-2026 | T-08 | C-2 (referencia NumPy); casilla «Criterio ZNSSD» | Windows: Python 3.11.9, NumPy 2.4.6, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel Core i7-11800H (PC de desarrollo) | `dic2d/icgn.py` (`icgn_ref`, `IcgnResult`, `fagn_ref` como oráculo; commit `f90a8f9`) y `src/tests/test_icgn.py` (57 tests). Prototipo previo: el jacobiano de A.3 converge de forma lineal y el escalado de Jacobi no detecta franjas verticales → D-043. Imagen analítica (6 cosenos, periodos 16–40 px), cúbica, valores por defecto, inicio a 0,5 px: orden 1, error ≤ 7,1e-6 px y ≤ 5,2e-6 px/px; orden 2 con cuadrática, ≤ 3,0e-5 px, ≤ 6,0e-6 px/px y ≤ 8,7e-7 px/px² (quíntica: ≤ 1,1e-7 px); igual con el POI (100,5; 80,25); 3–4 iteraciones, ≤ 6 hasta 1e-8 px. IC-GN − FA-GN ≤ 8,5e-8 px y ≤ 4,9e-9 px/px. Invarianza `2,5·g + 300` ≤ 1e-9. ZNSSD = `core.znssd_ref` (1e-12). Estados 2, 3, 4, 1 y 7 (este, con `p0` no finito y con cosenos de 60–110 px trasladados 30 px; con 20 px converge a la verdad). Simetría (speckle de 4 px, sin ruido, 169 POI, traslación (0,37; −0,21)): media de `u(A→B) + u(B→A)` −5,3e-5 px (cúbica) y −8,3e-6 px (quíntica). Errores introducidos a propósito (signo de `Δp`, `Δx`↔`Δy` en `J`, +0,5 px en el subset, sin proyección): fallan 34, 33, 2 y 10 tests. pytest completo: 301 pasados, 0 omitidos | C++ (T-09); valores por defecto (T-10); ruido real |
 | 10-12-2026 | T-07 | C-2 (referencia NumPy) | Windows: Python 3.11.9, NumPy 2.4.6, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel Core i7-11800H (PC de desarrollo) | `dic2d/shape.py` (`n_params`, `displacement_ref`, `warp_matrix_ref`, `params_from_matrix_ref`, `compose_inverse_update_ref`, `params_from_deformation`) y `Deformation.hess` en el generador (commit `7a31a5d`). `src/tests/test_shape.py`: 35 tests. Criterios 1–3 y 5 como estaban: identidad; `Affine.from_strain` con `ground_truth` (1e-12); primer orden exacto (≤ 1e-12 px, 41 × 41 px); `uxx = a` da `½ a Δx²`. Criterio 4 afinado con D-042 (el escrito era imposible): exacta con `dp` de primer orden; ×100 al dividir `p` y `dp`; ×9,9 al dividir solo `dp`; 2,6e-5 px con valores típicos. Errores introducidos a propósito (sin ½, signo en la 6 × 6, composición invertida, `H` traspuesta): fallan 5, 1, 9 y 5 tests. pytest completo: 244 pasados, 0 omitidos | Uso en el IC-GN (T-08) y versión C++ (T-09) |
@@ -506,7 +508,7 @@ Orientativa: T-03 la confirma o la corrige antes de escribir código, y los camb
 
 ### A.5 Convergencia
 - Norma de parada: `‖Δp‖ = √(Δu² + Δv² + Σ(M·Δ∂₁)² + Σ(M²/2·Δ∂₂)² + Σ(M²·Δ∂ₓᵧ)²)`, con `M = (L − 1)/2`, `∂₁` las cuatro primeras derivadas, `∂₂` las cuatro segundas puras (con el ½ de DE-3) y `∂ₓᵧ` las dos cruzadas. Es el cambio de desplazamiento en el borde del subset, en px. Los mismos factores escalan los parámetros para la comparación C++–NumPy de T-09.
-- Por defecto (provisional; los fija T-10): `tol = 1e-4` px, `max_iter = 20`. Divergencia: `‖p − p₀‖` mayor que `L` px o valores no finitos.
+- Por defecto (D-045, T-10): `tol = 1e-4` px, `max_iter = 35` (provisionalmente era 20). Divergencia: `‖p − p₀‖` mayor que `L` px o valores no finitos.
 - D-043: `iterations` = número de actualizaciones; convergido cuando ‖Δp‖ < `tol` tras actualizar; la ZNSSD y `sigma_formal` se evalúan con la `p` final. La norma de `p − p₀` es la misma de arriba; también es divergencia un `W(Δp)` no invertible.
 
 ### A.6 Estimación inicial y propagación

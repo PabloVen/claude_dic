@@ -265,7 +265,84 @@ medido (sesgo subpíxel): son E-1, E-2 y E-4 (T-19, T-20). El error del propio g
 
 ## 3. Criterio de parada y radio de convergencia (T-10, E-10)
 
-Pendiente.
+Fija los valores por defecto de `tol` y `max_iter` del IC-GN y el radio de convergencia que la estimación inicial
+(T-11) debe respetar. Decisión: **D-045**.
+
+### 3.1 Método
+
+- **Script:** `validacion/convergencia.py` (commit `d7ec54c`); tests en `src/tests/test_convergencia.py`.
+  Ejecución: `python validacion/convergencia.py --tol 1e-4` (≈ 13 min en el PC de desarrollo); salidas en
+  `salida/t10/` (`resultados.json`, `radio_convergencia.png`). Sin `--tol`, el radio y `max_iter` se calculan con
+  el `tol` de la regla escrita.
+- **Imágenes:** 512 × 512 px, `Camera()` por defecto **con ruido y cuantización** (`render_image`), speckle de 4 px.
+  Dos patrones (`SeedSequence(2026).spawn(2)`); cada imagen con su propia semilla de ruido.
+- **POI:** rejilla con paso 8 px a ≥ 64 px del borde (2304 POI por imagen); para la rotación, solo los que están a
+  ≤ 192 px del centro (1800), para que el subset girado no salga de la imagen.
+- **Correlación:** `_core.icgn_batch` (C++, igual a la referencia a 1e-14, T-09).
+- **Estudio de `tol`:** dos estados, traslación (0,3; −0,6) px + afín (εxx = 1e-3, εyy = −5e-4, εxy = 3e-4), y
+  traslación (0,45; 0,2) px + sinusoide de 0,5 px y 200 px de longitud de onda. Subsets 15, 21, 25 y 31 px; órdenes
+  1 y 2; B-spline 3 y 5: 64 condiciones. Inicio en la verdad redondeada al px. Cada `tol` de {1e-2, …, 1e-6} se
+  compara con `tol = 1e-8` (`max_iter = 100` en todo el estudio).
+- **Radio:** B-spline cúbica, con el `tol` fijado. Traslación: error inicial de 0 a 8 px en pasos de 0,5, en una
+  dirección al azar por POI, sobre el estado afín. Rotación: 0 a 10° (paso 1°) alrededor del centro, inicio con
+  `(u, v)` exactos y derivadas nulas. Convergido a la verdad: `status = 0` y error de `(u, v)` ≤ 0,1 px; con
+  `status = 0` más lejos, convergencia falsa. Radio: último error con ≥ 99 % de POI convergidos a la verdad.
+- **Reproducibilidad:** dos ejecuciones `--rapido` con la misma semilla dan el mismo JSON (salvo tiempos y commit),
+  y lo comprueba un test.
+- **Entorno:** PC de desarrollo (Windows 11, Intel Core i7-11800H), Python 3.11.9, NumPy 2.4.6, núcleo C++ 0.2.0.
+
+### 3.2 Efecto de `tol`
+
+Máximo sobre las 64 condiciones. «Efecto» = |Δσ| y |Δsesgo| de `u` y `v` frente a `tol = 1e-8`; las diferencias
+por POI y de las derivadas son frente a la misma referencia. Iteraciones de los POI convergidos.
+
+| `tol` (px) | efecto σ, sesgo (px) | dif. máx. `u`, `v` por POI (px) | dif. derivadas (RMS; máx.) | iter. orden 1 (p50 / p99,9 / máx.) | iter. orden 2 (p50 / p99,9 / máx.) |
+| --- | --- | --- | --- | --- | --- |
+| 1e-2 | 2,2e-4 | 2,0e-2 | 1,6e-4; 5,1e-3 | 3 / 4 / 21 | 3 / 11 / 62 |
+| 1e-3 | 2,0e-5 | 2,3e-3 | 1,6e-5; 4,4e-4 | 3 / 6 / 30 | 4 / 18 / 89 |
+| **1e-4** | 2,2e-6 | 2,0e-4 | 1,6e-6; 4,9e-5 | 4 / 8 / 38 | 4 / 26 / 99 |
+| 1e-5 | 2,1e-7 | 2,2e-5 | 1,8e-7; 7,0e-6 | 4 / 9 / 47 | 5 / 34 / 100 |
+| 1e-6 | 2,2e-8 | 2,3e-6 | 1,7e-8; 4,9e-7 | 5 / 11 / 55 | 6 / 39 / 98 |
+
+- El efecto baja un orden de magnitud por cada orden de `tol`. La convergencia es casi cuadrática con subsets
+  ≥ 21 px (p99,9 de 3 a 6 iteraciones con `1e-2`–`1e-4`). Con 15 px es lenta: la Hessiana está peor condicionada.
+  Con orden 2, p99,9 vale 26 iteraciones con `1e-2` y 58 con `1e-4`. En todo el estudio, 38 de 147 456 POI no
+  convergen ni en 100 iteraciones con `1e-8`.
+- Los máximos de las columnas 3 y 4 vienen del subset 15 con orden 2. Con subset 25, `tol = 1e-2` da hasta 4,8e-4 px
+  por POI y 1,4e-4 en las derivadas, y `tol = 1e-4` da 6e-6 px y 1,2e-6.
+- **Regla escrita** (el mayor `tol` con efecto ≤ 0,001 px): `1e-2`. **Fijado: `1e-4`** (D-045), porque con `1e-2`
+  y `1e-3` el cambio RMS de las derivadas supera el aviso de 1e-5 fijado en el plan de T-10 (5 % de R-E1).
+
+### 3.3 Radio de convergencia (`tol = 1e-4`)
+
+| Subset (px) | Orden 1: traslación (px) | Orden 2: traslación (px) | Rotación, ambos órdenes (°) [px en el borde] | Falsas dentro del radio (traslación, máx.) |
+| --- | --- | --- | --- | --- |
+| 15 | 3,5 | 2,0 | ≥ 10 [≥ 1,22] | 0,3 % (orden 1) · 0,6 % (orden 2) |
+| 21 | 4,0 | 3,0 | ≥ 10 [≥ 1,75] | 0,1 % · 0,1 % |
+| 25 | **4,5** | **3,5** | ≥ 10 [≥ 2,09] | 0,1 % · 0,0 % |
+| 31 | 5,0 | 4,0 | ≥ 10 [≥ 2,62] | 0,2 % · 0,1 % |
+
+- El radio en traslación crece con el subset y es ≈ 1 px menor con orden 2, que tiene más grados de libertad para
+  caer en otro mínimo.
+- A partir del radio el porcentaje baja deprisa: con subset 25 y orden 1, 98,4 % a 5 px y 32 % a 8 px. Las
+  convergencias falsas suben con él: 1,3 % a 5 px y 32 % a 8 px. **Son el riesgo real** de una estimación inicial
+  mala: el IC-GN devuelve `status = 0` en un mínimo equivocado. La propagación (T-12) y la ZNCC mínima deben
+  filtrarlas.
+- **Rotación:** ≥ 99 % hasta 10°, el máximo probado, en todas las condiciones. El radio es por tanto una cota
+  inferior. El subset 15 con orden 2 se queda en 99,2–99,5 % ya desde 0°: es su ruido, no la rotación. Con σ ≈
+  0,025 px, algún POI pasa de 0,1 px.
+- Con la regla de T-10, `max_iter` = el menor múltiplo de 5 ≥ 2 × p99,9. El p99,9 conjunto (estudio de `tol` con
+  `1e-4` y radio, 772 534 POI convergidos) vale 17, así que `max_iter` = **35** (antes 20). El máximo observado es
+  99, con subset 15 y orden 2.
+- Precisión exigida a T-11 (criterio 2): la mitad del radio con subset 25. Es decir, **≤ 2,25 px** con orden 1 y
+  ≤ 1,75 px con orden 2.
+
+### 3.4 Qué no se ha medido aquí
+
+- Motas de 3 y 5 px (E-1 y E-2, en T-19), imágenes reales y deformaciones grandes (> 10 %, T-20).
+- Rotaciones de más de 10° y rotación combinada con error en traslación.
+- Subsets que no sean cuadrados de 15 a 31 px. B-spline quíntica en el radio (en el estudio de `tol` sí).
+- Tiempos en el PC de producción.
 
 ## 4. Error del generador, ruido estático y sesgo subpíxel (T-29, T-19; E-14, E-1, E-2)
 
