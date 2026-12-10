@@ -9,6 +9,9 @@ Convenciones
 * ``grad(X)`` devuelve el gradiente de desplazamiento H = du/dX con forma (..., 2, 2):
   H[..., 0, 0] = dux/dX, H[..., 0, 1] = dux/dY, H[..., 1, 0] = duy/dX, H[..., 1, 1] = duy/dY.
   El gradiente de deformación es F = I + H.
+* ``hess(X)`` devuelve las segundas derivadas con forma (..., 2, 2, 2):
+  S[..., i, j, k] = d²u_i/(dX_j dX_k), simétrica en (j, k). La usa ``dic2d.params_from_deformation``
+  para la verdad de referencia de segundo orden (D-032).
 """
 
 from __future__ import annotations
@@ -26,6 +29,10 @@ class Deformation:
         raise NotImplementedError
 
     def grad(self, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
+        raise NotImplementedError
+
+    def hess(self, X: np.ndarray, Y: np.ndarray) -> np.ndarray:
+        """Segundas derivadas del desplazamiento, forma (..., 2, 2, 2)."""
         raise NotImplementedError
 
     def describe(self) -> dict:
@@ -86,6 +93,10 @@ class Translation(Deformation):
         X = np.asarray(X, dtype=np.float64)
         return np.zeros(X.shape + (2, 2))
 
+    def hess(self, X, Y):
+        X = np.asarray(X, dtype=np.float64)
+        return np.zeros(X.shape + (2, 2, 2))
+
     def describe(self):
         return {"type": "Translation", "ux": self.ux, "uy": self.uy}
 
@@ -144,6 +155,10 @@ class Affine(Deformation):
         X = np.asarray(X, dtype=np.float64)
         return np.broadcast_to(self.F - np.eye(2), X.shape + (2, 2)).copy()
 
+    def hess(self, X, Y):
+        X = np.asarray(X, dtype=np.float64)
+        return np.zeros(X.shape + (2, 2, 2))
+
     def inverse(self, x, y, tol: float = 1e-10, max_iter: int = 50):
         x = np.asarray(x, dtype=np.float64)
         y = np.asarray(y, dtype=np.float64)
@@ -201,6 +216,15 @@ class Sinusoidal(Deformation):
         H[..., 0 if self.component == "x" else 1, 0 if self.along == "x" else 1] = dval
         return H
 
+    def hess(self, X, Y):
+        X = np.asarray(X, dtype=np.float64)
+        k = 2.0 * np.pi / self.wavelength
+        d2 = -self.amplitude * k * k * np.sin(k * self._s(X, Y) + self.phase)
+        S = np.zeros(X.shape + (2, 2, 2))
+        j = 0 if self.along == "x" else 1
+        S[..., 0 if self.component == "x" else 1, j, j] = d2
+        return S
+
     def max_stretch(self):
         return 1.0 + abs(self.amplitude) * 2.0 * np.pi / self.wavelength
 
@@ -237,6 +261,13 @@ class Superposition(Deformation):
         for p in self.parts:
             H = H + p.grad(X, Y)
         return H
+
+    def hess(self, X, Y):
+        X = np.asarray(X, dtype=np.float64)
+        S = np.zeros(X.shape + (2, 2, 2))
+        for p in self.parts:
+            S = S + p.hess(X, Y)
+        return S
 
     def max_stretch(self):
         return 1.0 + sum(max(p.max_stretch() - 1.0, 0.0) for p in self.parts)
