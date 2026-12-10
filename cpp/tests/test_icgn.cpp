@@ -148,6 +148,10 @@ void test_analytic() {
 }
 
 void test_degenerate() {
+    {  // valores por defecto (D-045)
+        const rdic::IcgnOptions d;
+        CHECK(d.subset == 25 && d.order == 1 && d.tol == 1e-4 && d.max_iter == 35 && d.nan_on_failure);
+    }
     const std::vector<double> flat(kSize * kSize, 1234.0);
     // Franjas verticales (columnas de v nulas: pivote 0) y diagonales (columnas de u y v iguales), y franjas
     // con una perturbación determinista de 1e-5 DN: H casi singular con un pivote positivo diminuto, que solo

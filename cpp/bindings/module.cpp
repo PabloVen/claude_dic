@@ -212,7 +212,7 @@ PYBIND11_MODULE(_core, m) {
           "p o dp^-1 = M(p) M(dp)^-1; ValueError si W(dp) no es invertible (T-09).");
     m.def("icgn_batch", &icgn_batch_py, py::arg("ref"), py::arg("cur"), py::arg("x"), py::arg("y"),
           py::arg("p0"), py::arg("subset") = 25, py::arg("order") = 1, py::arg("tol") = 1e-4,
-          py::arg("max_iter") = 20, py::arg("nan_on_failure") = true,
+          py::arg("max_iter") = 35, py::arg("nan_on_failure") = true,
           "IC-GN con ZNSSD en N POI (T-09, D-043). ref y cur: BSplineImage del mismo grado. Devuelve "
           "(p, znssd, iterations, status, sigma_formal).");
 }

@@ -252,7 +252,7 @@ def icgn_ref(
     order: int = 1,
     degree: int = 3,
     tol: float = 1e-4,
-    max_iter: int = 20,
+    max_iter: int = 35,
     nan_on_failure: bool = True,
 ) -> IcgnResult:
     """IC-GN con ZNSSD en los POI ``(x, y)`` de la referencia (referencia NumPy, T-08).
@@ -262,7 +262,7 @@ def icgn_ref(
     (común) o ``(N, n)``, con ``n`` = 6 (orden 1) o 12 (orden 2). ``subset``: lado impar ≥ 5, px. ``degree``:
     B-spline 3 o 5. ``tol`` ≥ 0: norma de A.5 de ``Δp`` (cambio de desplazamiento en el borde del subset, px);
     con ``tol = 0`` se hacen exactamente ``max_iter`` actualizaciones. ``max_iter``: número máximo de
-    actualizaciones.
+    actualizaciones. Valores por defecto de ``tol`` y ``max_iter``: D-045 (campaña E-10).
 
     Cada POI se calcula por separado (sin estado compartido, D-038). Los casos degenerados no lanzan
     excepción: se devuelven con su ``status`` y ``NaN``. ``znssd`` y ``sigma_formal`` (``√diag(s²·H⁻¹)``,

@@ -354,7 +354,7 @@ def test_nan_on_failure_false(affine_case):
 needs_core = pytest.mark.skipif(not core.HAVE_CORE, reason="núcleo C++ no compilado")
 
 
-def _cpp(ref, cur, x, y, p0, *, order=1, degree=3, subset=25, tol=1e-4, max_iter=20, nan_on_failure=True):
+def _cpp(ref, cur, x, y, p0, *, order=1, degree=3, subset=25, tol=1e-4, max_iter=35, nan_on_failure=True):
     B = core._core.BSplineImage
     x = np.atleast_1d(np.asarray(x, dtype=np.float64))
     y = np.atleast_1d(np.asarray(y, dtype=np.float64))
@@ -538,3 +538,15 @@ def test_cpp_argumentos_invalidos():
         core._core.icgn_batch(f3, f3, x, x, np.zeros((1, 12)))  # p0 de otro orden
     with pytest.raises(ValueError):
         core._core.icgn_batch(f3, f3, x, np.array([1.0, 2.0]), p0)  # x e y de longitudes distintas
+
+
+def test_valores_por_defecto_d045():
+    """``tol`` y ``max_iter`` por defecto (D-045), iguales en la referencia y en C++."""
+    import inspect
+    import re
+
+    par = inspect.signature(icgn_ref).parameters
+    assert (par["tol"].default, par["max_iter"].default) == (1e-4, 35)
+    if core.HAVE_CORE:
+        doc = core._core.icgn_batch.__doc__
+        assert re.search(r"tol: [^=]*= 0\.0001,", doc) and re.search(r"max_iter: [^=]*= 35,", doc)

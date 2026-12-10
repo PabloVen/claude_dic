@@ -29,8 +29,8 @@ enum IcgnStatus : std::uint8_t {
 struct IcgnOptions {
     int subset = 25;     ///< lado del subset, impar >= 5
     int order = 1;       ///< 1 (6 parámetros) o 2 (12)
-    double tol = 1e-4;   ///< norma de A.5 de Δp, px; 0 = hacer exactamente max_iter actualizaciones
-    int max_iter = 20;   ///< actualizaciones como máximo, >= 1
+    double tol = 1e-4;   ///< norma de A.5 de Δp, px; 0 = hacer exactamente max_iter actualizaciones (D-045)
+    int max_iter = 35;   ///< actualizaciones como máximo, >= 1 (D-045)
     bool nan_on_failure = true;  ///< false: devolver la última p aunque el estado no sea 0 (diagnóstico)
 };
 
