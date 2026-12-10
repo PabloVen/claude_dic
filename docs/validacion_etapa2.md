@@ -1,6 +1,6 @@
 # Validación de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 y §2 completos (T-02, T-06); §3 a §10 pendientes · **Plan:** `docs/plan_etapa2.md`
+**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §3 y §11 completos (T-02, T-06, T-10, T-12); §4 a §10 pendientes · **Plan:** `docs/plan_etapa2.md`
 
 Resumen de las campañas de validación de la etapa 2: datos, cifras, semillas y commit de cada resultado. Los
 scripts están en `validacion/`, las salidas completas en `salida/` (fuera de git) y la línea base para R-T3 en
@@ -371,3 +371,61 @@ Pendiente.
 ## 10. Tiempos (T-27, E-12)
 
 Pendiente.
+
+## 11. Movimiento rígido con semillas automáticas y propagación (T-11, T-12; E-13)
+
+Cierra C-3 de `plan_etapa2.md`: sin intervención del usuario, traslaciones de hasta ¼ del campo y rotaciones de
+hasta ±10°, solas y combinadas, con 100 % de semillas correctas y ≥ 99,9 % de POI válidos. Decisión: **D-047**.
+
+### 11.1 Método
+
+- **Script:** `validacion/movimiento_rigido.py` (commit de la T-12); tests en `src/tests/test_movimiento_rigido.py`.
+  Ejecución: `python validacion/movimiento_rigido.py` (≈ 3,5 min en el PC de desarrollo); salida en
+  `salida/e13/resultados.json`.
+- **Imágenes:** 512 × 512 px, `Camera()` por defecto con ruido y cuantización, speckle de 4 px, patrón con margen
+  de ½ lado (D-047). Cada realización con su patrón, su ruido y su movimiento (`SeedSequence(2026).spawn(64)`).
+- **Movimientos:** 50 realizaciones al azar (17 traslaciones uniformes en ±128 px por eje, 17 rotaciones uniformes
+  en ±10° alrededor del centro y 16 combinadas) y, después, **14 casos extremos fijos**: ±10° solos, (±128, ±128)
+  px solos y las 8 combinaciones. Los extremos se añadieron tras ver que la muestra al azar cubría de −9,9° a
+  +6,9° y hasta 127 px; no cambian las 50 primeras.
+- **Correlación:** `make_grid` (subset 25, paso 8, cúbica, sin ROI: 2704 POI), `auto_seeds` (T-11, una semilla
+  por componente) y `propagate` (C++), con `tol = 1e-4`, `max_iter = 35` y ZNCC mínimo 0,8.
+- **Métricas** (fijadas antes de ejecutar): semilla correcta = su POI con estado 0 a ≤ 0,1 px de la verdad; POI
+  observable = las cuatro esquinas de su subset, deformadas con la verdad, a ≥ 6 px del borde; POI válido =
+  estado 0 a ≤ 0,1 px. Convergencia falsa = estado 0 a más de 0,1 px.
+- **Reproducibilidad:** dos ejecuciones con la misma semilla dan el mismo JSON (salvo tiempos y commit); lo
+  comprueba un test con una ejecución mínima.
+
+### 11.2 Resultados
+
+| Movimiento | Realizaciones | Semillas correctas | POI válidos / observables | Mínimo por realización | Falsos |
+| --- | --- | --- | --- | --- | --- |
+| Traslación | 17 | 17 / 17 | 44 893 / 44 893 (100 %) | 100 % | 0 |
+| Rotación | 17 | 17 / 17 | 57 521 / 57 521 (100 %) | 100 % | 0 |
+| Combinado | 16 | 16 / 16 | 41 749 / 41 749 (100 %) | 100 % | 0 |
+| Extremos | 14 | 14 / 14 | 28 693 / 28 694 (99,997 %) | 99,946 % | 0 |
+| **Total** | **64** | **64 / 64 (100 %)** | **172 856 / 172 857 (99,9994 %)** | **99,946 %** | **0** |
+
+- **C-3 cumplida** (100 % de semillas correctas y ≥ 99,9 % de POI válidos), también en cada realización.
+- **Semillas:** 59 por ZNCC con FFT y 5 por características (todas en los extremos combinados con ±128 px y ±10°;
+  en los tres mirados, la razón del pico de la FFT es 1,02–1,10, por debajo de 1,2, y las características
+  dan 556–1234 inliers); error del valor inicial ≤ 0,77 px, dentro del radio de 4,5 px de D-045.
+- **El POI no válido** (+10° con (−128, 128) px, POI (128, 152)) está a 0,008 px del margen de D-041 con la
+  verdad: la primera iteración, desde el valor transferido, pisa el margen y queda con estado 3. Es el efecto de
+  borde esperado de la definición de observable; hay también 1 POI válido no observable (el caso simétrico).
+- **POI no observables:** entre 0 y 44 % de la rejilla según el movimiento. Terminan con estado 3 (subset fuera)
+  o 6 (no alcanzado); ninguno con estado 0 lejos de la verdad.
+- **Exactitud de los válidos** (no es un criterio de T-12): error RMS por realización 0,0071 px de mediana
+  (máximo 0,0074) y máximo 0,036 px.
+- **Tiempo** (i7-11800H, un hilo): semillas 30 ms de mediana (máximo 0,15 s, con características); propagación
+  0,54 s por imagen, 0,16 ms por POI.
+- **Errores introducidos a propósito** (tests de `test_propagation.py`, `test_movimiento_rigido.py` y
+  `test_propagation.cpp`): montículo de máximos, transferencia sin las derivadas, Δ con el signo cambiado, sin
+  comprobar la ROI y umbral de ZNCC ignorado, en Python y en C++; los diez hacen fallar algún test.
+
+### 11.3 Qué no se ha medido aquí
+
+- ROI distintas del rectángulo completo con movimiento grande (la U y el agujero se prueban con deformación
+  pequeña en `test_propagation.py`).
+- Deformaciones no rígidas grandes, discontinuidades (solo el salto de 5 px de los tests), motas de 3 y 5 px.
+- Imágenes reales y tiempos en el PC de producción.

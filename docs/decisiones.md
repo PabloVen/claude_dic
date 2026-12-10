@@ -74,6 +74,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-044 | Comparación de la ZNSSD entre C++ y la referencia cuando es casi nula (T-09) | 2 | Vigente (afina un criterio de T-09) |
 | D-045 | Valores por defecto de parada del IC-GN y radio de convergencia (T-10) | 2 | Vigente (sustituye los de D-038) |
 | D-046 | Estimación inicial automática en la semilla: métodos, umbrales y API (T-11) | 2 | Vigente (umbrales provisionales; completa A.6 y D-033) |
+| D-047 | Rejilla, propagación y semillas automáticas: detalles de A.6 (T-12) | 2 | Vigente (`max_tries` provisional; completa A.6, A.7 y D-038) |
 
 ---
 
@@ -654,6 +655,22 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - **Dependencia:** `opencv-python-headless>=4.8` en `dependencies` (D-033); probado con OpenCV 5.1.0.
 - **Justificación (medido):** la ZNCC por FFT coincide con la búsqueda exhaustiva con `zncc_ref` a ≤ 1e-15, también con +60 000 de nivel medio (la ventana se centra antes de la FFT). En traslaciones de hasta (120,3; −80,1) px, el error de la FFT es ≤ 0,032 px y el de las características ≤ 0,0063 px, frente a los 2,25 px exigidos; con rotaciones de 2° a 10° (y 50 px de traslación), las características dan ≤ 0,066 px y las derivadas con error ≤ 6e-5. La razón de máximos fue de 1,21 a 1,58 en las traslaciones y rotaciones de los tests (el mínimo, con 10° de rotación) y ≥ 1,27 en las 50 realizaciones, frente a 1,07 con una imagen sin relación y 1,01 con ruido sin textura. El margen hasta 1,2 es estrecho con 10°: si una rotación algo mayor bajara de 1,2, la estimación pasaría a características, que es el comportamiento previsto; la protección contra una semilla falsa es la comprobación con el IC-GN, no la razón. Con imágenes sin textura o sin relación, ningún método supera el IC-GN con ZNCC ≥ 0,8 (sin relación, el máximo de la FFT tiene ZNCC 0,67). RANSAC da la misma afín en dos llamadas, en dos procesos y con 1 hilo o con todos. Coste por semilla en 512 × 512 px (i7-11800H): ≈ 8 ms la FFT y ≈ 0,1 s las características (≈ 0,2 s sobre la imagen entera en el prototipo).
 - **Verificación:** `src/tests/test_initial.py` (criterios 1 a 6 de la T-11, más argumentos, `affine_to_params` exacto a 1e-12 y SSSIG).
+
+---
+
+## D-047 · Rejilla, propagación y semillas automáticas: detalles de A.6 (T-12)
+
+- **Fecha:** 2026-12-10 · **Etapa:** 2 · **Estado:** vigente; `max_tries` es provisional (completa el Anexo A.6, A.7 y D-038)
+- **Contexto:** la T-12 implementa la rejilla y la propagación guiada por fiabilidad en NumPy (`dic2d/propagation.py`) y en C++ (`rdic/propagation.hpp`). A.6 y D-038 fijan el algoritmo pero dejan abiertos los límites exactos de la rejilla, qué se guarda en un POI rechazado, cómo se eligen las semillas automáticas cuando la primera falla y cómo se cuentan los POI en E-13.
+- **Decisión:**
+  - **Rejilla:** POI en `x₀ + i·s` (y lo mismo en `y`) dentro de `[M + m, W − 1 − M − m]`, con `M = subset // 2` y `m` el margen de D-041 (6 px con la cúbica, 10 con la quíntica). Así se aplica D-041 también en la rejilla (estaba pendiente desde la T-06). Por defecto `(x₀, y₀) = (0, 0)`; `grid_origin` acepta cualquier par de enteros. La rejilla es el rectángulo completo, en orden de filas; la ROI solo marca qué POI son elegibles (centro dentro de la máscara).
+  - **Propagación:** montículo mínimo por `(ZNSSD, índice)`; vecinos a 4 en el orden arriba, abajo, izquierda, derecha; cada POI se evalúa una sola vez, desde `transfer_params` del padre (desplazamiento y derivadas de la función de forma en `Δ`; las segundas derivadas se copian). Todas las semillas se evalúan antes de sacar el primer POI, así que su orden no cambia el resultado.
+  - **Estados 5 y 6** (A.7): el 5 (convergido con ZNCC < `zncc_min`) conserva `znssd` e `iterations` para diagnóstico, con `p` y `sigma_formal` `NaN`; el 6 (no elegible o no alcanzado) tiene 0 iteraciones y todo `NaN`. Los POI con estado distinto de 0 no propagan. En C++, `kLowZncc` y `kUnreached` se añaden a `IcgnStatus`.
+  - **Semillas automáticas** (`auto_seeds`): una por componente conexa a 4 de los POI elegibles, de la mayor a la menor. En cada una, candidatos por SSSIG decreciente y `estimate_seed` (T-11, D-046) hasta el primero válido, con un máximo de `max_tries = 20` (provisional). Una componente sin semilla queda con estado 6. No se vuelve a sembrar dentro de una componente ya alcanzada en parte. `skip` salta las componentes que ya tienen una semilla dada.
+  - **API:** `dic2d.propagation` no se exporta desde `dic2d/__init__`; la API de la correlación completa es de la T-15.
+  - **E-13:** un POI es *observable* si las cuatro esquinas de su subset, deformadas con la verdad, quedan a ≥ el margen de D-041 del borde (exacto en una afín); *válido*, si termina con estado 0 a ≤ 0,1 px de la verdad. El ≥ 99,9 % de C-3 se mide sobre los observables. El patrón se genera con un margen de ½ lado, porque el por defecto (25 % + 10 px) no basta con 128 px por eje y 10° a la vez (el Anexo B lo preveía). A las 50 realizaciones al azar se añaden 14 casos extremos fijos (±10°, (±¼, ±¼) del lado y sus 8 combinaciones), porque la muestra al azar no llegaba a los límites (−9,9° a +6,9°).
+- **Justificación:** con traslaciones de ¼ del campo, ≈ 44 % de los POI de la rejilla no son observables; con candidatos de SSSIG que no dependen del movimiento, 20 intentos hacen improbable (≈ 1e-7 si fueran independientes) una componente sin semilla. Conservar la ZNSSD en el estado 5 permite ver por qué se rechazó un POI (criterio 5 de la T-12: los que cruzan un salto de 5 px). Medido: C++ = referencia a ≤ 9e-15 (‖s·Δp‖) con los mismos estados e iteraciones; E-13, 64/64 semillas correctas y 172 856 de 172 857 POI observables válidos (99,9994 %; mínimo por realización 99,946 %), 0 convergencias falsas.
+- **Verificación:** `src/tests/test_propagation.py`, `cpp/tests/test_propagation.cpp`, `validacion/movimiento_rigido.py` y `src/tests/test_movimiento_rigido.py`; cifras de E-13 en `validacion_etapa2.md` §11.
 
 ---
 

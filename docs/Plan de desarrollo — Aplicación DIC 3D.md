@@ -71,7 +71,7 @@ Tareas detalladas (T-01 a T-29) y criterio de salida concretado (C-1 a C-10): `d
 - [ ] IC-GN con funciones de forma de primer y segundo orden
 - [ ] Interpolación B-spline bicúbica y quíntica con prefiltrado
 - [x] Estimación inicial por FFT o características
-- [ ] Propagación guiada por fiabilidad
+- [x] Propagación guiada por fiabilidad
 - [ ] Curvas de sesgo y desviación típica frente a desplazamiento subpíxel
 - [ ] Validación con DIC Challenge 1.0 y resolución espacial con 2.0
 
