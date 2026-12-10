@@ -48,7 +48,7 @@ Detalle en `docs/convenciones.md`. Resumen:
 - Geometría 3D heredada de richelieu_calibration 2.4.1: marco global = cámara 1 = izquierda, `X2 = R·X1 + T` (se espera `T_x < 0`), Brown-Conrady `(k1, k2, p1, p2, k3)`.
 - ZNSSD = `2 (1 − ZNCC)`, en [0, 4].
 - Arrays del núcleo en `float64`; imágenes `uint16` sin pérdidas.
-- Reproducibilidad: sin `-ffast-math` ni `-march=native`; `/fp:precise` en MSVC; semillas explícitas.
+- Reproducibilidad: sin `-ffast-math` ni `-march=native`; `/fp:precise` en MSVC; `-ffp-contract=off` en GCC y Clang (D-040); semillas explícitas.
 - `ruff`, línea de 110 caracteres.
 
 ## Requisitos clave (1σ, imágenes estáticas)
@@ -76,9 +76,9 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 3. Valores de ruido de cámara del generador sintético (pozo lleno 10 000 e⁻, lectura 2,5 e⁻): orientativos, medir en las cámaras reales.
 
 ## Estado (10-12-2026)
-Etapas 0 y 1 completadas. Etapa 2 (núcleo de correlación 2D) en curso según `docs/plan_etapa2.md`: hechas T-01 a T-05 (documentación al día, datos del DIC Challenge inventariados con su verdad de referencia, decisiones D-030 a D-039, B-spline cúbica y quíntica en NumPy, `dic2d/interpolation.py`, y en C++, `rdic::BSplineImage`). Siguiente: T-06 (error de interpolación sobre speckle, con la distancia al borde de D-039). Código 0.2.0 más `dic2d` en desarrollo, sin correlación todavía.
+Etapas 0 y 1 completadas. Etapa 2 (núcleo de correlación 2D) en curso según `docs/plan_etapa2.md`: hechas T-01 a T-05 (documentación al día, datos del DIC Challenge inventariados con su verdad de referencia, decisiones D-030 a D-040, B-spline cúbica y quíntica en NumPy, `dic2d/interpolation.py`, y en C++, `rdic::BSplineImage`). Siguiente: T-06 (error de interpolación sobre speckle, con la distancia al borde de D-039). Código 0.2.0 más `dic2d` en desarrollo, sin correlación todavía.
 - Etapa 1 cerrada con el criterio C-1 a C-7 de `docs/plan_etapa1.md` (evidencia en su §9). Decisiones D-021 a D-029.
 - Comprobado en Windows (VS 2026, MSVC 19.52, Python 3.11.9): núcleo C++ con CMake y `ctest` (2/2), 0 avisos con `/W4` y con g++ 8.3 `-Wall -Wextra -Wpedantic`; extensión compilada (`True 0.2.0`); 191 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos, incluidos los 18 de datos del DIC Challenge y uno `slow` (10-12-2026, T-05; la CI usa `-m "not slow"`); `ruff` sin avisos.
-- Comprobado en la CI (GitHub Actions, run #8 sobre el commit `4eee884`, etiqueta `Version-0.2.0`): C++ y Python en Ubuntu y Windows con Python 3.10–3.13, 82 tests por job sin omitidos, `ruff` OK.
-- Sin comprobar: CI desde T-02 (B-spline en Linux incluida), correlación (no existe), lectura de la calibración, ensayo real completo para R-D5, imagen de 4504 × 4504 px en `.rdic.h5` (T-16, opcional).
+- Comprobado en la CI (GitHub Actions, run #14 sobre el commit `8d8e636`, 10-12-2026): C++ (`ctest` 2/2) y Python en Ubuntu 26.04 (GCC 15.2, `-march=x86-64-v3` por defecto) y Windows con Python 3.10–3.13; 172 tests por job, con los 18 de datos omitidos (sin datos en la CI) y el `slow` deseleccionado; `ruff` OK. La 0.2.0 se comprobó en el run #8 (`4eee884`, etiqueta `Version-0.2.0`).
+- Sin comprobar: correlación (no existe), lectura de la calibración, ensayo real completo para R-D5, imagen de 4504 × 4504 px en `.rdic.h5` (T-16, opcional).
 Ver el plan en `docs/`. Actualizar este apartado al cerrar cada etapa.

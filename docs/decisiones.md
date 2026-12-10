@@ -67,6 +67,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-037 | Tareas opcionales de la etapa 2 | 2 | Vigente |
 | D-038 | Diseño del núcleo 2D: módulos, estados, rejilla y ROI | 2 | Vigente (valores por defecto provisionales) |
 | D-039 | Detalles de la B-spline de referencia: inicialización, dominio y efecto del borde | 2 | Vigente |
+| D-040 | Sin contracción en FMA (`-ffp-contract=off`) en GCC y Clang | 2 | Vigente (amplía D-015) |
 
 ---
 
@@ -243,7 +244,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 - **Fecha:** 2026-11-15 · **Etapa:** 1 · **Estado:** vigente
 - **Decisión:**
-  - Compilación sin `-ffast-math` ni `-march=native`: `/fp:precise` en MSVC y `-fno-fast-math` en los demás compiladores.
+  - Compilación sin `-ffast-math` ni `-march=native`: `/fp:precise` en MSVC y `-fno-fast-math` en los demás compiladores (más `-ffp-contract=off` desde D-040).
   - Sumas compensadas (Kahan) en el núcleo.
   - Semillas explícitas en todo el código. Cada imagen de una serie deriva su semilla con `SeedSequence.spawn`, así que la imagen k no cambia si cambia la longitud de la serie.
 - **Requisito:** R-D5, mismo resultado bit a bit en la misma máquina.
@@ -544,6 +545,16 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Consecuencias:** el espejo es solo un recurso del prefiltro, pero cerca del borde el interpolante no reproduce la imagen que habría fuera de él. Con un gradiente de speckle de, por ejemplo, 100 DN/px, el error de interpolación a 2 px del borde es del orden de 1 DN, mientras que `status = 3` (A.2) solo marca los puntos cuya huella más el soporte salen de la imagen. Es una posible fuente de sesgo para los POI junto al borde (R-U3). **T-06 mide el error de interpolación en función de la distancia al borde** y, si hace falta, se decide un margen mínimo en una entrada nueva antes de T-12.
   6. **Comparación C++ = referencia** (T-05, `rel ≤ 1e-12`): `max|C++ − ref| ≤ 1e-12 · max|ref|` sobre cada array (coeficientes, valor, ∂f/∂x, ∂f/∂y), por el mismo motivo que el punto 4.
 - **Verificación:** `src/tests/test_interpolation.py` (T-04 y T-05) y `cpp/tests/test_bspline.cpp` (T-05).
+
+---
+
+## D-040 · Sin contracción en FMA (`-ffp-contract=off`) en GCC y Clang
+
+- **Fecha:** 2026-12-10 · **Etapa:** 2 · **Estado:** vigente (amplía D-015)
+- **Contexto:** la CI #13 (commit `88d21ee`) falló solo en Ubuntu (imagen `ubuntu-26.04`, GCC 15.2): `BSplineImage::value()` y el valor de `value_grad()` diferían en 1 ulp (≈ 2e-12 en valores de ≈ 2000), aunque ambos coincidían con la referencia NumPy. En C++, GCC contrae por defecto `a*b + c` en una instrucción FMA (`-ffp-contract=fast`; `-std=c++17` no lo cambia, al contrario que en C) cuando la arquitectura de destino la tiene, y decide en cada función qué operaciones agrupa. Clang usa `-ffp-contract=on`. MSVC no contrae con `/fp:precise` sin `/fp:contract`. Con g++ 8.3 y `-mfma` se generan 87 FMA en `bspline.cpp`; con `-ffp-contract=off`, ninguna.
+- **Decisión:** `-ffp-contract=off` en GCC y Clang, junto a `-fno-fast-math` (`CMakeLists.txt`, todos los objetivos: núcleo, extensión y tests). Se mantiene el test de igualdad exacta entre `value` y `value_grad`, que es el que lo detectó. La CI muestra en Linux la arquitectura de destino de `g++` y si define `__FMA__`.
+- **Justificación:** R-D5 pide el mismo resultado bit a bit en la misma máquina, y la contracción hace que el redondeo dependa de la versión del compilador y de cómo optimice cada función; también separaría Linux de Windows. El coste es pequeño: el núcleo no se compila con `-march` y las FMA solo aparecerían si el compilador apunta por defecto a una CPU con FMA.
+- **Verificación:** CI #14 (commit `8d8e636`) en verde: el diagnóstico confirma que el GCC 15.2 de Ubuntu 26.04 apunta por defecto a `-march=x86-64-v3` (define `__FMA__` y `__AVX2__`); con `-ffp-contract=off`, `ctest` 2/2 en Ubuntu y Windows y pytest con 172 pasados, 18 omitidos (marcador `data`, sin datos en la CI) y 1 deseleccionado (`slow`) en los 8 jobs (Python 3.10–3.13). En local, g++ 8.3 con `-mfma` genera 87 FMA en `bspline.cpp` y ninguna con `-ffp-contract=off`.
 
 ---
 

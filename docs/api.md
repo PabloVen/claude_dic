@@ -10,12 +10,12 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/test_core.cpp`, `test_bspline.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK. Con `test_bspline` (2026-12-10, T-05): MSVC 0 avisos con `/W4`, `ctest` 2/2 OK; g++ 8.3 (MinGW, Windows) con `-Wall -Wextra -Wpedantic -fno-fast-math`, 0 avisos y 2/2 OK; Linux sin probar hasta la CI |
-| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). La CI ejecuta `-m "not slow"`; sin ejecutar todavía |
+| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0` (`0.2.0` tras T-15). Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
 | Lectura y escritura de `.rdic.h5` | h5py 3.16 / HDF5 2.0.0 en Windows (T-05 a T-09) y en la CI: ida y vuelta, `append_frames` atómico, `new_result`, serie sintética completa, reproducibilidad bit a bit |
-| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde (2026-12-08, run #8, commit `4eee884`): C++ y Python en Ubuntu y Windows, Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, 82 tests sin omitidos en cada job, `ruff` sin avisos. Desde 2026-12-09 `ruff` revisa también `validacion/` (sin ejecutar en la CI todavía) |
+| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde (2026-12-08, run #8, commit `4eee884`): C++ y Python en Ubuntu y Windows, Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, 82 tests sin omitidos en cada job, `ruff` sin avisos. Desde 2026-12-09 `ruff` revisa también `validacion/`. Run #14 (2026-12-10, `8d8e636`): en verde en Ubuntu 26.04 (GCC 15.2, `-march=x86-64-v3` por defecto; D-040) y Windows, con `ctest` 2/2; el #13 falló en Linux por la contracción en FMA |
 | Windows, Visual Studio 2026 (D-021), `/fp:precise` | Núcleo C++, `ctest`, extensión y tests Python con `/W4 /permissive- /fp:precise` (T-01 a T-03, T-15; D-021, D-022) |
 
 ## 1. Qué cuenta como API pública (D-027)
@@ -103,7 +103,7 @@ public:
 
 - Mismos errores que la referencia (`std::invalid_argument` en C++, `ValueError` en Python): grado distinto de 3 y 5, imagen no 2D, valores no finitos (se comprueba antes de modificar nada) o lado menor que `degree + 1`.
 - La evaluación es `const` y sin estado mutable: un objeto se puede evaluar desde varios hilos a la vez (lo comprueba `test_cpp_thread_safe`).
-- Tiempos (Windows, i9, un hilo; T-05): prefiltro de 4504 × 4504 px en 0,19 s (cúbica) y 0,32 s (quíntica); 10⁶ evaluaciones con gradiente en 0,20 s y 0,32 s.
+- Tiempos (Windows, i7-11800H, un hilo; T-05): prefiltro de 4504 × 4504 px en 0,19 s (cúbica) y 0,32 s (quíntica); 10⁶ evaluaciones con gradiente en 0,20 s y 0,32 s.
 
 ## 3. Generador sintético: `richelieu_dic.synthetic`
 
@@ -228,7 +228,7 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 - `pip install -e ".[dev]"` compila la extensión (scikit-build-core, pybind11, CMake ≥ 4.2; si el del sistema es más antiguo, scikit-build-core instala uno en el entorno de compilación, D-022). Hay que repetirlo tras cambiar C++. Dependencias en `pyproject.toml`: NumPy, SciPy, h5py y tifffile; Python ≥ 3.10. El extra `dev` añade pytest, matplotlib, ruff y openpyxl (este último para la verdad del DIC Challenge en `validacion/`, D-033).
 - Solo el núcleo C++: `cmake -S . -B build/cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build`, `ctest`.
 - Opciones de CMake: `RDIC_BUILD_PYTHON` (ON), `RDIC_BUILD_TESTS` (ON; `pyproject.toml` lo pone en OFF).
-- Reproducibilidad: `/fp:precise` en MSVC y `-fno-fast-math` en los demás; sin `-march=native`.
+- Reproducibilidad: `/fp:precise` en MSVC y `-fno-fast-math -ffp-contract=off` en los demás (D-015, D-040); sin `-march=native`.
 
 ## 7. Pendiente en la API
 
