@@ -73,6 +73,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-043 | Jacobiano, singularidad y estados del IC-GN de referencia (T-08) | 2 | Vigente (afina A.3, A.5 y A.7) |
 | D-044 | Comparación de la ZNSSD entre C++ y la referencia cuando es casi nula (T-09) | 2 | Vigente (afina un criterio de T-09) |
 | D-045 | Valores por defecto de parada del IC-GN y radio de convergencia (T-10) | 2 | Vigente (sustituye los de D-038) |
+| D-046 | Estimación inicial automática en la semilla: métodos, umbrales y API (T-11) | 2 | Vigente (umbrales provisionales; completa A.6 y D-033) |
 
 ---
 
@@ -637,6 +638,22 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - **Precisión exigida a la estimación inicial (T-11):** ≤ 2,25 px con la configuración de referencia (subset 25, orden 1) y ≤ 1,75 px con orden 2.
 - **Justificación:** el criterio de parada no debe añadir error apreciable a lo que se mide, y las deformaciones salen del campo de desplazamientos o de las derivadas del subset. Con `1e-4`, el cambio por POI es ≤ 2e-4 px y el de las derivadas ≤ 1,6e-6 RMS, despreciable frente a R-U1 y R-E1. Más allá del radio aparecen convergencias falsas (`status = 0` en otro mínimo): 1,3 % a 5 px y 32 % a 8 px con subset 25.
 - **Verificación:** `validacion/convergencia.py --tol 1e-4`, `src/tests/test_convergencia.py`; valores por defecto iguales en `icgn_ref`, `rdic::IcgnOptions` y `_core.icgn_batch` (`test_valores_por_defecto_d045` y `test_icgn.cpp`).
+
+---
+
+## D-046 · Estimación inicial automática en la semilla: métodos, umbrales y API (T-11)
+
+- **Fecha:** 2026-12-10 · **Etapa:** 2 · **Estado:** vigente; los umbrales marcados «provisional» los revisan T-19 o T-22 con datos (completa el Anexo A.6 y D-033)
+- **Contexto:** la T-11 da el valor inicial del IC-GN en la semilla sin intervención del usuario, con error ≤ 2,25 px (subset 25, orden 1) y ≤ 1,75 px (orden 2) según D-045. El Anexo A.6 fija los dos métodos (ZNCC por FFT y afín por características) pero no los umbrales, el tamaño de la búsqueda, cómo se recorta la imagen para SIFT ni qué se hace si los dos fallan. Prototipo y tests con 512 × 512 px, speckle de 4 px y la cámara por defecto.
+- **Decisión:**
+  - **FFT** (`estimate_translation_fft`): plantilla del tamaño del subset centrada en un POI **entero** (la rejilla de A.6 es entera); búsqueda de semiancho `R = ⌈max(H, W)/4⌉` por defecto (C-3: ¼ del campo), recortada a la imagen; máximo entero y refinamiento parabólico por eje; calidad = razón entre el máximo y el segundo máximo fuera de un cuadrado de semilado `max(2, t // 4)`. Se acepta para el IC-GN si la razón es ≥ **1,2** (provisional).
+  - **Características** (`estimate_affine_features`): recortes locales alrededor de la semilla (semilado `R` en la referencia y `2R` en la deformada), para que el coste no dependa del tamaño de la imagen; copia a 8 bit con los percentiles 0,5 y 99,5 del recorte, **solo para detectar**; SIFT de OpenCV con sus parámetros por defecto; prueba de razón de Lowe **0,75**; parejas ordenadas por coordenadas antes de `cv2.estimateAffine2D` (RANSAC, umbral **2 px**, 2000 iteraciones, confianza 0,999, 10 iteraciones de refinamiento) con `cv2.setRNGSeed(ransac_seed)`; mínimo **10** parejas coherentes (provisional). La afín se traduce a `p` en la semilla con `affine_to_params` (segundas derivadas nulas).
+  - **Elección automática** (`estimate_seed`): primero la FFT y, si no basta, características. Cada estimación se comprueba con el IC-GN en la semilla (`tol` y `max_iter` de D-045; `_core.icgn_batch` si está compilado): se acepta si converge (`status = 0`) con ZNCC = 1 − ZNSSD/2 ≥ **0,8** (umbral provisional de A.6). Si ninguna se acepta, `SeedError` (subclase de `RuntimeError`) con el motivo de cada intento: un fallo explícito, nunca un valor.
+  - **Punto semilla:** `choose_seed` elige entre los candidatos que se le pasan el de mayor SSSIG (`Σ|∇f|²` del subset, con diferencias centrales: solo ordena, no mide); en empate, el menor índice. Las componentes conexas de la ROI y la rejilla de candidatos son de la T-12.
+  - **API (D-027):** se exportan `estimate_seed`, `SeedResult` y `SeedError`. `zncc_fft`, `estimate_translation_fft`, `estimate_affine_features`, `affine_to_params`, `sssig` y `choose_seed` quedan en `richelieu_dic.dic2d.initial` sin exportar, para que la T-12 y la T-15 puedan cambiarlas.
+  - **Dependencia:** `opencv-python-headless>=4.8` en `dependencies` (D-033); probado con OpenCV 5.1.0.
+- **Justificación (medido):** la ZNCC por FFT coincide con la búsqueda exhaustiva con `zncc_ref` a ≤ 1e-15, también con +60 000 de nivel medio (la ventana se centra antes de la FFT). En traslaciones de hasta (120,3; −80,1) px, el error de la FFT es ≤ 0,032 px y el de las características ≤ 0,0063 px, frente a los 2,25 px exigidos; con rotaciones de 2° a 10° (y 50 px de traslación), las características dan ≤ 0,066 px y las derivadas con error ≤ 6e-5. La razón de máximos fue de 1,21 a 1,58 en las traslaciones y rotaciones de los tests (el mínimo, con 10° de rotación) y ≥ 1,27 en las 50 realizaciones, frente a 1,07 con una imagen sin relación y 1,01 con ruido sin textura. El margen hasta 1,2 es estrecho con 10°: si una rotación algo mayor bajara de 1,2, la estimación pasaría a características, que es el comportamiento previsto; la protección contra una semilla falsa es la comprobación con el IC-GN, no la razón. Con imágenes sin textura o sin relación, ningún método supera el IC-GN con ZNCC ≥ 0,8 (sin relación, el máximo de la FFT tiene ZNCC 0,67). RANSAC da la misma afín en dos llamadas, en dos procesos y con 1 hilo o con todos. Coste por semilla en 512 × 512 px (i7-11800H): ≈ 8 ms la FFT y ≈ 0,1 s las características (≈ 0,2 s sobre la imagen entera en el prototipo).
+- **Verificación:** `src/tests/test_initial.py` (criterios 1 a 6 de la T-11, más argumentos, `affine_to_params` exacto a 1e-12 y SSSIG).
 
 ---
 

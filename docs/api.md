@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/test_core.cpp`, `test_bspline.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK. Con `test_bspline` (2026-12-10, T-05): MSVC 0 avisos con `/W4`, `ctest` 2/2 OK; con `test_icgn` (T-09): `ctest` 3/3 y 0 avisos con MSVC y con g++ 8.3; g++ 8.3 (MinGW, Windows) con `-Wall -Wextra -Wpedantic -fno-fast-math`, 0 avisos y 2/2 OK; Linux sin probar hasta la CI |
-| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos**; con los de la versión C++ (T-09): **325 pasan, 0 omitidos**; con los de E-10 (T-10): **340 pasan, 0 omitidos** (2026-12-10). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
+| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos**; con los de la versión C++ (T-09): **325 pasan, 0 omitidos**; con los de E-10 (T-10): **340 pasan, 0 omitidos** (2026-12-10); con los 37 de la estimación inicial (T-11): **377 pasan, 0 omitidos** (2026-12-10). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0` (`0.2.0` tras T-15). Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -167,6 +167,32 @@ GIL. No es API (D-027): la usará `correlate`. Sigue la referencia: con 5 iterac
 ZNSSD con rel ≤ 1e-12 (D-044 si es casi nula); cada POI idéntico bit a bit en cualquier lote. Tiempo: 0,2–0,4 ms
 por POI en un hilo (i7-11800H; subset 25).
 
+## 2.4 Estimación inicial: `richelieu_dic.dic2d` (T-11)
+
+```python
+estimate_seed(ref, cur, x, y, *, subset=25, order=1, degree=3, search=None, zncc_min=0.8, tol=1e-4,
+              max_iter=35, ransac_seed=0) -> SeedResult
+```
+
+- Valor inicial del IC-GN en la semilla `(x, y)`, POI **entero** de la referencia, sin intervención del usuario
+  (Anexo A.6, D-046). Primero ZNCC por FFT (plantilla del tamaño del subset, búsqueda de semiancho `search`, por
+  defecto ¼ del lado mayor de la imagen); si la razón de máximos es < 1,2 o el IC-GN no la acepta, afín por
+  características (SIFT y RANSAC con `ransac_seed`, sobre recortes locales). Una estimación se acepta si el IC-GN
+  desde ella converge (`status = 0`) con ZNCC = 1 − ZNSSD/2 ≥ `zncc_min`.
+- `SeedResult` (dataclass congelada): `x`, `y`, `p0` (estimación, `(n,)`), `method` (`"fft"` o `"features"`),
+  `quality` (razón de máximos o número de parejas coherentes), `p`, `znssd` e `iterations` (IC-GN desde `p0`).
+- `SeedError` (subclase de `RuntimeError`): ningún método da una estimación aceptable (sin textura, imagen sin
+  relación, desplazamiento fuera de la búsqueda); el mensaje da el motivo de cada intento. Nunca se devuelve un
+  valor falso.
+- Errores (`ValueError`): imágenes no 2D, con valores no finitos o de formas distintas; `x`, `y` no enteros o
+  con el subset fuera de la imagen; subset par o < 5; orden distinto de 1 y 2; grado distinto de 3 y 5;
+  `zncc_min` fuera de [−1, 1]; `search` no entero ≥ 1.
+- Necesita OpenCV (`opencv-python-headless`), que solo se usa para detectar características sobre una copia a
+  8 bit; nunca se mide con ella. Es determinista: misma salida en dos procesos y con cualquier número de hilos.
+- `richelieu_dic.dic2d.initial` contiene además `zncc_fft`, `estimate_translation_fft`,
+  `estimate_affine_features`, `affine_to_params`, `sssig` y `choose_seed` (elección del punto semilla por SSSIG
+  entre candidatos). No son API (D-027): las usará la T-12 y pueden cambiar.
+
 ## 3. Generador sintético: `richelieu_dic.synthetic`
 
 ### 3.1 `Camera`
@@ -287,7 +313,7 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 
 ## 6. Compilación y entrega
 
-- `pip install -e ".[dev]"` compila la extensión (scikit-build-core, pybind11, CMake ≥ 4.2; si el del sistema es más antiguo, scikit-build-core instala uno en el entorno de compilación, D-022). Hay que repetirlo tras cambiar C++. Dependencias en `pyproject.toml`: NumPy, SciPy, h5py y tifffile; Python ≥ 3.10. El extra `dev` añade pytest, matplotlib, ruff y openpyxl (este último para la verdad del DIC Challenge en `validacion/`, D-033).
+- `pip install -e ".[dev]"` compila la extensión (scikit-build-core, pybind11, CMake ≥ 4.2; si el del sistema es más antiguo, scikit-build-core instala uno en el entorno de compilación, D-022). Hay que repetirlo tras cambiar C++. Dependencias en `pyproject.toml`: NumPy, SciPy, h5py, tifffile y `opencv-python-headless` (solo la estimación inicial por características, T-11, D-033); Python ≥ 3.10. El extra `dev` añade pytest, matplotlib, ruff y openpyxl (este último para la verdad del DIC Challenge en `validacion/`, D-033).
 - Solo el núcleo C++: `cmake -S . -B build/cpp -DRDIC_BUILD_PYTHON=OFF`, `cmake --build`, `ctest`.
 - Opciones de CMake: `RDIC_BUILD_PYTHON` (ON), `RDIC_BUILD_TESTS` (ON; `pyproject.toml` lo pone en OFF).
 - Reproducibilidad: `/fp:precise` en MSVC y `-fno-fast-math -ffp-contract=off` en los demás (D-015, D-040); sin `-march=native`.
@@ -305,6 +331,7 @@ Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests e
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-10 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: `estimate_seed`, `SeedResult` y `SeedError` (T-11, D-046; sección 2.4). Dependencia nueva: `opencv-python-headless>=4.8` (D-033) |
 | 2026-12-10 | 0.3.0 (en desarrollo) | `max_iter` por defecto de 20 a 35 en `icgn_ref`, `rdic::IcgnOptions` y `_core.icgn_batch`; `tol = 1e-4` confirmado (D-045, T-10) |
 | 2026-12-10 | 0.3.0 (en desarrollo) | `icgn_ref`: `tol = 0` admitido y argumento `nan_on_failure` (ampliación compatible). Núcleo C++: `rdic/shape.hpp` y `rdic/icgn.hpp`; extensión: `_core.icgn_batch` y `_core.shape_*` (T-09; sección 2.3) |
 | 2026-12-10 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: `icgn_ref` e `IcgnResult` (T-08, D-043; sección 2.3) |
