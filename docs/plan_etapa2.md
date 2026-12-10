@@ -1,6 +1,6 @@
 # Plan de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09; T-05, el 2026-12-10) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
+**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09; T-05 a T-08, el 2026-12-10) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta la fila de la etapa 2 del
 `Plan de desarrollo — Aplicación DIC 3D.md` (duración estimada: 8–10 semanas). Su criterio de salida, «DIC Challenge
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`. Esta etapa es la primera verificación de R-U1 y R-U3
   y la primera medida de R-E1, R-E2 y R-E6 (tabla de verificación de la Etapa 0). También fija el umbral de R-S5.
-- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-042 (la siguiente libre es **D-043**); P-4 y P-7
+- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-043 (la siguiente libre es **D-044**); P-4 y P-7
   resueltos por D-032 y D-034; P-9 se trata en T-26 (D-037).
 - Validación: `validacion_etapa2.md` (datos del DIC Challenge en §1; cifras de las campañas en §2 a §10).
 - API: `api.md` (§1 qué es API, §2 núcleo, §3 generador, §4.2 `Project`, §8 registro de cambios).
@@ -101,7 +101,7 @@ cumple lo indicado:
 
 | Casilla del Plan | Se marca cuando | Tareas |
 | --- | --- | --- |
-| Criterio ZNSSD | El IC-GN minimiza ZNSSD y el valor que devuelve coincide con `core.znssd_ref` sobre los subsets (T-08, aceptación 7). La función aislada ya existe desde la 0.1.0 | T-08, T-09 |
+| Criterio ZNSSD | El IC-GN minimiza ZNSSD y el valor que devuelve coincide con `core.znssd_ref` sobre los subsets (T-08, aceptación 7). La función aislada ya existe desde la 0.1.0. **Marcada el 2026-12-10** (T-08) | T-08, T-09 |
 | IC-GN con funciones de forma de primer y segundo orden | C-2 | T-07 a T-10 |
 | Interpolación B-spline bicúbica y quíntica con prefiltrado | C-1 | T-04 a T-06 |
 | Estimación inicial por FFT o características | T-11 (las dos, con elección automática) | T-11 |
@@ -197,12 +197,12 @@ D-038.
   5. `uxx = a` reproduce `u = ½ a Δx²`.
 - **Hecho:** también `Deformation.hess` en el generador, que necesita `params_from_deformation` de segundo orden (y `Quadratic`, T-13). API en `api.md` §2.2.
 
-#### [ ] T-08 · IC-GN en NumPy (`_ref`) y oráculo FA-GN
+#### [x] T-08 · IC-GN en NumPy (`_ref`) y oráculo FA-GN
 - **Cubre:** C-2 · **Depende de:** T-04, T-07.
 - **Ficheros:** `src/richelieu_dic/dic2d/icgn.py`, `src/tests/test_icgn.py` (nuevos).
 - **Contenido:** `icgn_ref` según el Anexo A.3–A.6 (ZNSSD, órdenes 1 y 2, POI no enteros, `status`, `sigma_formal`) y `fagn_ref`, Gauss-Newton aditivo directo con el gradiente de la imagen deformada, solo como oráculo de tests.
 - **Aceptación:**
-  1. **Imagen analítica:** suma de 6 cosenos 2D con periodos de 16 a 40 px, evaluada exactamente en la rejilla y en el punto deformado, sin ruido ni cuantización. Deformación afín conocida (p. ej. `u = 3,37`, `v = −2,15`, `H = [[0,010; 0,005]; [−0,004; −0,008]]`) e inicio a 0,5 px de la verdad: orden 1, error ≤ 1e-4 px y ≤ 1e-5 px/px. Deformación cuadrática con orden 2: ≤ 1e-3 px, ≤ 1e-4 px/px y ≤ 1e-5 px/px² (provisional).
+  1. **Imagen analítica:** suma de 6 cosenos 2D con periodos de 16 a 40 px, evaluada exactamente en la rejilla y en el punto deformado, sin ruido ni cuantización. Deformación afín conocida (p. ej. `u = 3,37`, `v = −2,15`, `H = [[0,010; 0,005]; [−0,004; −0,008]]`) e inicio a 0,5 px de la verdad: orden 1, error ≤ 1e-4 px y ≤ 1e-5 px/px. Deformación cuadrática con orden 2: ≤ 1e-3 px, ≤ 1e-4 px/px y ≤ 1e-5 px/px² (provisional). Añadido por D-043: con `tol = 1e-8` converge en ≤ 6 iteraciones.
   2. **IC-GN = FA-GN** sin ruido: diferencia ≤ 1e-5 px y ≤ 1e-6 px/px.
   3. **Invarianza afín de intensidad:** `g' = a·g + b` da el mismo `p` (1e-9).
   4. **POI no entero** (centro en (100,5; 80,25)): mismo error que en 1. Lo necesita la etapa 4 (referencia dependiente de la cámara 2).
@@ -210,6 +210,7 @@ D-038.
   6. `sigma_formal` es finito y positivo en los puntos válidos.
   7. La ZNSSD devuelta coincide (1e-12) con `core.znssd_ref` aplicada al subset de referencia y al subset deformado, interpolado con la `p` final. Así se cierra la casilla «Criterio ZNSSD» del Plan.
   8. Simetría: correlacionar (A, B) y luego (B, A) da desplazamientos opuestos dentro del ruido. En una traslación pura, `u(A→B) + u(B→A)` tiene media ≤ 0,002 px sobre la imagen (provisional). Detecta errores de signo y de centro del píxel que los demás tests no ven.
+- **Hecho:** `dic2d/icgn.py` (`icgn_ref`, `IcgnResult`; `fagn_ref` sin exportar) y `src/tests/test_icgn.py` (57 tests). El jacobiano de A.3 convergía de forma lineal y el escalado de Jacobi no detectaba franjas en una dirección: D-043 (jacobiano centrado y proyectado, singularidad en los parámetros escalados de A.5, estados). API en `api.md` §2.3. Se marca la casilla «Criterio ZNSSD» del Plan.
 
 #### [ ] T-09 · Funciones de forma e IC-GN en C++
 - **Cubre:** C-2, C-9 · **Depende de:** T-05, T-08.
@@ -457,6 +458,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 10-12-2026 | T-08 | C-2 (referencia NumPy); casilla «Criterio ZNSSD» | Windows: Python 3.11.9, NumPy 2.4.6, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel Core i7-11800H (PC de desarrollo) | `dic2d/icgn.py` (`icgn_ref`, `IcgnResult`, `fagn_ref` como oráculo; commit `f90a8f9`) y `src/tests/test_icgn.py` (57 tests). Prototipo previo: el jacobiano de A.3 converge de forma lineal y el escalado de Jacobi no detecta franjas verticales → D-043. Imagen analítica (6 cosenos, periodos 16–40 px), cúbica, valores por defecto, inicio a 0,5 px: orden 1, error ≤ 7,1e-6 px y ≤ 5,2e-6 px/px; orden 2 con cuadrática, ≤ 3,0e-5 px, ≤ 6,0e-6 px/px y ≤ 8,7e-7 px/px² (quíntica: ≤ 1,1e-7 px); igual con el POI (100,5; 80,25); 3–4 iteraciones, ≤ 6 hasta 1e-8 px. IC-GN − FA-GN ≤ 8,5e-8 px y ≤ 4,9e-9 px/px. Invarianza `2,5·g + 300` ≤ 1e-9. ZNSSD = `core.znssd_ref` (1e-12). Estados 2, 3, 4, 1 y 7 (este, con `p0` no finito y con cosenos de 60–110 px trasladados 30 px; con 20 px converge a la verdad). Simetría (speckle de 4 px, sin ruido, 169 POI, traslación (0,37; −0,21)): media de `u(A→B) + u(B→A)` −5,3e-5 px (cúbica) y −8,3e-6 px (quíntica). Errores introducidos a propósito (signo de `Δp`, `Δx`↔`Δy` en `J`, +0,5 px en el subset, sin proyección): fallan 34, 33, 2 y 10 tests. pytest completo: 301 pasados, 0 omitidos | C++ (T-09); valores por defecto (T-10); ruido real |
 | 10-12-2026 | T-07 | C-2 (referencia NumPy) | Windows: Python 3.11.9, NumPy 2.4.6, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel Core i7-11800H (PC de desarrollo) | `dic2d/shape.py` (`n_params`, `displacement_ref`, `warp_matrix_ref`, `params_from_matrix_ref`, `compose_inverse_update_ref`, `params_from_deformation`) y `Deformation.hess` en el generador (commit `7a31a5d`). `src/tests/test_shape.py`: 35 tests. Criterios 1–3 y 5 como estaban: identidad; `Affine.from_strain` con `ground_truth` (1e-12); primer orden exacto (≤ 1e-12 px, 41 × 41 px); `uxx = a` da `½ a Δx²`. Criterio 4 afinado con D-042 (el escrito era imposible): exacta con `dp` de primer orden; ×100 al dividir `p` y `dp`; ×9,9 al dividir solo `dp`; 2,6e-5 px con valores típicos. Errores introducidos a propósito (sin ½, signo en la 6 × 6, composición invertida, `H` traspuesta): fallan 5, 1, 9 y 5 tests. pytest completo: 244 pasados, 0 omitidos | Uso en el IC-GN (T-08) y versión C++ (T-09) |
 | 10-12-2026 | T-06 | C-1 (diagnóstico) | Windows: Python 3.11.9, NumPy 2.4.6, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel Core i7-11800H (PC de desarrollo) | `validacion/error_interpolacion.py` (commit `eb79ab0`) y `src/tests/test_error_interpolacion.py` (18 tests; con el signo de la traslación cambiado fallan 5). Campaña completa en 702 s, semilla 2026, 256 × 256 px, 5 patrones por diámetro, sin ruido; dos ejecuciones con la misma semilla dan resultados idénticos. RMS relativo al rango con s = 0,5 px: cúbica 1,17e-3 / 4,4e-4 / 1,9e-4 y quíntica 5,5e-4 / 1,4e-4 / 3,8e-5 con motas de 3 / 4 / 5 px; con s = 0 y 1, ≈ 1e-16. Con `supersample` 15 las curvas cambian ≤ 1,3 %. Borde en espejo: exceso ≤ 10 % del error interior a 4–6 px (cúbica) y 8–10 px (quíntica); 40 veces el interior en el píxel del borde. Tabla y figuras en `validacion_etapa2.md` §2. pytest completo: 209 pasados, 0 omitidos | D-041 aceptada (margen al borde: 6 px cúbica, 10 px quíntica); aplicarla en T-08/T-09 y T-12. Interpolante por defecto: T-19 |
 | 10-12-2026 | T-05 (CI) | C-1, C-9 | GitHub Actions: Ubuntu 26.04 (GCC 15.2) y Windows, Python 3.10–3.13 | CI #13 (`88d21ee`) en rojo solo en Linux: `value()` y `value_grad()` diferían en 1 ulp por la contracción en FMA de GCC (D-040); la comparación con la referencia pasaba. Corrección: `-ffp-contract=off` en GCC y Clang (`8d8e636`) y diagnóstico de la arquitectura de destino en la CI. CI #14 (commit `8d8e636`) en verde: el diagnóstico confirma que el GCC 15.2 de Ubuntu 26.04 apunta por defecto a `-march=x86-64-v3` (define `__FMA__` y `__AVX2__`); con `-ffp-contract=off`, `ctest` 2/2 en Ubuntu y Windows y pytest con 172 pasados, 18 omitidos (marcador `data`, sin datos en la CI) y 1 deseleccionado (`slow`) en los 8 jobs (Python 3.10–3.13). En local, g++ 8.3 con `-mfma` genera 87 FMA en `bspline.cpp` y ninguna con `-ffp-contract=off`. | — |
@@ -494,6 +496,7 @@ Orientativa: T-03 la confirma o la corrige antes de escribir código, y los camb
 - En cada iteración: `g_i = G(X_c + W(Δ_i; p))`; medias y normas `f̄, Δf, ḡ, Δg`; residuo `r_i = (f_i − f̄) − (Δf/Δg)·(g_i − ḡ)`; `Δp = −H⁻¹ Σ J_iᵀ r_i`; actualización `W(p) ← W(p) ∘ W(Δp)⁻¹` (A.4). El signo se comprueba con los tests de convergencia de T-08.
 - ZNSSD final = `Σ (f̃_i − g̃_i)²` con `f̃`, `g̃` centradas y normalizadas: en [0, 4], igual a `2(1 − ZNCC)`, coherente con `core.znssd`.
 - Sumas con compensación (D-015). Cholesky propio; Hessiana singular si un pivote es ≤ 1e-12 veces el mayor (provisional).
+- **D-043 (afina lo anterior):** `J` se centra y se proyecta ortogonalmente a `f̂ = (f − f̄)/Δf` (Gauss-Newton exacto de la ZNSSD; con el `J` de arriba, el de Pan et al. 2013, la convergencia es lineal) y la singularidad se mide en los parámetros escalados con los factores de A.5.
 
 ### A.4 Composición del warp
 - Primer orden, exacta: matriz `[[1 + ux, uy, u]; [vx, 1 + vy, v]; [0, 0, 1]]`; `W(p)·W(Δp)⁻¹`.
@@ -502,6 +505,7 @@ Orientativa: T-03 la confirma o la corrige antes de escribir código, y los camb
 ### A.5 Convergencia
 - Norma de parada: `‖Δp‖ = √(Δu² + Δv² + Σ(M·Δ∂₁)² + Σ(M²/2·Δ∂₂)² + Σ(M²·Δ∂ₓᵧ)²)`, con `M = (L − 1)/2`, `∂₁` las cuatro primeras derivadas, `∂₂` las cuatro segundas puras (con el ½ de DE-3) y `∂ₓᵧ` las dos cruzadas. Es el cambio de desplazamiento en el borde del subset, en px. Los mismos factores escalan los parámetros para la comparación C++–NumPy de T-09.
 - Por defecto (provisional; los fija T-10): `tol = 1e-4` px, `max_iter = 20`. Divergencia: `‖p − p₀‖` mayor que `L` px o valores no finitos.
+- D-043: `iterations` = número de actualizaciones; convergido cuando ‖Δp‖ < `tol` tras actualizar; la ZNSSD y `sigma_formal` se evalúan con la `p` final. La norma de `p − p₀` es la misma de arriba; también es divergencia un `W(Δp)` no invertible.
 
 ### A.6 Estimación inicial y propagación
 - **FFT:** plantilla de `t × t` px alrededor de la semilla y ventana de búsqueda `(t + 2R) × (t + 2R)`; numerador por correlación cruzada con `scipy.fft` de la plantilla centrada; normalización local con imágenes integrales de la ventana (suma y suma de cuadrados); máximo entero, refinamiento parabólico opcional y razón entre el primer y el segundo máximo como medida de calidad.
@@ -514,7 +518,7 @@ Orientativa: T-03 la confirma o la corrige antes de escribir código, y los camb
 ### A.7 Códigos de estado
 `0` convergido · `1` sin converger en `max_iter` · `2` Hessiana singular · `3` fuera de la imagen o a menos del margen de D-041 · `4` subset
 constante · `5` ZNCC por debajo del umbral · `6` no alcanzado o fuera de la ROI · `7` divergencia o valores no
-finitos. Con estado distinto de 0, `p = NaN`.
+finitos. Con estado distinto de 0, `p = NaN`. El IC-GN aislado (`icgn_ref`) no asigna el `5` ni el `6`, que son de la correlación completa; el `4` incluye un subset deformado constante (D-043).
 
 ### A.8 Resultados en `.rdic.h5` 0.2
 `/results/dic2d_NNN/` con atributos `kind`, `parameters`, `inputs` y `provenance` (como en 0.1) y los datasets

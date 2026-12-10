@@ -70,6 +70,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-040 | Sin contracción en FMA (`-ffp-contract=off`) en GCC y Clang | 2 | Vigente (amplía D-015) |
 | D-041 | Margen mínimo al borde de la imagen para la interpolación | 2 | Vigente (completa D-038) |
 | D-042 | Criterio de la composición truncada de segundo orden (T-07) | 2 | Vigente (afina un criterio de T-07) |
+| D-043 | Jacobiano, singularidad y estados del IC-GN de referencia (T-08) | 2 | Vigente (afina A.3, A.5 y A.7) |
 
 ---
 
@@ -589,6 +590,27 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   3. el error con los valores de arriba (2,6e-5 px) se registra como cifra informativa.
 - **Justificación:** lo que importa al IC-GN es que la truncación se anule con `dp → 0`: en el punto fijo (`dp = 0`) la composición es exacta, así que no desplaza la solución convergida, solo el camino. Lo comprueba T-08 frente al oráculo FA-GN (A.4).
 - **Verificación:** `src/tests/test_shape.py` (`test_second_order_exact_with_first_order_dp`, `test_second_order_truncation_scaling`).
+
+---
+
+## D-043 · Jacobiano, singularidad y estados del IC-GN de referencia (T-08)
+
+- **Fecha:** 2026-12-10 · **Etapa:** 2 · **Estado:** vigente (afina A.3, A.5 y A.7 de `plan_etapa2.md`; no cambia ninguna cifra de aceptación)
+- **Contexto:** al prototipar el IC-GN (imagen analítica de 6 cosenos, 200 × 200 px, subset de 25 px, inicio a 0,5 px de la verdad) aparecen dos problemas en el Anexo A.3, que sigue a Pan et al. (2013), y detalles que A.5 y A.7 no fijaban:
+  1. **Convergencia lineal.** Con `J_i = ∇f_i·∂W/∂p` sin centrar y sin la derivada de la normalización de la ZNSSD, ‖Δp‖ (norma de A.5) baja de forma lineal: 2e-6 px (orden 1) y 1e-4 px (orden 2) tras 15 iteraciones. Centrando `J` y quitándole la componente a lo largo de `f̂ = (f − f̄)/Δf`, que es el Gauss-Newton exacto de la ZNSSD en forma compuesta inversa, la secuencia es 5e-1, 2e-2, 1e-5, 2e-9, 2e-13 px (orden 1) y 5e-1, 4e-2, 1e-4, 2e-7, 5e-10, 1e-12 px (orden 2). La Hessiana sigue siendo constante por POI y el punto fijo pasa a ser el mínimo exacto de la ZNSSD.
+  2. **Singularidad no detectada.** Un Cholesky con escalado de Jacobi (diagonal → 1) no detecta franjas verticales (`cos(2πx/20)`): normaliza la columna de `v`, que solo contiene redondeo, y devuelve `status 0`.
+- **Decisión:**
+  1. **Jacobiano:** `J` centrado (se resta la media de cada columna) y proyectado: `J ← Jc − f̂ (f̂ᵀ Jc)`; `H = JᵀJ`, una vez por POI. Residuo `r = (f − f̄) − (Δf/Δg)(g − ḡ)`, `Δp = −H⁻¹ Jᵀ r` y actualización compuesta inversa (A.4).
+  2. **Hessiana singular (`status 2`):** Cholesky propio de `H` expresada en los parámetros escalados con los factores de A.5 (`1, M, M²/2, M²`, con `M = (L − 1)/2`); singular si un pivote es ≤ 1e-12 veces el mayor elemento diagonal de esa matriz escalada.
+  3. **Subset constante (`status 4`):** `Δf ≤ 1e-10·√n·max(max|f|, 1)`; lo mismo para `g` en cada iteración (provisional).
+  4. **Iteraciones:** `iterations` es el número de actualizaciones de `p`. Convergido (`0`) cuando ‖Δp‖ < `tol` tras actualizar; `1` si se hacen `max_iter` actualizaciones sin converger. La ZNSSD y `sigma_formal` se evalúan con la `p` final (un muestreo más de `g`).
+  5. **Divergencia (`7`):** `p0` o `p` no finitos, `W(Δp)` no invertible en la composición, o ‖p − p₀‖ (norma de A.5) > `L` px.
+  6. **Fuera de la imagen (`3`):** alguna posición del subset de referencia, o del deformado con la `p` actual, a menos de `m` px del borde (D-041: 6 px con la cúbica y 10 px con la quíntica); se comprueba antes de cada muestreo.
+  7. `icgn_ref` no asigna el `5` (ZNCC bajo el umbral) ni el `6` (no alcanzado): son de la correlación completa (T-10 a T-12).
+  8. `sigma_formal = √diag(s²·H⁻¹)`, con `s² = Σr²/(n − n_p)` y la `H` proyectada (A.10).
+- **Justificación:** con la convergencia lineal, `tol = 1e-4` px pide 10–15 iteraciones en lugar de 3–4, y el resultado depende más de `tol`. El escalado de A.5 da a todos los parámetros las mismas unidades (px en el borde del subset), que es lo que exige comparar pivotes con el mayor.
+- **Consecuencias:** T-09 implementa lo mismo en C++. Medido con `icgn_ref` (cúbica, valores por defecto): 3–4 iteraciones desde 0,5 px; 6 o menos hasta 1e-8 px (criterio añadido a T-08).
+- **Verificación:** `src/tests/test_icgn.py` (`test_convergencia_casi_cuadratica`, que falla si se quita la proyección; `test_hessiana_singular` con franjas en x, en y y diagonales).
 
 ---
 
