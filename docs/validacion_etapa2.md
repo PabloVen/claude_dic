@@ -255,7 +255,7 @@ del punto 2.2. Es una diferencia sin ruido estadístico; el borde inicial se com
 - En valores absolutos (motas de 4 px, cúbica): ≈ 54 DN en el píxel del borde, ≈ 4 DN a 2 px, ≈ 0,07 DN a 5 px.
   Junto al borde, el error del espejo es mucho mayor que el de interpolación.
 - Consecuencia: un subset cuya huella toca los últimos píxeles de la imagen está sesgado aunque no salga de ella
-  (`status = 3` de A.2 solo lo detecta si sale). Propuesta de margen mínimo en **D-041** (pendiente de confirmar).
+  (`status = 3` de A.2 solo lo detecta si sale). De ahí **D-041** (vigente): margen mínimo de 6 px con la cúbica y 10 px con la quíntica.
 - Figura: `salida/t06/borde.png`.
 
 ### 2.5 Qué no se ha medido aquí
