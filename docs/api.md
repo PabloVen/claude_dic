@@ -9,8 +9,8 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 | Afirmación | Cómo se ha comprobado |
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
-| Tests C++ (`cpp/tests/test_core.cpp`, `test_bspline.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK. Con `test_bspline` (2026-12-10, T-05): MSVC 0 avisos con `/W4`, `ctest` 2/2 OK; g++ 8.3 (MinGW, Windows) con `-Wall -Wextra -Wpedantic -fno-fast-math`, 0 avisos y 2/2 OK; Linux sin probar hasta la CI |
-| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos** (2026-12-10). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
+| Tests C++ (`cpp/tests/test_core.cpp`, `test_bspline.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK. Con `test_bspline` (2026-12-10, T-05): MSVC 0 avisos con `/W4`, `ctest` 2/2 OK; con `test_icgn` (T-09): `ctest` 3/3 y 0 avisos con MSVC y con g++ 8.3; g++ 8.3 (MinGW, Windows) con `-Wall -Wextra -Wpedantic -fno-fast-math`, 0 avisos y 2/2 OK; Linux sin probar hasta la CI |
+| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos**; con los de la versión C++ (T-09): **325 pasan, 0 omitidos** (2026-12-10). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0` (`0.2.0` tras T-15). Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -129,15 +129,19 @@ usa los 6 primeros. Cuando `order` es opcional, se deduce de la longitud de `p` 
 ## 2.3 IC-GN: `richelieu_dic.dic2d` (referencia NumPy, T-08)
 
 ```python
-icgn_ref(ref, cur, x, y, p0, *, subset=25, order=1, degree=3, tol=1e-4, max_iter=20) -> IcgnResult
+icgn_ref(ref, cur, x, y, p0, *, subset=25, order=1, degree=3, tol=1e-4, max_iter=20,
+         nan_on_failure=True) -> IcgnResult
 ```
 
 - `ref`, `cur`: imágenes 2D de la misma forma; se convierten a `float64` sin reescalar y se prefiltran una vez
   (B-spline de grado `degree`, 3 o 5).
 - `x` (columna), `y` (fila): POI de la referencia, escalares o vectores 1D, enteros o no. `p0`: valor inicial,
   `(n,)` (común a todos) o `(N, n)`, con `n` = 6 (orden 1) o 12 (orden 2) y el orden de D-032.
-- `subset`: lado impar ≥ 5 px. `tol`: norma de A.5 de `Δp` (cambio de desplazamiento en el borde del subset, px).
-  `max_iter`: número máximo de actualizaciones. Valores por defecto provisionales hasta T-10.
+- `subset`: lado impar ≥ 5 px. `tol` ≥ 0: norma de A.5 de `Δp` (cambio de desplazamiento en el borde del subset,
+  px); con `tol = 0` se hacen exactamente `max_iter` actualizaciones. `max_iter`: número máximo de actualizaciones.
+  Valores por defecto provisionales hasta T-10.
+- `nan_on_failure=True` (T-09): con `False`, si el estado no es 0, `p` es la última calculada (`p0` si el fallo es
+  anterior a la primera actualización) y, con estado 1, también `znssd` y `sigma_formal`. Para diagnóstico.
 - `IcgnResult` (dataclass congelada): `p` `(N, n)`, `znssd` `(N,)` (en [0, 4], igual a `core.znssd_ref` de los
   subsets con la `p` final), `iterations` `(N,)` `int16`, `status` `(N,)` `uint8` y `sigma_formal` `(N, n)`
   (`√diag(s²·H⁻¹)`; no es la incertidumbre total, A.10).
@@ -152,6 +156,16 @@ icgn_ref(ref, cur, x, y, p0, *, subset=25, order=1, degree=3, tol=1e-4, max_iter
 - Algoritmo (D-043): Gauss-Newton compuesto inverso con el jacobiano centrado y proyectado ortogonalmente a la
   referencia normalizada; 3–4 iteraciones desde 0,5 px con la imagen analítica de T-08.
 - `richelieu_dic.dic2d.icgn.fagn_ref` (Gauss-Newton aditivo directo) es solo un oráculo de tests: no es API.
+
+**Versión C++ (T-09).** `rdic::icgn` (un POI) e `rdic::icgn_batch` (lote secuencial, sin estado compartido), con
+`rdic::IcgnOptions` (`subset`, `order`, `tol`, `max_iter`, `nan_on_failure`) e `rdic::icgn_check`, en
+`rdic/icgn.hpp`; funciones de forma en `rdic/shape.hpp` (`n_params`, `displacement`, `warp_matrix`,
+`params_from_matrix`, `compose_inverse_update`). En Python, `_core.icgn_batch(ref, cur, x, y, p0, subset=25,
+order=1, tol=1e-4, max_iter=20, nan_on_failure=True)` con `ref` y `cur` objetos `_core.BSplineImage` del mismo
+grado y forma, `x`, `y` 1D y `p0` `(N, n)`; devuelve `(p, znssd, iterations, status, sigma_formal)` y libera el
+GIL. No es API (D-027): la usará `correlate`. Sigue la referencia: con 5 iteraciones fijas, ‖s·Δp‖∞ ≤ 1,3e-14 y
+ZNSSD con rel ≤ 1e-12 (D-044 si es casi nula); cada POI idéntico bit a bit en cualquier lote. Tiempo: 0,2–0,4 ms
+por POI en un hilo (i7-11800H; subset 25).
 
 ## 3. Generador sintético: `richelieu_dic.synthetic`
 
@@ -291,6 +305,7 @@ Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests e
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-10 | 0.3.0 (en desarrollo) | `icgn_ref`: `tol = 0` admitido y argumento `nan_on_failure` (ampliación compatible). Núcleo C++: `rdic/shape.hpp` y `rdic/icgn.hpp`; extensión: `_core.icgn_batch` y `_core.shape_*` (T-09; sección 2.3) |
 | 2026-12-10 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: `icgn_ref` e `IcgnResult` (T-08, D-043; sección 2.3) |
 | 2026-12-10 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: `n_params`, `displacement_ref`, `warp_matrix_ref`, `params_from_matrix_ref`, `compose_inverse_update_ref` y `params_from_deformation` (T-07, D-032, D-042; sección 2.2). `synthetic`: método `hess(X, Y)` en todas las deformaciones (ampliación compatible; sección 3.3) |
 | 2026-12-10 | 0.3.0 (en desarrollo) | Núcleo C++: `rdic::bspline_prefilter` y `rdic::BSplineImage` (`rdic/bspline.hpp`); extensión: `_core.BSplineImage` (T-05; sección 2.1). Tests C++: la macro `CHECK` pasa a `cpp/tests/check.hpp` (DE-4). Sin cambios en la API Python pública |
@@ -343,7 +358,7 @@ Funciones de referencia (`_ref`, también API como contrato de test): `bspline_p
 ### 9.2 Núcleo C++
 
 Cabeceras `rdic/bspline.hpp` (clase `BSplineImage`, evaluación `const` y segura entre hilos; **implementada**, §2.1), `rdic/shape.hpp`,
-`rdic/icgn.hpp` (`icgn` para un punto, `icgn_batch` para un lote, sin estado compartido) y
+`rdic/icgn.hpp` (`icgn` para un punto, `icgn_batch` para un lote, sin estado compartido; **implementadas**, §2.3) y
 `rdic/propagation.hpp`. Funciones puras sobre punteros y tamaños, como `core.hpp`; los bindings solo validan y
 adaptan, y liberan el GIL.
 

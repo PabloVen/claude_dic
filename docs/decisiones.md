@@ -71,6 +71,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-041 | Margen mínimo al borde de la imagen para la interpolación | 2 | Vigente (completa D-038) |
 | D-042 | Criterio de la composición truncada de segundo orden (T-07) | 2 | Vigente (afina un criterio de T-07) |
 | D-043 | Jacobiano, singularidad y estados del IC-GN de referencia (T-08) | 2 | Vigente (afina A.3, A.5 y A.7) |
+| D-044 | Comparación de la ZNSSD entre C++ y la referencia cuando es casi nula (T-09) | 2 | Vigente (afina un criterio de T-09) |
 
 ---
 
@@ -611,6 +612,16 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Justificación:** con la convergencia lineal, `tol = 1e-4` px pide 10–15 iteraciones en lugar de 3–4, y el resultado depende más de `tol`. El escalado de A.5 da a todos los parámetros las mismas unidades (px en el borde del subset), que es lo que exige comparar pivotes con el mayor.
 - **Consecuencias:** T-09 implementa lo mismo en C++. Medido con `icgn_ref` (cúbica, valores por defecto): 3–4 iteraciones desde 0,5 px; 6 o menos hasta 1e-8 px (criterio añadido a T-08).
 - **Verificación:** `src/tests/test_icgn.py` (`test_convergencia_casi_cuadratica`, que falla si se quita la proyección; `test_hessiana_singular` con franjas en x, en y y diagonales).
+
+---
+
+## D-044 · Comparación de la ZNSSD entre C++ y la referencia cuando es casi nula (T-09)
+
+- **Fecha:** 2026-12-10 · **Etapa:** 2 · **Estado:** vigente (afina el criterio 1 de T-09; no relaja ninguna cifra de la Etapa 0)
+- **Contexto:** el criterio 1 de T-09 pide que la ZNSSD de C++ y la de la referencia coincidan con `rel 1e-12` tras 5 iteraciones fijas, en 200 POI de un par sintético con ruido y en la imagen analítica de T-08. Con ruido (ZNSSD ≈ 1e-3) se cumple: diferencia relativa ≤ 2,6e-14. En la imagen analítica, sin ruido, la ZNSSD vale entre 5e-16 y 3e-6 y la diferencia relativa llega a 1,2e-11 (cúbica, orden 2) y 1,6e-8 (quíntica, orden 2), con diferencias absolutas ≤ 1,2e-18. Es cancelación: la ZNSSD es `Σ (f̂ − ĝ)²` y, con un ajuste casi perfecto, `f̂ − ĝ` pierde los dígitos que `f̂` y `ĝ` tienen en común; la diferencia absoluta medida va como `c·√ZNSSD` con `c` entre 3e-16 y 2e-15, y ningún orden de sumas la evita. Los parámetros sí coinciden: ‖s·Δp‖∞ ≤ 1,3e-14 frente a 1e-10.
+- **Decisión:** la ZNSSD se compara con `|ZNSSD_C++ − ZNSSD_ref| ≤ max(1e-12·ZNSSD, 1e-14·√ZNSSD)`. Con ZNSSD ≥ 1e-4 (cualquier imagen con ruido de cámara) es exactamente `rel 1e-12`; por debajo, el término de cancelación tiene 5 veces de margen sobre lo medido. `sigma_formal` (que no estaba en el criterio y se compara además) usa `rel ≤ max(1e-10, 1e-14/√ZNSSD)` por la misma razón (sale de `Σr²`).
+- **Justificación:** la cifra de `p`, que es la que importa para la medida, no cambia. La ZNSSD casi nula solo se da con imágenes sin ruido.
+- **Verificación:** `src/tests/test_icgn.py` (`test_cpp_iteraciones_fijas`).
 
 ---
 
