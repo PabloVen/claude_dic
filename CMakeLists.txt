@@ -9,11 +9,13 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 set(CMAKE_POSITION_INDEPENDENT_CODE ON)
 
-# Reproducibilidad (R-D5): sin -ffast-math ni -march=native.
+# Reproducibilidad (R-D5): sin -ffast-math ni -march=native. Sin contracción en FMA (D-040): GCC la
+# hace por defecto en C++ (-ffp-contract=fast) si la arquitectura de destino tiene FMA, y el
+# redondeo dependería del compilador y de cómo agrupe cada expresión.
 if(MSVC)
   set(RDIC_WARN /W4 /permissive- /fp:precise)
 else()
-  set(RDIC_WARN -Wall -Wextra -Wpedantic -fno-fast-math)
+  set(RDIC_WARN -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off)
 endif()
 
 # ---- Núcleo numérico (sin dependencia de Python) ----

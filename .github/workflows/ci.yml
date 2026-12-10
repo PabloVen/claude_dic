@@ -14,6 +14,12 @@ jobs:
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
+      - name: Arquitectura de destino del compilador (diagnóstico de FMA, D-040)
+        if: runner.os == 'Linux'
+        run: |
+          g++ --version | head -1
+          g++ -Q --help=target | grep -E '^\s+-march=' || true
+          echo | g++ -std=c++17 -dM -E -x c++ - | grep -E '__FMA__|__AVX2__' || echo "sin __FMA__ ni __AVX2__"
       - name: Configurar
         run: cmake -S . -B build/cpp -DRDIC_BUILD_PYTHON=OFF -DRDIC_BUILD_TESTS=ON -DCMAKE_BUILD_TYPE=Release
       - name: Compilar
