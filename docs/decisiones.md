@@ -69,6 +69,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-039 | Detalles de la B-spline de referencia: inicialización, dominio y efecto del borde | 2 | Vigente |
 | D-040 | Sin contracción en FMA (`-ffp-contract=off`) en GCC y Clang | 2 | Vigente (amplía D-015) |
 | D-041 | Margen mínimo al borde de la imagen para la interpolación | 2 | Vigente (completa D-038) |
+| D-042 | Criterio de la composición truncada de segundo orden (T-07) | 2 | Vigente (afina un criterio de T-07) |
 
 ---
 
@@ -571,6 +572,23 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Justificación:** la cifra sale de la medida, no de una regla de soporte. El coste es pequeño: con un subset de 25 px, el centro del POI más cercano al borde pasa de unos 14–15 px (semiancho más soporte) a 18 px (cúbica) o 22 px (quíntica); en una imagen de 4504 px es una franja despreciable. Alternativas descartadas: extrapolar fuera de la imagen (inventa datos) y ponderar el subset (es de la etapa 6).
 - **Consecuencias:** T-08/T-09 (IC-GN) y T-12 (rejilla) aplican el margen; A.2 y la definición de `status = 3` de `plan_etapa2.md` ya lo recogen. T-19 comprueba que los POI junto al margen no tienen sesgo mayor que los interiores. Si el interpolante por defecto (T-19) es la quíntica, el margen efectivo es 10 px.
 - **Verificación:** `validacion/error_interpolacion.py` (E-11, commit `eb79ab0`) y, al implementarlo, un test de T-09 o T-12 con un POI a `m − 1` y a `m` px del borde.
+
+---
+
+## D-042 · Criterio de la composición truncada de segundo orden (T-07)
+
+- **Fecha:** 2026-12-10 · **Etapa:** 2 · **Estado:** vigente (afina el criterio 4 de T-07; no relaja ninguna cifra de la Etapa 0)
+- **Contexto:** el criterio 4 de T-07 decía «el error de la composición truncada frente a la exacta es de tercer orden; al dividir `|dp|` entre 10, el error baja al menos 100 veces». Medido antes de escribir el código (prototipo) y con `shape.py`, en un subset de 25 × 25 px con `p = (0,3; −0,2; 0,01; −0,005; 0,004; 0,008; 2e-4; −1e-4; 1,5e-4; 3e-4; −2e-4; 1e-4)` y `dp` del orden de un paso de IC-GN, el error máximo es 2,6e-5 px y:
+  - al dividir **solo `dp`** entre 10, baja 8,5; 9,86 y 9,99 veces en décadas sucesivas: es **lineal** en `dp`. El término que se trunca es el producto de la parte cuadrática de `p` por la de `W(dp)⁻¹` (grado 3–4 en Δ); en la primera década pesa también el término `O(|dp|²)` de invertir `W(dp)`;
+  - al dividir **`p` y `dp` a la vez**, baja 100,6; 100,06 y 100,007 veces: es de segundo orden conjunto en los parámetros (tercer orden contando Δ);
+  - con `dp` de primer orden la composición es exacta (≈ 4e-15 px), y con `dp = 0` no hay error.
+  Lo escrito era imposible con `p` fijo.
+- **Decisión:** el criterio 4 de T-07 queda así, frente a la composición exacta punto a punto (`W(dp)⁻¹` por Newton) en un subset de 25 × 25 px:
+  1. exacta (≤ 1e-12 px) si `dp` es de primer orden o `dp = 0`;
+  2. con `p` y `dp` de segundo orden, el error baja ≥ 90 veces al dividir ambos entre 10, y ≥ 9 veces al dividir solo `dp`, en el régimen asintótico (desde `0,1·dp`);
+  3. el error con los valores de arriba (2,6e-5 px) se registra como cifra informativa.
+- **Justificación:** lo que importa al IC-GN es que la truncación se anule con `dp → 0`: en el punto fijo (`dp = 0`) la composición es exacta, así que no desplaza la solución convergida, solo el camino. Lo comprueba T-08 frente al oráculo FA-GN (A.4).
+- **Verificación:** `src/tests/test_shape.py` (`test_second_order_exact_with_first_order_dp`, `test_second_order_truncation_scaling`).
 
 ---
 

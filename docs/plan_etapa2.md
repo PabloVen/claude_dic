@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`. Esta etapa es la primera verificación de R-U1 y R-U3
   y la primera medida de R-E1, R-E2 y R-E6 (tabla de verificación de la Etapa 0). También fija el umbral de R-S5.
-- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-041 (la siguiente libre es **D-042**); P-4 y P-7
+- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-042 (la siguiente libre es **D-043**); P-4 y P-7
   resueltos por D-032 y D-034; P-9 se trata en T-26 (D-037).
 - Validación: `validacion_etapa2.md` (datos del DIC Challenge en §1; cifras de las campañas en §2 a §10).
 - API: `api.md` (§1 qué es API, §2 núcleo, §3 generador, §4.2 `Project`, §8 registro de cambios).
@@ -185,7 +185,7 @@ D-038.
 
 ### Bloque C — Funciones de forma e IC-GN (C-2)
 
-#### [ ] T-07 · Funciones de forma en NumPy (`_ref`)
+#### [x] T-07 · Funciones de forma en NumPy (`_ref`)
 - **Cubre:** C-2 · **Depende de:** T-03 (DE-3).
 - **Ficheros:** `src/richelieu_dic/dic2d/shape.py`, `src/tests/test_shape.py` (nuevos).
 - **Contenido:** `n_params(order)`, `displacement_ref(p, dx, dy, order)`, matriz del warp (3 × 3 o 6 × 6, Anexo A.4), `compose_inverse_update_ref(p, dp, order)` y `params_from_deformation(deformation, X, Y, order)`, que traduce una deformación del generador a `p`.
@@ -193,8 +193,9 @@ D-038.
   1. `p = 0` da la identidad.
   2. Con `Affine.from_strain`, `p[2:6]` coincide con `ground_truth(...).grad` (1e-12).
   3. Primer orden: la actualización compuesta coincide con aplicar `W(p) ∘ W(dp)⁻¹` punto a punto (1e-12).
-  4. Segundo orden: el error de la composición truncada frente a la exacta es de tercer orden; al dividir `|dp|` entre 10, el error baja al menos 100 veces.
+  4. Segundo orden (**afinado por D-042**; lo escrito antes, «al dividir `|dp|` entre 10, el error baja al menos 100 veces», es imposible con `p` fijo): exacta si `dp` es de primer orden o nulo; el error baja ≥ 90 veces al dividir `p` y `dp` entre 10, y ≥ 9 al dividir solo `dp` (desde `0,1·dp`).
   5. `uxx = a` reproduce `u = ½ a Δx²`.
+- **Hecho:** también `Deformation.hess` en el generador, que necesita `params_from_deformation` de segundo orden (y `Quadratic`, T-13). API en `api.md` §2.2.
 
 #### [ ] T-08 · IC-GN en NumPy (`_ref`) y oráculo FA-GN
 - **Cubre:** C-2 · **Depende de:** T-04, T-07.
@@ -456,6 +457,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 10-12-2026 | T-07 | C-2 (referencia NumPy) | Windows: Python 3.11.9, NumPy 2.4.6, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel Core i7-11800H (PC de desarrollo) | `dic2d/shape.py` (`n_params`, `displacement_ref`, `warp_matrix_ref`, `params_from_matrix_ref`, `compose_inverse_update_ref`, `params_from_deformation`) y `Deformation.hess` en el generador (commit `7a31a5d`). `src/tests/test_shape.py`: 35 tests. Criterios 1–3 y 5 como estaban: identidad; `Affine.from_strain` con `ground_truth` (1e-12); primer orden exacto (≤ 1e-12 px, 41 × 41 px); `uxx = a` da `½ a Δx²`. Criterio 4 afinado con D-042 (el escrito era imposible): exacta con `dp` de primer orden; ×100 al dividir `p` y `dp`; ×9,9 al dividir solo `dp`; 2,6e-5 px con valores típicos. Errores introducidos a propósito (sin ½, signo en la 6 × 6, composición invertida, `H` traspuesta): fallan 5, 1, 9 y 5 tests. pytest completo: 244 pasados, 0 omitidos | Uso en el IC-GN (T-08) y versión C++ (T-09) |
 | 10-12-2026 | T-06 | C-1 (diagnóstico) | Windows: Python 3.11.9, NumPy 2.4.6, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`, ruff 0.17.6; Intel Core i7-11800H (PC de desarrollo) | `validacion/error_interpolacion.py` (commit `eb79ab0`) y `src/tests/test_error_interpolacion.py` (18 tests; con el signo de la traslación cambiado fallan 5). Campaña completa en 702 s, semilla 2026, 256 × 256 px, 5 patrones por diámetro, sin ruido; dos ejecuciones con la misma semilla dan resultados idénticos. RMS relativo al rango con s = 0,5 px: cúbica 1,17e-3 / 4,4e-4 / 1,9e-4 y quíntica 5,5e-4 / 1,4e-4 / 3,8e-5 con motas de 3 / 4 / 5 px; con s = 0 y 1, ≈ 1e-16. Con `supersample` 15 las curvas cambian ≤ 1,3 %. Borde en espejo: exceso ≤ 10 % del error interior a 4–6 px (cúbica) y 8–10 px (quíntica); 40 veces el interior en el píxel del borde. Tabla y figuras en `validacion_etapa2.md` §2. pytest completo: 209 pasados, 0 omitidos | D-041 aceptada (margen al borde: 6 px cúbica, 10 px quíntica); aplicarla en T-08/T-09 y T-12. Interpolante por defecto: T-19 |
 | 10-12-2026 | T-05 (CI) | C-1, C-9 | GitHub Actions: Ubuntu 26.04 (GCC 15.2) y Windows, Python 3.10–3.13 | CI #13 (`88d21ee`) en rojo solo en Linux: `value()` y `value_grad()` diferían en 1 ulp por la contracción en FMA de GCC (D-040); la comparación con la referencia pasaba. Corrección: `-ffp-contract=off` en GCC y Clang (`8d8e636`) y diagnóstico de la arquitectura de destino en la CI. CI #14 (commit `8d8e636`) en verde: el diagnóstico confirma que el GCC 15.2 de Ubuntu 26.04 apunta por defecto a `-march=x86-64-v3` (define `__FMA__` y `__AVX2__`); con `-ffp-contract=off`, `ctest` 2/2 en Ubuntu y Windows y pytest con 172 pasados, 18 omitidos (marcador `data`, sin datos en la CI) y 1 deseleccionado (`slow`) en los 8 jobs (Python 3.10–3.13). En local, g++ 8.3 con `-mfma` genera 87 FMA en `bspline.cpp` y ninguna con `-ffp-contract=off`. | — |
 | 10-12-2026 | T-05 | C-1 (C++) | Windows: MSVC 19.52 (VS 2026) con CMake 4.3.1, `/W4 /fp:precise`; g++ 8.3 (Strawberry/MinGW) con `-Wall -Wextra -Wpedantic -fno-fast-math`; Python 3.11.9, NumPy 2.4.6, SciPy 1.17.1; Intel Core i7-11800H | `cpp/include/rdic/bspline.hpp`, `cpp/src/bspline.cpp` (`bspline_prefilter`, `BSplineImage`), `_core.BSplineImage` en `module.cpp` (GIL liberado), `cpp/tests/check.hpp` (macros comunes, DE-4) y `cpp/tests/test_bspline.cpp` (constantes de la referencia NumPy en dos imágenes deterministas que cubren las dos ramas de la inicialización). Criterio afinado antes del código (D-039, punto 6): `max|C++ − ref| ≤ 1e-12·max|ref|` por array. pytest: 40 tests nuevos en `test_interpolation.py` (10⁴ puntos con franja de 2 px, bordes y esquinas; 4 tamaños × 2 grados × `float64`/`float32`/`uint8`/`uint16`; errores; NaN fuera; formas; 8 hilos = secuencial; vista de coeficientes; 4504 × 4504 px marcado `slow`). Medido: C++ − referencia ≤ 7e-15 del rango. `ctest` 2/2 con MSVC y con g++; 0 avisos en ambos (también al compilar la extensión). Suite: `191 passed`, 0 omitidos. Error introducido a propósito (β⁽⁵⁾ + 1e-9) hace fallar `test_bspline` y 16 tests de pytest. Tiempos (`validacion/tiempos_bspline.py`, semilla 0, un hilo): prefiltro de 4504 × 4504 px en 0,19 s (cúbica) y 0,32 s (quíntica) (NumPy 0,54 y 0,58 s; SciPy 0,55 y 0,74 s); 10⁶ evaluaciones, solo valor, 0,19 y 0,24 s; con gradiente, 0,20 y 0,32 s (512 × 512 px: 0,06 y 0,11 s). La primera versión recorría las columnas con paso de una fila y tardaba 0,54 y 0,86 s; se reorganizó fila a fila con las mismas operaciones por elemento. CI: `-m "not slow"` | Linux/GCC reciente y Python 3.10–3.13: CI en el próximo push |
@@ -495,7 +497,7 @@ Orientativa: T-03 la confirma o la corrige antes de escribir código, y los camb
 
 ### A.4 Composición del warp
 - Primer orden, exacta: matriz `[[1 + ux, uy, u]; [vx, 1 + vy, v]; [0, 0, 1]]`; `W(p)·W(Δp)⁻¹`.
-- Segundo orden: representación matricial de 6 × 6 sobre `(Δx², Δx·Δy, Δy², Δx, Δy, 1)`, que **trunca** en segundo orden: la composición exacta de dos polinomios de segundo grado es de cuarto grado. Es la aproximación habitual del IC-GN de segundo orden; T-07 mide su error y T-08 comprueba, con el oráculo FA-GN, que no desplaza la solución.
+- Segundo orden: representación matricial de 6 × 6 sobre `(Δx², Δx·Δy, Δy², Δx, Δy, 1)`, que **trunca** en segundo orden: la composición exacta de dos polinomios de segundo grado es de cuarto grado. Es la aproximación habitual del IC-GN de segundo orden; T-07 mide su error y T-08 comprueba, con el oráculo FA-GN, que no desplaza la solución. Medido (D-042): proporcional al producto de las partes cuadráticas de `p` y `dp`, exacta con `dp` de primer orden o nulo; ≈ 2,6e-5 px en el borde de un subset de 25 px con valores típicos.
 
 ### A.5 Convergencia
 - Norma de parada: `‖Δp‖ = √(Δu² + Δv² + Σ(M·Δ∂₁)² + Σ(M²/2·Δ∂₂)² + Σ(M²·Δ∂ₓᵧ)²)`, con `M = (L − 1)/2`, `∂₁` las cuatro primeras derivadas, `∂₂` las cuatro segundas puras (con el ½ de DE-3) y `∂ₓᵧ` las dos cruzadas. Es el cambio de desplazamiento en el borde del subset, en px. Los mismos factores escalan los parámetros para la comparación C++–NumPy de T-09.
