@@ -1,6 +1,6 @@
 # Cómo retomar la etapa 2 en una conversación nueva
 
-Estado al 10-12-2026, tras la T-12 (subida a `origin/main`). Este documento
+Estado al 11-12-2026, tras la T-13 (subida a `origin/main`). Este documento
 complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y los
 detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 
@@ -10,18 +10,19 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
 | Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §11 E-13) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-047. **Siguiente libre: D-048** |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-048. **Siguiente libre: D-049** |
 | API | `docs/api.md` (§2 núcleo 2D, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 
-## 2. Siguiente tarea: T-13 (generador: deformación cuadrática y patrón completo)
+## 2. Siguiente tarea: T-14 (formato 0.2: resultados 2D y patrón en `.rdic.h5`)
 
-- Especificación en `plan_etapa2.md` §6, bloque E (P-7, DE-3, DE-5): clase `Quadratic` con los coeficientes en el
-  orden de DE-3 y `SpecklePattern.from_dict`. Después, T-14 (formato 0.2 de `.rdic.h5`) y T-15 (API `correlate`,
-  que se construye sobre `dic2d.propagation`; orden en §7).
+- Especificación en `plan_etapa2.md` §6, bloque E, Anexo A.8 y D-034 (DE-5): resultados 2D como datasets en
+  `/results/dic2d_NNN/`, patrón completo en `/ground_truth/pattern` (no en un atributo, A-9),
+  `format_version = "0.2"` en ficheros nuevos; un fichero 0.1 se sigue abriendo.
+- Para leer el patrón: `SpecklePattern.from_dict` (T-13, D-048) acepta los arrays de los datasets tal cual.
+- Escritura atómica como `append_frames` (D-024). Docs: `formato_proyecto.md` y `api.md` §4.2.
+- Después: T-15 (API `correlate`), sobre `dic2d.propagation` (sin exportar todavía) y el formato 0.2.
 - Independiente y posible en cualquier momento: T-29 (error del generador, antes de las campañas E-1 a E-5).
-- La T-12 dejó `dic2d.propagation` sin exportar: `correlate` (T-15) decide la API. Pendiente de la T-15: usar
-  `auto_seeds` con la ROI del usuario y semillas dadas a mano (`skip`).
 
 ## 3. Estado del código relevante
 
@@ -31,6 +32,8 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
   - `icgn.py`, con `icgn_ref` e `IcgnResult` (T-08 y T-09);
   - `initial.py`, con `estimate_seed`, `SeedResult` y `SeedError` (T-11, D-046; usa OpenCV);
   - `propagation.py`, con `make_grid`, `propagate`, `auto_seeds` y `transfer_params` (T-12, D-047; sin exportar).
+- `src/richelieu_dic/synthetic/`: `Quadratic` (coeficientes de DE-3 alrededor de `center`) y
+  `SpecklePattern.from_dict` (T-13, D-048); `max_stretch(domain)`.
 - **C++** en `cpp/`:
   - `rdic::BSplineImage`, `rdic/shape.hpp`, `rdic/icgn.hpp` y `rdic/propagation.hpp`;
   - en Python, `_core.BSplineImage`, `_core.icgn_batch`, `_core.propagate`, `_core.transfer_params` y
@@ -44,14 +47,14 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 410 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 110 s);
+  - 452 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 110 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
-  - La CI de los commits de T-09 a T-12 no se ha podido ver (no hay `gh`). La T-11 añade OpenCV a las
+  - La CI de los commits de T-09 a T-13 no se ha podido ver (no hay `gh`). La T-11 añade OpenCV a las
     dependencias: comprobar que la CI la instala en Linux y Windows.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-12)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-13)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.

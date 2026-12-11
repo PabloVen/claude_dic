@@ -75,6 +75,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-045 | Valores por defecto de parada del IC-GN y radio de convergencia (T-10) | 2 | Vigente (sustituye los de D-038) |
 | D-046 | Estimación inicial automática en la semilla: métodos, umbrales y API (T-11) | 2 | Vigente (umbrales provisionales; completa A.6 y D-033) |
 | D-047 | Rejilla, propagación y semillas automáticas: detalles de A.6 (T-12) | 2 | Vigente (`max_tries` provisional; completa A.6, A.7 y D-038) |
+| D-048 | Deformación cuadrática, `max_stretch(domain)` y `SpecklePattern.from_dict` (T-13) | 2 | Vigente (completa D-032 y D-034) |
 
 ---
 
@@ -671,6 +672,19 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - **E-13:** un POI es *observable* si las cuatro esquinas de su subset, deformadas con la verdad, quedan a ≥ el margen de D-041 del borde (exacto en una afín); *válido*, si termina con estado 0 a ≤ 0,1 px de la verdad. El ≥ 99,9 % de C-3 se mide sobre los observables. El patrón se genera con un margen de ½ lado, porque el por defecto (25 % + 10 px) no basta con 128 px por eje y 10° a la vez (el Anexo B lo preveía). A las 50 realizaciones al azar se añaden 14 casos extremos fijos (±10°, (±¼, ±¼) del lado y sus 8 combinaciones), porque la muestra al azar no llegaba a los límites (−9,9° a +6,9°).
 - **Justificación:** con traslaciones de ¼ del campo, ≈ 44 % de los POI de la rejilla no son observables; con candidatos de SSSIG que no dependen del movimiento, 20 intentos hacen improbable (≈ 1e-7 si fueran independientes) una componente sin semilla. Conservar la ZNSSD en el estado 5 permite ver por qué se rechazó un POI (criterio 5 de la T-12: los que cruzan un salto de 5 px). Medido: C++ = referencia a ≤ 9e-15 (‖s·Δp‖) con los mismos estados e iteraciones; E-13, 64/64 semillas correctas y 172 856 de 172 857 POI observables válidos (99,9994 %; mínimo por realización 99,946 %), 0 convergencias falsas.
 - **Verificación:** `src/tests/test_propagation.py`, `cpp/tests/test_propagation.cpp`, `validacion/movimiento_rigido.py` y `src/tests/test_movimiento_rigido.py`; cifras de E-13 en `validacion_etapa2.md` §11.
+
+---
+
+## D-048 · Deformación cuadrática, `max_stretch(domain)` y `SpecklePattern.from_dict` (T-13)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente (completa D-032 y D-034)
+- **Contexto:** la T-13 añade al generador una deformación polinómica de segundo orden con coeficientes conocidos (para la verdad de las funciones de forma de orden 2 y para la T-20) y la lectura del patrón completo (P-7), que la T-14 usará para regenerar imágenes desde `/ground_truth/pattern`. El plan dejaba abiertos la parametrización, cómo dimensionar el render con un estiramiento que depende de la posición y qué validar al leer el patrón.
+- **Decisión:**
+  - **`Quadratic(p, center=(0, 0))`:** `p` son 12 coeficientes en el orden de DE-3, `(u, v, ux, uy, vx, vy, uxx, uyy, vxx, vyy, uxy, vxy)`, y son el valor y las derivadas verdaderas en `center`: `u(X) = u + ux·ΔX + uy·ΔY + ½ uxx·ΔX² + ½ uyy·ΔY² + uxy·ΔX·ΔY`, con `Δ = X − center` (lo mismo con `v`). Así `params_from_deformation(q, *center, order=2)` devuelve `p` exactamente, y `Quadratic(p, c)` es el campo que describe la función de forma de orden 2 con parámetros `p` en el POI `c`. `ValueError` si `p` no son 12 valores finitos, si `center` no es un par finito o si `det F(center) ≤ 0`. La inversa es el Newton de la clase base (`RuntimeError` si `det F ≤ 0` en algún punto, como hasta ahora).
+  - **`max_stretch(domain=None)`:** la clase base acepta el rectángulo de referencia `(x0, x1, y0, y1)` en el que vale la cota; `Translation`, `Affine` y `Sinusoidal` lo ignoran (su cota es global), `Superposition` lo pasa a sus partes, y `Quadratic` devuelve el máximo exacto de σ_max(I + H) en el rectángulo, que está en una esquina porque σ_max de una matriz afín en `X` es convexa. Sin dominio, `Quadratic` lanza `ValueError`. `render_irradiance` pasa `pattern.domain`. Ampliación compatible para quien llama; una subclase propia que redefina `max_stretch` debe aceptar ahora el argumento `domain`.
+  - **`SpecklePattern.from_dict(d)`:** acepta las listas de `to_dict` y arrays NumPy de cualquier tipo numérico; copia siempre a `float64` (no comparte memoria con la entrada); `i_white` e `i_black` son opcionales con los valores por defecto. `ValueError` si `centers` no es `(N, 2)`, si `sigmas` o `amplitudes` no son `(N,)`, con valores no finitos, con `sigmas ≤ 0` o si `domain` no es `(x0, x1, y0, y1)` con `x0 < x1` e `y0 < y1`. Un patrón vacío (`N = 0`) es válido.
+- **Justificación:** con los coeficientes en el centro, la verdad de orden 2 es exacta por construcción y no depende de una conversión; la cota por esquinas es exacta y barata (cuatro SVD 2 × 2), mientras que una cota global no existe para una cuadrática. Con el patrón en `float64` y copiado, `from_dict(to_dict(p))` da imágenes idénticas bit a bit, también tras JSON.
+- **Verificación:** `src/tests/test_quadratic.py` (42 tests: criterios 1 a 7 de la T-13); errores introducidos a propósito en `plan_etapa2.md` §10.
 
 ---
 
