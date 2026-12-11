@@ -81,6 +81,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-051 | Gradiente por ajuste de plano: ventana centrada, `NaN` por estado y bordes, VSG en el resultado (T-16) | 2 | Vigente |
 | D-052 | MIG con diferencias centrales y umbral provisional de R-S5 (T-17, E-9) | 2 | Vigente; umbral provisional hasta T-26 |
 | D-053 | Interpolante y subset por defecto: B-spline cúbica y 25 px, confirmados por E-1 y E-2 (T-19) | 2 | Vigente |
+| D-054 | El criterio de ruido de deformación de C-5 usa el cizallamiento tensorial εxy, no el ingenieril γ (T-20) | 2 | Vigente |
 
 ---
 
@@ -793,6 +794,27 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - la resolución espacial frente al subset es de T-21.
 - **Verificación:** `validacion/ruido_sesgo.py` y `src/tests/test_ruido_sesgo.py` (14 tests); línea base en
   `validacion/linea_base_etapa2.json`.
+
+---
+
+## D-054 · El criterio de ruido de deformación de C-5 usa el cizallamiento tensorial εxy (T-20)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente · **Decidida por:** el usuario, antes del código de T-20.
+- **Contexto:** el Anexo B del plan escribía, para E-3, la σ de `∂u/∂X`, `∂v/∂Y` y `∂u/∂Y + ∂v/∂X` (el
+  cizallamiento ingenieril γ). La Etapa 0 (R-E1, R-E2) habla de «ruido de deformación» sin decir qué componente de
+  cizallamiento cuenta. En el prototipo, γ con la configuración fina daba ≈ 580 µε, por encima de los 500 de R-E2,
+  mientras que εxx y εyy daban ≈ 420.
+- **Decisión:** el criterio de E-3 (C-5) se aplica a las **componentes del tensor de deformación**: εxx, εyy y
+  **εxy = ½(∂u/∂Y + ∂v/∂X)**. γ = 2·εxy se calcula e informa siempre.
+- **Justificación:**
+  - es el tensor que exige R-E5 y el que se informa como suelo de ruido en DIC;
+  - con γ, una misma imagen parecería más ruidosa solo por la convención de cizallamiento.
+- **Consecuencia explícita:** con γ, la configuración fina **no cumpliría** R-E2: 569 µε frente a 500 (E-3,
+  `validacion_etapa2.md` §5.1). Con εxy da 284 µε, y el criterio lo fija εxx (409 µε). La estándar cumple con las
+  dos convenciones (γ 139 µε).
+- **Límites:** si un usuario o un informe compara con otro código que publique γ, hay que convertir (factor 2).
+- **Verificación:** `validacion/deformacion.py` (`componentes`, `resumen_e3`) y `src/tests/test_deformacion.py`
+  (un test comprueba que el criterio usa εxy y no γ).
 
 ---
 

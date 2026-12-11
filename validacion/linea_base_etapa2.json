@@ -81,5 +81,80 @@
   },
   "semilla": 2019,
   "size": 512
+ },
+ "E-3": {
+  "camara": "Camera() por defecto",
+  "commit": "965419b453529941b78e9fbfeccec9bbca4fb7e7",
+  "diametro": 4.0,
+  "estandar": {
+   "cumple": true,
+   "sigma_ue": {
+    "exx": 99.5774129885934,
+    "exy": 69.43046209276265,
+    "eyy": 98.06682026850356,
+    "gamma": 138.8609241855253
+   },
+   "subset_paso_ventana": [
+    25,
+    8,
+    7
+   ],
+   "valor_ue": 102.09969039486796,
+   "vsg": 73
+  },
+  "fecha": "2026-12-11",
+  "fina": {
+   "cumple": true,
+   "sigma_ue": {
+    "exx": 408.76971557323003,
+    "exy": 284.251486534843,
+    "eyy": 407.5749645214478,
+    "gamma": 568.502973069686
+   },
+   "subset_paso_ventana": [
+    21,
+    4,
+    5
+   ],
+   "valor_ue": 414.00227690000884,
+   "vsg": 37
+  },
+  "pares": 20,
+  "semilla": 2019,
+  "size": 512
+ },
+ "E-4": {
+  "camara": "Camera() por defecto",
+  "commit": "965419b453529941b78e9fbfeccec9bbca4fb7e7",
+  "cumple": true,
+  "diametro": 4.0,
+  "fecha": "2026-12-11",
+  "max_H_ue": 4.6975178765966215,
+  "max_u_px": 0.000491169413812269,
+  "patrones": 10,
+  "s_H_ue_por_orden": {
+   "1": 98.83725405452269,
+   "2": 134.16822971934806
+  },
+  "semilla": 2019,
+  "size": 512
+ },
+ "E-5": {
+  "camara": "Camera() por defecto",
+  "commit": "965419b453529941b78e9fbfeccec9bbca4fb7e7",
+  "cumple_orden2": true,
+  "diametro": 4.0,
+  "fecha": "2026-12-11",
+  "k": [
+   1e-05,
+   0.0001,
+   0.0003,
+   0.001
+  ],
+  "max_H_ue_orden2": 16.895177862799528,
+  "max_u_px_orden2": 0.0007101336792607316,
+  "patrones": 10,
+  "semilla": 2019,
+  "size": 256
  }
 }

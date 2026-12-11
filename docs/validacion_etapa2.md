@@ -510,7 +510,108 @@ de las etapas 4 y 10.
 
 ## 5. Ruido de deformación y deformaciones conocidas (T-20; E-3 a E-5)
 
-Pendiente.
+`validacion/deformacion.py`. Gradiente por ajuste de plano (`plane_fit_gradient_ref`, D-051) sobre `correlate`;
+cámara por defecto, motas de 4 px y regla de D-035 (k = 2) con la dispersión entre realizaciones. Campaña completa:
+312 s con 8 procesos, commit `965419b` sin cambios locales.
+
+### 5.1 Ruido de deformación (E-3, R-E1, R-E2)
+
+**Método:**
+- Los 20 pares estáticos de E-1 (mismas semillas y mismas imágenes; un test lo comprueba bit a bit).
+- Configuración estándar: subset 25, paso 8, ventana 7 × 7 (VSG 73 px). Fina: 21, 4 y 5 × 5 (VSG 37 px).
+- Por par, σ espacial de cada componente en los puntos con ventana completa. `σ̂` y `u(σ̂)` como en E-1.
+- **Criterio en εxx, εyy y el cizallamiento tensorial εxy = ½(∂u/∂Y + ∂v/∂X)** (D-054). El ingenieril γ = 2·εxy
+  se informa.
+
+| Config. | VSG | σ εxx | σ εyy | σ εxy | σ γ | σ̂ + 2u (máx.) | Límite (objetivo) | Etapa 0 con σ_u medida | σ_u |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Estándar (25/8/7) | 73 px | 100 ± 1 | 98 ± 1 | 69 ± 1 | 139 ± 1 | **102 µε** | 200 (100) µε | 45 µε | 0,0050 px |
+| Fina (21/4/5) | 37 px | 409 ± 3 | 408 ± 3 | 284 ± 1 | 569 ± 3 | **414 µε** | 500 (300) µε | 220 µε | 0,0062 px |
+
+- **R-E1 y R-E2 se cumplen** (102 ≤ 200 y 414 ≤ 500 µε). **Los objetivos no**: 102 frente a 100 µε y 414 frente a
+  300 µε.
+- **Con γ, la fina no cumpliría** (569 µε > 500). Por eso el criterio se fija en el tensor (D-054).
+- El ruido medido es 2,2 y 1,9 veces la fórmula de la Etapa 0 con la σ_u medida, como la propia Etapa 0 anticipa
+  por el solape de los subsets (≈ 2).
+- εxy ≈ 0,7·εxx: el cizallamiento promedia dos derivadas cruzadas con ruido independiente.
+- POI válidos: 100 % con la estándar; ≥ 98,5 % con la fina (estado 3 en el borde de la rejilla con subset 21, la
+  misma observación de §4.2).
+
+### 5.2 Deformación homogénea y rotación (E-4)
+
+**Método:**
+- `Affine.from_strain` alrededor del centro, `exx ∈ {0,05; 0,1; 0,2; 0,5; 1; 2; 5} %`, `eyy = −0,33·exx`, rotación
+  de 0, 1, 2, 5 y 10°: 35 casos.
+- 10 patrones de 512 px con ruido; órdenes 1 y 2; `correlate` por defecto y ajuste de plano estándar (VSG 73).
+- Por realización: media de `H − H_verdad` (4 componentes) en los puntos válidos y media del error de `u` y `v` en los
+  POI con estado 0.
+- Criterio en cada caso (D-035): `|b̂| + 2u ≤ 100 µε` en las cuatro componentes y `≤ 0,01 px` en `u` y `v`.
+
+| Orden | máx. de \|b̂\| + 2u en H (70 casos) | máx. en u, v | σ de H por POI | POI observables válidos |
+| --- | --- | --- | --- | --- |
+| 1 | 4,4 µε | 0,00049 px | 96–101 µε | ≥ 99,94 % |
+| 2 | 4,7 µε | 0,00039 px | 130–137 µε | ≥ 99,86 % |
+
+- **Los 70 casos cumplen**, con un margen de más de 20 veces. El sesgo no depende del estiramiento ni de la rotación
+  en este intervalo: lo que queda es la incertidumbre de la media con 10 patrones.
+- El orden 2 sube la σ de H por POI un 35 % (99 → 134 µε), coherente con la σ de desplazamiento de E-2.
+- Los pocos POI observables no válidos (≤ 0,14 %) están en el borde, donde el subset deformado roza el margen.
+
+### 5.3 Campo cuadrático (E-5)
+
+**Método:**
+- `Quadratic` con primeras derivadas nulas y segundas `k·(1; −0,5; 0,7; −1; 0,4; −0,6)` (orden de DE-3),
+  `k ∈ {1e-5, 1e-4, 3e-4, 1e-3}` px/px², alrededor del centro.
+- 10 patrones de 256 px (con 512 px, k = 1e-3 llevaría el borde al 25 %), con ruido y sin él; órdenes 1 y 2.
+- Mismo criterio que E-4 (para el orden 2). Información: el orden 1, las segundas derivadas del orden 2 y el sesgo
+  del orden 1 frente a la teoría `½(f_xx + f_yy)·(N² − 1)/12` (media del campo en el subset de N × N px).
+
+| k (px/px²) | Orden 1 sin ruido: b̂ u, v (teoría) | Orden 1: \|b̂\| + 2u (con / sin ruido) | Orden 2: \|b̂\| + 2u (con / sin ruido) | Orden 2: H (con / sin ruido) | 2ª der. del orden 2 sin ruido / verdad |
+| --- | --- | --- | --- | --- | --- |
+| 1e-5 | +0,00015, −0,00009 (+0,00013, −0,00008) | 0,00045 / 0,00016 px | 0,00071 / 0,00004 px | 13,1 / 0,1 µε | 0,995–1,002 |
+| 1e-4 | +0,00125, −0,00071 (+0,00130, −0,00078) | 0,00144 / 0,00126 px | 0,00047 / 0,00002 px | 9,8 / 0,5 µε | 0,995–0,999 |
+| 3e-4 | +0,00373, −0,00217 (+0,00390, −0,00234) | 0,00403 / 0,00377 px | 0,00034 / 0,00006 px | 15,1 / 0,6 µε | 0,996–0,999 |
+| 1e-3 | +0,01240, −0,00726 (+0,01300, −0,00780) | **0,01272 / 0,01251 px** | 0,00071 / 0,00019 px | 16,9 / 2,0 µε | 0,996–0,999 |
+
+- **El orden 2 cumple con todas las `k`**, con ruido y sin él: ≤ 0,00071 px y ≤ 16,9 µε. Recupera las segundas
+  derivadas a ≤ 0,5 % sin ruido; con ruido, a ≤ 8 % con k = 1e-4 y ≤ 2,5 % desde k = 3e-4 (con k = 1e-5 la
+  señal está por debajo del ruido).
+- **El orden 1 no cumple con k = 1e-3** (0,0127 px > 0,01): su sesgo es el que predice la teoría, a un 5 % en `u` y un
+  7 % en `v`. Con k ≤ 3e-4 cumple. Es la «forma insuficiente» que pide la tarea.
+- **El ajuste de plano no hereda ese sesgo** (≤ 12,2 µε con el orden 1): con segundas derivadas constantes el sesgo de
+  `u` es casi uniforme y no cambia la pendiente.
+- Información: con k = 1e-3, el 4,9 % de los POI (las esquinas) quedan fuera de la imagen en todos los patrones y
+  `nanmean` avisa de un corte vacío; no afecta a los resultados.
+
+### 5.4 Convergencia con estiramientos grandes (información)
+
+- Estiramiento isótropo (`exx = eyy = e`) y anisótropo en x (`exx = e`, `eyy = 0`), `e` de 2,5 a 20 %; 3 patrones de
+  512 px con ruido; órdenes 1 y 2; una sola llamada a `correlate` (semilla automática y propagación).
+- POI válido: estado 0 y error ≤ 0,1 px, sobre los observables (como E-13).
+- **100 % en todos los casos, también con 20 %** (isótropa y anisótropa, órdenes 1 y 2). El mayor estiramiento con
+  ≥ 99 % es, por tanto, al menos el 20 %, el límite del intervalo medido. La anisótropa de 10 % (cota holgada del
+  cambio de escala entre cámaras) no plantea problemas.
+
+### 5.5 Línea base y conclusión
+
+**Línea base de R-T3:** E-3, E-4 y E-5 se añaden a `validacion/linea_base_etapa2.json` (commit `965419b`, semilla
+2019), sin tocar E-1 ni E-2 (comprobado).
+
+**Conclusión: C-5 se cumple** en sintéticas:
+- ruido de deformación 102 µε con VSG 73 (≤ 200) y 414 µε con VSG 37 (≤ 500), en las componentes del tensor (D-054);
+- sesgo del gradiente ≤ 4,7 µε (≤ 100) en las afines de hasta 5 % y 10°, con los órdenes 1 y 2;
+- el orden 2 cumple con el campo cuadrático;
+- el VSG figura en cada resultado (R-E6).
+
+Los objetivos de R-E1 y R-E2 (100 y 300 µε) no se alcanzan con estas configuraciones: hacen falta VSG mayores o
+menos ruido de imagen. Las sintéticas usan el ruido de cámara orientativo (A-4, P-9); la verificación con imágenes
+reales es de T-26 y de las etapas 4 y 10.
+
+### 5.6 Qué no se ha medido aquí
+
+- Deformaciones no homogéneas distintas del cuadrático (las sinusoides son de T-21) e imágenes reales.
+- Estiramientos por encima del 20 % y rotaciones combinadas con estiramientos grandes en la convergencia.
+- Otros tamaños de mota, interpolantes y subsets en E-3 y E-4 (solo las dos configuraciones de la Etapa 0).
 
 ## 6. Resolución espacial con sinusoides (T-21, E-6)
 

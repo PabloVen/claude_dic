@@ -14,27 +14,22 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 
-## 2. Siguiente tarea: T-20 (ruido de deformación y deformaciones conocidas, E-3 a E-5)
+## 2. Siguiente tarea: T-21 (resolución espacial con sinusoides sintéticas, E-6)
 
-- Especificación en `plan_etapa2.md` §6, bloque F, y en el Anexo B (E-3, E-4 y E-5); cubre C-5:
-  - ruido de deformación por ajuste de plano ≤ 200 µε con VSG 73 px (25/8/7 × 7) y ≤ 500 µε con VSG 37 px
-    (21/4/5 × 5);
-  - sesgo del gradiente ≤ 100 µε con deformación homogénea de hasta 5 % y rotación de hasta 10° (D-035).
-- `validacion/deformacion.py` (nuevo); `docs/validacion_etapa2.md` §5. Las métricas van también a
-  `validacion/linea_base_etapa2.json` (claves nuevas; `ruido_sesgo.escribir_linea_base` conserva las demás).
-- Piezas listas:
-  - `dic2d/strain.py` (`plane_fit_gradient_ref`, D-051);
-  - `synthetic.Quadratic` (D-048);
-  - pares de E-1 (mismas semillas, 2019, en `ruido_sesgo.py`).
-- Datos de T-19 y T-29:
-  - σ_u = 0,005 px, así que no hay aviso A-7;
-  - con la afín de 5 % y 10°, `p[2:6]` tiene un sesgo de hasta 15 µε, mientras que el ajuste de plano se queda en
-    ≤ 0,9 µε;
-  - el orden 2 duplica la σ del desplazamiento.
-- Información que pide la tarea:
-  - convergencia con estiramientos de 10 % y 20 % y una afín anisótropa de 10 %;
-  - el sesgo del orden 1 ante un campo cuadrático.
-- También dependen solo de T-15: T-21 y T-25.
+- Especificación en `plan_etapa2.md` (T-21) y en el Anexo B (E-6); cubre la primera parte de C-8:
+  - `Sinusoidal` de 0,1 px de amplitud, longitudes de onda de 10 a 150 px, órdenes 1 y 2, subsets de 15 a 41 px;
+  - teoría: proyección del desplazamiento verdadero sobre la función de forma en el subset (Anexo A.10); con forma
+    afín y pesos uniformes, la razón de amplitudes en el centro es la media de la sinusoide en la ventana;
+  - aceptación: |razón medida − razón teórica| ≤ 0,03 para λ ≥ 1,5·L (provisional); curva de transferencia de cada
+    configuración registrada.
+- `validacion/resolucion.py` (nuevo); `docs/validacion_etapa2.md` §6. Las métricas van también a
+  `validacion/linea_base_etapa2.json` con claves nuevas (`ruido_sesgo.escribir_linea_base` conserva las demás).
+- Datos de T-19 y T-20 útiles:
+  - con subset 15 y motas de 5 px, la σ del desplazamiento llega a 0,04 px, y el orden 2 la duplica: con
+    amplitud 0,1 px hará falta promediar patrones o filas de POI;
+  - el sesgo del orden 1 ante un campo cuadrático sigue la teoría de la media en el subset a un 5–7 % (E-5), la
+    misma idea que la teoría de E-6.
+- También dependen solo de T-15: T-25. T-22 y T-23 (DIC Challenge) dependen de T-19, ya hecha.
 
 ## 3. Estado del código relevante
 
@@ -65,14 +60,14 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 645 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 134 s);
+  - 658 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 141 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
   - CI vista en el navegador integrado: runs #14 a #31 en verde (OpenCV se instala en Linux y Windows); el #31
     (T-18) da 600 pasados, 19 omitidos (datos) y 1 deseleccionado por job, con ≈ 3 min de tests en Windows.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-19 y T-29)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-20 y T-29)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.
