@@ -30,7 +30,7 @@ from scipy import ndimage
 
 from .. import core
 from .icgn import MARGIN, _icgn_point
-from .initial import SeedError, SeedResult, estimate_seed, sssig
+from .initial import MAX_ITER, TOL, SeedError, SeedResult, estimate_seed, sssig
 from .interpolation import _check_degree, bspline_prefilter_ref
 from .shape import _check_order, n_params
 
@@ -306,6 +306,8 @@ def auto_seeds(
     order: int = 1,
     degree: int = 3,
     zncc_min: float = ZNCC_MIN,
+    tol: float = TOL,
+    max_iter: int = MAX_ITER,
     max_tries: int = MAX_SEED_TRIES,
     skip=(),
     search: int | None = None,
@@ -339,7 +341,7 @@ def auto_seeds(
             try:
                 r = estimate_seed(
                     ref, cur, int(grid.x[k]), int(grid.y[k]), subset=subset, order=order, degree=degree,
-                    search=search, zncc_min=zncc_min, ransac_seed=ransac_seed,
+                    search=search, zncc_min=zncc_min, tol=tol, max_iter=max_iter, ransac_seed=ransac_seed,
                 )  # fmt: skip
             except SeedError:
                 continue
