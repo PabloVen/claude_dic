@@ -76,6 +76,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-046 | Estimación inicial automática en la semilla: métodos, umbrales y API (T-11) | 2 | Vigente (umbrales provisionales; completa A.6 y D-033) |
 | D-047 | Rejilla, propagación y semillas automáticas: detalles de A.6 (T-12) | 2 | Vigente (`max_tries` provisional; completa A.6, A.7 y D-038) |
 | D-048 | Deformación cuadrática, `max_stretch(domain)` y `SpecklePattern.from_dict` (T-13) | 2 | Vigente (completa D-032 y D-034) |
+| D-049 | Formato 0.2: resultados 2D, patrón, huella y atomicidad (T-14) | 2 | Vigente (completa D-034) |
 
 ---
 
@@ -685,6 +686,26 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - **`SpecklePattern.from_dict(d)`:** acepta las listas de `to_dict` y arrays NumPy de cualquier tipo numérico; copia siempre a `float64` (no comparte memoria con la entrada); `i_white` e `i_black` son opcionales con los valores por defecto. `ValueError` si `centers` no es `(N, 2)`, si `sigmas` o `amplitudes` no son `(N,)`, con valores no finitos, con `sigmas ≤ 0` o si `domain` no es `(x0, x1, y0, y1)` con `x0 < x1` e `y0 < y1`. Un patrón vacío (`N = 0`) es válido.
 - **Justificación:** con los coeficientes en el centro, la verdad de orden 2 es exacta por construcción y no depende de una conversión; la cota por esquinas es exacta y barata (cuatro SVD 2 × 2), mientras que una cota global no existe para una cuadrática. Con el patrón en `float64` y copiado, `from_dict(to_dict(p))` da imágenes idénticas bit a bit, también tras JSON.
 - **Verificación:** `src/tests/test_quadratic.py` (42 tests: criterios 1 a 7 de la T-13); errores introducidos a propósito en `plan_etapa2.md` §10.
+
+---
+
+## D-049 · Formato 0.2: resultados 2D, patrón, huella y atomicidad (T-14)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente (completa D-034)
+- **Contexto:** la T-14 implementa el formato `.rdic.h5` 0.2 de D-034. D-034 fija los datasets, pero deja abiertos cómo se identifica una imagen, qué parámetros son obligatorios, qué se comprueba antes de escribir y la API de `Project`.
+- **Decisión:**
+  - **Huella de una imagen** (`io.image_sha256`): SHA-256 de `dtype.str`, de la forma como tupla de Python y de los bytes en orden C. Dos arrays con la misma memoria y otra forma u otro tipo tienen huellas distintas. Es la misma definición que ya usaba `test_reproducibility.py`.
+  - **`parameters` obligatorios** (`DIC2D_PARAMETERS`): `subset`, `step`, `order`, `degree`, `tol`, `max_iter`, `zncc_min` y `grid_origin`, sin `None`. Se admiten más claves (la T-15 añadirá las suyas, como las semillas); la lista mínima puede crecer, nunca encoger.
+  - **`inputs` obligatorios:** `camera`, `frames = [referencia, actual]` y `sha256` con las dos huellas. Si la cámara tiene imágenes en el proyecto, los índices deben existir y las huellas coincidir con las guardadas. Si no las tiene (imágenes en memoria, sintéticas), la huella es la identificación.
+  - **Rejilla:** `x` e `y` deben ser exactamente `x₀ + j·step`, `y₀ + i·step` en orden de filas con `grid_shape = (ny, nx)` y `grid_origin = (x₀, y₀)` (el primer POI, D-038, D-047); el ancho de `p` y `sigma_formal` es `6·order`.
+  - **Tipos:** `iterations` `int16` (entero en [0, 32767]), `status` `uint8` (entero en [0, 7]); el resto `float64`. Una conversión con pérdida es un error, no un redondeo.
+  - **Atomicidad:** todo se valida antes de crear el grupo; si una escritura de HDF5 falla a medias, el grupo se borra. El patrón nuevo se escribe en un grupo temporal y sustituye al anterior solo al final. Tras cualquier excepción el fichero queda como estaba (como D-024).
+  - **Un patrón por proyecto**, en `/ground_truth/pattern`; `set_pattern` exige `overwrite=True` para sustituirlo.
+  - **Aditividad:** escribir resultados o el patrón en un fichero 0.1 no cambia su `format_version`; los ficheros nuevos son 0.2.
+  - **API:** `add_dic2d_result` (con argumentos con nombre), `dic2d_result`, `results`, `frame_sha256`, `set_pattern` y `pattern`. `dic2d_result` devuelve un `dict`; la T-15 lo envolverá en `Dic2DResult`.
+- **Justificación:** las comprobaciones hacen imposible guardar un resultado que no se pueda rehacer (falta un parámetro) o que no diga de qué imágenes viene (R-D4, C-9); la rejilla exacta permite reconstruirla sin guardar sus parámetros dos veces.
+- **Consecuencias:** se corrigen dos fallos previos de `io/project.py`: `new_result` dejaba un grupo vacío si los parámetros no eran serializables, y `open` lanzaba `KeyError` (leía la versión tras cerrar el fichero) con una versión mayor distinta.
+- **Verificación:** `src/tests/test_io_dic2d.py` (47 tests); errores introducidos a propósito en `plan_etapa2.md` §10.
 
 ---
 

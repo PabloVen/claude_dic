@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/test_core.cpp`, `test_bspline.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK. Con `test_bspline` (2026-12-10, T-05): MSVC 0 avisos con `/W4`, `ctest` 2/2 OK; con `test_icgn` (T-09): `ctest` 3/3 y 0 avisos con MSVC y con g++ 8.3; g++ 8.3 (MinGW, Windows) con `-Wall -Wextra -Wpedantic -fno-fast-math`, 0 avisos y 2/2 OK; Linux sin probar hasta la CI |
-| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos**; con los de la versión C++ (T-09): **325 pasan, 0 omitidos**; con los de E-10 (T-10): **340 pasan, 0 omitidos** (2026-12-10); con los 37 de la estimación inicial (T-11): **377 pasan, 0 omitidos** (2026-12-10). Con los 26 de propagación y los 7 de E-13 (T-12): **410 pasan, 0 omitidos** (2026-12-10); con los 42 de la deformación cuadrática y `from_dict` (T-13): **452 pasan, 0 omitidos** (2026-12-11). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
+| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos**; con los de la versión C++ (T-09): **325 pasan, 0 omitidos**; con los de E-10 (T-10): **340 pasan, 0 omitidos** (2026-12-10); con los 37 de la estimación inicial (T-11): **377 pasan, 0 omitidos** (2026-12-10). Con los 26 de propagación y los 7 de E-13 (T-12): **410 pasan, 0 omitidos** (2026-12-10); con los 42 de la deformación cuadrática y `from_dict` (T-13): **452 pasan, 0 omitidos** (2026-12-11); con los 47 del formato 0.2 (T-14): **499 pasan, 0 omitidos** (2026-12-11). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0` (`0.2.0` tras T-15). Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -298,8 +298,9 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
 
 - `save_tiff(path, image, metadata=None)`: solo `uint16` (`TypeError` en otro caso). Compresión zlib sin pérdidas. Metadatos como JSON ASCII en `ImageDescription`.
 - `load_tiff(path)` devuelve `(imagen, metadatos)`; si la descripción no es JSON, `{"description": texto}`.
+- `image_sha256(image)` (T-14, D-049): huella SHA-256 hexadecimal de `dtype.str`, la forma y los bytes en orden C. No necesita h5py.
 
-### 4.2 `Project` (formato `.rdic.h5` 0.1; ver `docs/formato_proyecto.md`)
+### 4.2 `Project` (formato `.rdic.h5` 0.2, abre también la 0.1; ver `docs/formato_proyecto.md`)
 
 | Método | Descripción |
 |---|---|
@@ -312,9 +313,14 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
 | `set_signal(name, values, unit, time=None)` | Señal de la máquina; sustituye la anterior del mismo nombre |
 | `set_ground_truth(frame_index, deformation, generator)` | Diccionarios guardados como JSON |
 | `ground_truth(frame_index)` | Devuelve `(deformation, generator)` |
-| `new_result(kind, parameters, inputs=None)` | Crea `/results/<kind>_<nnn>` con parámetros, entradas y procedencia; devuelve el grupo. `nnn` = mayor índice existente de ese `kind` + 1 (0 si no hay); los nombres que no siguen `<kind>_<nnn>` se ignoran |
+| `new_result(kind, parameters, inputs=None)` | Crea `/results/<kind>_<nnn>` con parámetros, entradas y procedencia; devuelve el grupo. `nnn` = mayor índice existente de ese `kind` + 1 (0 si no hay); los nombres que no siguen `<kind>_<nnn>` se ignoran. Desde la T-14 serializa antes de crear el grupo: `TypeError` sin dejar nada si no es JSON |
+| `add_dic2d_result(*, x, y, p, znssd, iterations, status, sigma_formal, grid_shape, parameters, inputs, roi=None)` | (T-14) Guarda un resultado 2D en `/results/dic2d_<nnn>` (Anexo A.8) y devuelve el nombre. Tipos: `float64`, `iterations` `int16`, `status` `uint8`, `roi` `bool`. `ValueError` si: falta alguna clave de `DIC2D_PARAMETERS` o vale `None`; `order` no es 1 o 2 o no casa con el ancho de `p` y `sigma_formal`; las formas no son `(N,)`/`(N, 6·order)` con `N = ny·nx`; `x`, `y` no son la rejilla de `grid_origin`, `step` y `grid_shape` en orden de filas; `iterations` no es entero en [0, 32767]; `status` no es entero en [0, 7]; `roi` no es booleana 2D; `parameters` no es serializable; `inputs` no tiene `camera`, `frames = [ref, cur]` y `sha256` (dos hexadecimales de 64) o, si la cámara tiene imágenes en el proyecto, un índice no existe o una huella no coincide. `TypeError` si `parameters` o `inputs` no son `dict`. Todo se valida antes de escribir y un fallo de HDF5 a medias borra el grupo: el fichero queda como estaba |
+| `dic2d_result(name)` | (T-14) `dict` con `x`, `y`, `p`, `znssd`, `iterations`, `status`, `sigma_formal` (con su tipo), `roi` (o `None`), `grid_shape` (tupla), `parameters`, `inputs`, `provenance` y `name`. `ValueError` si el grupo no es `dic2d` |
+| `results(kind=None)` | (T-14) Nombres de los resultados (de ese `kind`), ordenados |
+| `frame_sha256(camera, index)` | (T-14) `image_sha256` de una imagen guardada |
+| `set_pattern(pattern, overwrite=False)`, `pattern()` | (T-14) Patrón de speckle completo en `/ground_truth/pattern` (datasets). `ValueError` si ya hay uno y no `overwrite`, o si el patrón no es válido (`SpecklePattern.from_dict`). El nuevo se escribe en un grupo temporal y luego sustituye al anterior. `pattern()` devuelve un `SpecklePattern` o `None` |
 
-Constantes: `FORMAT_NAME = "richelieu_dic"`, `FORMAT_VERSION = "0.1"`.
+Constantes: `FORMAT_NAME = "richelieu_dic"`, `FORMAT_VERSION = "0.2"` (era `"0.1"` hasta la T-14), `DIC2D_PARAMETERS = ("subset", "step", "order", "degree", "tol", "max_iter", "zncc_min", "grid_origin")`.
 
 Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.0 desde el 2026-12-08, T-05):
 - Resuelto (T-06, D-024): `append_frames` escribía las imágenes antes de comprobar `timestamps`; una longitud distinta de `N` dejaba la serie de tiempos desajustada y un escalar se repetía en las `N` imágenes.
@@ -322,6 +328,9 @@ Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.
 - El grupo `/calibration` se crea vacío; no hay lectura ni escritura de calibración en 0.2.0.
 - Resuelto (T-07): `new_result` numeraba contando los grupos con prefijo `<kind>_` (incluidos los de otro `kind` como `<kind>_x_005`); tras borrar uno intentaba crear un nombre existente y h5py fallaba.
 - Una serie sintética completa (referencia + 3 estados) hace el viaje de ida y vuelta: imágenes idénticas y verdad de referencia reconstruida con `deformation_from_dict` (`test_project_synthetic.py`, T-08).
+- Resuelto (T-14): `new_result` creaba el grupo antes de serializar `parameters`; con un valor no serializable dejaba un grupo vacío.
+- Resuelto (T-14): `open` cerraba el fichero antes de leer la versión para el mensaje de error y lanzaba `KeyError` en vez de `ValueError` con una versión mayor distinta.
+- Un fichero 0.1 admite resultados 2D y patrón y conserva su `format_version`.
 
 ## 5. Entrada desde richelieu_calibration (contrato propuesto; no implementado)
 
@@ -369,6 +378,7 @@ Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests e
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-11 | 0.3.0 (en desarrollo) | Formato `.rdic.h5` 0.2 (T-14, D-049): `Project.add_dic2d_result`, `dic2d_result`, `results`, `frame_sha256`, `set_pattern` y `pattern`; `io.image_sha256`; `FORMAT_VERSION = "0.2"` (los ficheros 0.1 se siguen abriendo y admiten lo nuevo) y `DIC2D_PARAMETERS`. Corregidos `new_result` (grupo vacío si los parámetros no eran serializables) y el mensaje de versión incompatible de `open` |
 | 2026-12-11 | 0.3.0 (en desarrollo) | `richelieu_dic.synthetic`: nueva `Quadratic` (también en `deformation_from_dict`) y `SpecklePattern.from_dict` (T-13, D-048). `Deformation.max_stretch` acepta `domain` (compatible para quien llama; una subclase propia que lo redefina debe aceptar el argumento) y `render_irradiance` le pasa `pattern.domain` |
 | 2026-12-10 | 0.3.0 (en desarrollo) | Nuevo `richelieu_dic.dic2d.propagation` (rejilla, propagación y semillas automáticas; T-12, D-047; sección 2.5), sin exportar desde `dic2d`: no es API todavía. Núcleo C++: `rdic/propagation.hpp` y estados 5 y 6 en `rdic::IcgnStatus`; extensión: `_core.propagate` y `_core.transfer_params` |
 | 2026-12-10 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: `estimate_seed`, `SeedResult` y `SeedError` (T-11, D-046; sección 2.4). Dependencia nueva: `opencv-python-headless>=4.8` (D-033) |

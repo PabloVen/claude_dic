@@ -113,5 +113,5 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 3. Ejes y origen del marco de la probeta (sección 2.5).
 4. ~~Grados frente a radianes en el generador sintético~~: resuelto, radianes (D-026).
 5. ~~Orden de los parámetros de las funciones de forma~~: resuelto (D-032, §6).
-6. Esquema final de `.rdic.h5` (hoy 0.1) y cómo se intercambia la covarianza de la calibración (D7 de la calibración: decidida, no implementada).
+6. Esquema final de `.rdic.h5` (hoy 0.2) y cómo se intercambia la covarianza de la calibración (D7 de la calibración: decidida, no implementada).
 7. Escala absoluta y referencias de longitud frente a R-C2 (D-020, P-11).
