@@ -203,6 +203,15 @@ class Conjunto:
     notas: str = ""
     ancho_comun: int | None = None  # recorte de columnas para igualar con la referencia (muestra 14)
     imagen_ruido: str | None = None  # imagen sin deformar con ruido independiente (Challenge 2.0)
+    roi_columnas: tuple[int, int] | None = None  # columnas [c0, c1) que se mueven (muestra 16; D-056)
+
+    def roi(self, forma: tuple[int, int]) -> np.ndarray | None:
+        """Máscara de la ROI fija del conjunto (``None`` si no tiene): las columnas ``roi_columnas``."""
+        if self.roi_columnas is None:
+            return None
+        m = np.zeros(forma, dtype=bool)
+        m[:, self.roi_columnas[0] : self.roi_columnas[1]] = True
+        return m
 
     def cargar(self, nombre: str) -> np.ndarray:
         img = leer_imagen(carpeta_datos() / nombre)
@@ -386,7 +395,9 @@ def catalogo_challenge_1(con_verdad_tabular: bool = True) -> list[Conjunto]:
     S.append(Conjunto("Sample16", "1.0", f16[0], [Imagen(n, t) for n, t in zip(f16[1:], v16)], 0.26, True,
                       "Experimental, mesa con encoder (±0,00084 px). La imagen se mueve hacia −x: u = −(posición − "
                       "posición inicial), v = 0 (signo comprobado con las imágenes). Ruido 0,26 GL según el "
-                      "artículo (0,026 en el Excel de descripciones)"))
+                      "artículo (0,026 en el Excel de descripciones). Solo se mueven las columnas 36 a 454: las "
+                      "franjas de los lados no siguen a la mesa (ROI fija, D-056). La distorsión del objetivo da "
+                      "≈ ±3 % del desplazamiento (artículo, A.8)", roi_columnas=(36, 455)))
     f17 = _lista(_rel(c, "Sample17/Sample17"), "*.tif")
     S.append(Conjunto("Sample17", "1.0", f17[0], [Imagen(n, SinVerdad("fuera del plano; sin verdad en la "
                                                                       "descarga")) for n in f17[1:]],
