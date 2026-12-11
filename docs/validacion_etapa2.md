@@ -346,7 +346,70 @@ por POI y de las derivadas son frente a la misma referencia. Iteraciones de los 
 
 ## 4. Error del generador, ruido estático y sesgo subpíxel (T-29, T-19; E-14, E-1, E-2)
 
-Pendiente.
+### 4.1 Error del propio generador (T-29, E-14, A-8)
+
+**Método** (`validacion/error_generador.py`, 11-12-2026, commit `ca33e3d`, 750 s; salida en `salida/e14/`):
+- 3 patrones de 4 px (semillas 2029–2031), 256 × 256 px, cámara por defecto salvo `supersample` 5, 9 y 15.
+- Irradiancias sin ruido ni cuantización (`render_irradiance` × 4095, en `float64`); la referencia y la deformada,
+  con la misma cámara.
+- Traslaciones `(s, 0)` y `(0, s)` con `s = 0…1` px en pasos de 0,05, y dos afines de E-4 alrededor del centro
+  (`exx` 0,5 % y 2°; `exx` 5 % y 10°; `eyy = −0,33·exx`).
+- `correlate` por defecto (subset 25, paso 8, orden 1, cúbica). Sobre los POI con estado 0 se mide el sesgo de `u`
+  y `v` frente a la verdad y el del gradiente: el de la función de forma (`p[2:6]`) y el del ajuste de plano (7 × 7,
+  VSG 73 px).
+- La diferencia entre las medias con 5 y con 15 subpíxeles es el error de discretización del generador. Se toma el
+  máximo sobre patrones, deformaciones y componentes.
+
+**Resultado: A-8 se cumple con mucho margen.**
+
+| Comparación | Caso | Medias: `u`, `v` (px) | `H` con `p` (µε) | `H` con plano (µε) | Por POI: px | Por POI: `H` con `p` (µε) |
+| --- | --- | --- | --- | --- | --- | --- |
+| ss 5 − ss 15 | traslaciones | 1,5e-6 | 0,015 | 0,0014 | 4,6e-6 | 0,88 |
+| ss 5 − ss 15 | afines | 2,3e-7 | 0,14 | 0,0066 | 1,5e-5 | 3,2 |
+| ss 9 − ss 15 | traslaciones | 3,4e-7 | 0,0035 | 0,0004 | 1,1e-6 | 0,19 |
+| ss 9 − ss 15 | afines | 4,9e-8 | 0,031 | 0,0015 | 3,2e-6 | 0,71 |
+
+- **Límites:** 0,001 px y 10 µε. El valor por defecto (`supersample` 5) queda ≈ 650 veces por debajo en
+  desplazamiento y ≈ 70 veces en gradiente. No hace falta subir `supersample` en las campañas ni ninguna decisión
+  nueva.
+- **Curva de sesgo de la cúbica con `(s, 0)`** (media de los 3 patrones; es del DIC, no del generador):
+  - cero en `s = 0` y `s = 1`;
+  - máximo de +3,9e-4 px en `s = 0,25` y −4,0e-4 px en `s = 0,75`;
+  - antisimétrica en `s ↔ 1 − s`.
+- **Las afines con ss 5:**
+  - sesgo de `u` y `v` ≤ 2,8e-5 px;
+  - `p[2:6]` dentro de ±2 µε con 0,5 % y 2°, y hasta 15 µε (`∂v/∂Y`) con 5 % y 10°;
+  - ajuste de plano dentro de ±0,9 µε.
+  - Es información para T-20: la función de forma de primer orden con la cúbica tiene ese sesgo pequeño, que el
+    ajuste de plano no hereda.
+- **Límite de la comparación:**
+  - Un error de integración que sea igual en la referencia y en la deformada se cancela y no aparece aquí. Tampoco
+    aparece en E-1 a E-5, que comparan igual.
+  - Por eso la comparación apenas discrimina. En el prototipo, incluso con `supersample` 1 frente a 15 la curva solo
+    cambió 9e-5 px.
+  - Los errores de la propia deformación (la inversión de `x = X + u(X)`) los vigila el test de D-014
+    (`test_render.py`, < 1e-10 px), que sigue pasando.
+- **Cuantización a 12 bit sin ruido** (ss 5, mismas traslaciones):
+  - el sesgo medio cambia ≤ 1,7e-5 px;
+  - la σ entre POI pasa de 2,3e-4 px a 2,4e-4 px.
+  - Con ruido, el redondeo queda además diluido por el ruido de disparo (*dither*).
+
+**Tiempos y memoria de `render_image`** (cámara por defecto, con ruido, un hilo, i7-11800H; pico con `tracemalloc`):
+
+| Tamaño (px) | Motas | Tiempo (s) | Pico (GiB) |
+| --- | --- | --- | --- |
+| 512 | 16 800 | 1,2 | 0,10 |
+| 1024 | 65 507 | 5,0 | 0,40 |
+| 2048 | 258 671 | 21,5 | 1,59 |
+| 4504 (**extrapolado, no medido**) | — | ≈ 105 | ≈ 7,7 |
+
+- Ambos crecen linealmente con el número de píxeles (R² 0,9998 y 1,0000).
+- **Aviso para el Anexo B y T-27:**
+  - una imagen de 4504 × 4504 px necesita ≈ 7,7 GiB, porque el generador guarda la imagen subpíxel entera
+    (25 subpíxeles por píxel) y el desenfoque la copia;
+  - en el PC de desarrollo (15,6 GB, ≈ 6,7 GB libres) no se ha renderizado por decisión del usuario;
+  - si hace falta, se renderiza por bandas (cambio en `render.py`, con su test) o en el PC de producción.
+  - Las campañas de E-1 a E-6 usan 256–512 px: ≈ 0,3–1,2 s por imagen, sin problema.
 
 ## 5. Ruido de deformación y deformaciones conocidas (T-20; E-3 a E-5)
 

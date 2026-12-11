@@ -14,21 +14,20 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 
-## 2. Siguiente tarea: T-29 (el generador como patrón de referencia, A-8)
+## 2. Siguiente tarea: T-19 (ruido estático y sesgo subpíxel, E-1 y E-2)
 
-- Especificación en `plan_etapa2.md` §6, bloque F. Va antes de T-19 y T-20, porque sus campañas usan el
-  generador como verdad: hay que saber cuánto error pone él.
-- `validacion/error_generador.py` (nuevo); `src/tests/test_render.py` solo si aparece un defecto;
-  `docs/validacion_etapa2.md` §4. Contenido:
-  - sesgo frente a traslación `s = 0…1` px (pasos de 0,05) y una afín de E-4, sin ruido ni cuantización, con
-    `supersample` 5, 9 y 15;
-  - la misma curva cuantizando a 12 bit sin ruido;
-  - que el test de D-014 sigue pasando;
-  - tiempos de `render_image` con 512 y 4504 px.
-- Aceptación: diferencia 5 frente a 15 ≤ 0,001 px y ≤ 10 µε en todo el barrido; si no, subir `supersample` solo
-  en las campañas (D-NNN; el valor por defecto de `Camera` es API).
-- Después: T-19 (E-1 y E-2, ruido y sesgo; fija el interpolante y el subset por defecto). También dependen solo
-  de T-15: T-21 y T-25.
+- Especificación en `plan_etapa2.md` §6, bloque F, y en el Anexo B (E-1 y E-2); cubre C-4 (R-U1 y R-U3 en
+  sintéticas).
+- `validacion/ruido_sesgo.py` (nuevo); `docs/validacion_etapa2.md` §4 (§4.1 ya es de T-29); `docs/decisiones.md`.
+  Línea base en `validacion/linea_base_etapa2.json` (sí va a git).
+- Configuración de referencia: subset 25, paso 8, interpolante por defecto, speckle de 4 px, cámara por defecto.
+  Matriz de interpolantes, órdenes, subsets y motas como información.
+- Aceptación: C-4 con la regla de DE-6. Interpolante y subset por defecto en una D-NNN (la siguiente libre es
+  D-053). Si R-U1 o R-U3 no se cumplen, avisar antes de seguir. Si σ_u > 0,011 px, avisar del riesgo para C-5
+  (A-7).
+- El generador ya está medido (T-29): su error es ≤ 1,5e-6 px con `supersample` 5, así que no hace falta
+  cambiarlo. Tiempos: 512 px ≈ 1,2 s por imagen.
+- También dependen solo de T-15: T-21 y T-25.
 
 ## 3. Estado del código relevante
 
@@ -59,14 +58,14 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 620 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 119 s);
+  - 631 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 125 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
   - CI vista en el navegador integrado: runs #14 a #31 en verde (OpenCV se instala en Linux y Windows); el #31
     (T-18) da 600 pasados, 19 omitidos (datos) y 1 deseleccionado por job, con ≈ 3 min de tests en Windows.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-18)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-18 y T-29)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.
