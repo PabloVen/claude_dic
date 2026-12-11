@@ -6,12 +6,12 @@ los detalles prácticos del entorno. Las reglas generales están en `docs/plan_e
 
 ## 0. Cómo empezar en una conversación nueva
 
-Basta con escribir: «Lee docs/retomar.md y sigue con la T-23». Claude debe:
+Basta con escribir: «Lee docs/retomar.md y sigue con la T-24». Claude debe:
 1. leer este documento entero y, de `plan_etapa2.md`, la tarea, sus anexos y las decisiones que cite;
 2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
 3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
 
-Tareas hechas: T-01 a T-22 y T-29. Pendientes de la etapa 2: T-23 a T-28 (orden en `plan_etapa2.md` §7).
+Tareas hechas: T-01 a T-23 y T-29. Pendientes de la etapa 2: T-24 a T-28 (orden en `plan_etapa2.md` §7).
 
 ## 1. Dónde está cada cosa
 
@@ -19,36 +19,30 @@ Tareas hechas: T-01 a T-22 y T-29. Pendientes de la etapa 2: T-23 a T-28 (orden 
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
 | Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §11 E-13, §12 E-9) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-057. **Siguiente libre: D-058** |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-058. **Siguiente libre: D-059** |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 | Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-7, con semilla (las sintéticas) y commit |
-| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-8, primera parte (T-21) y C-7, parte de T-22 (T-22); quedan C-7 en T-24 y C-8 en T-23 y T-24 |
+| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-8, primera parte (T-21), C-7, parte de T-22 (T-22) y C-8, parte de T-23 (T-23); quedan C-7 y C-8 en T-24 |
 
-## 2. Siguiente tarea: T-23 (DIC Challenge 2.0, E-8)
+## 2. Siguiente tarea: T-24 (comparación con los códigos publicados)
 
-- **Especificación:** `plan_etapa2.md` (T-23), Anexo B (E-8) y Anexo C.2. Cubre C-8, segunda parte (con T-24).
-  - Resolución espacial y MEI de desplazamiento y deformación, con la configuración de referencia y con la fina,
-    calculados **con las definiciones del artículo** (Reu et al., 2022, en `datasets/dic_challenge_2.0.pdf`):
-    - fila central;
-    - periodo con 10 % de atenuación, según un polinomio de orden 12;
-    - MEI = `n·ℓ₁₀%` (desplazamiento) y `n·ℓ₁₀%²` (deformación).
-  - Antes hay que confirmar la verdad provisional `datos.Estrella` (fase, fila del máximo, origen de `λ(x)` y campo
-    de deformación; `validacion_etapa2.md` §1.4 y §1.9, punto 7). Con las imágenes sin ruido (Star 1 y 3) y un
-    subset grande, el resultado debe coincidir con la proyección teórica del Anexo A.10.
-  - Aceptación: coherencia con T-21.
-- **Datos:** `validacion/datos.py`.
-  - `catalogo_challenge_2()`: Star1 a Star6, cada una con su imagen de referencia, la deformada y `imagen_ruido`
-    (la sin deformar con ruido independiente, para el ruido).
-  - `resultados_challenge_2(ruta)`: los CSV de `Results/`. Las carpetas Star5 y Star6 están intercambiadas.
-- **Ficheros:** `validacion/challenge_2.py` (nuevo) y `docs/validacion_etapa2.md` §8.
-- **Lo útil de T-21 y T-22:**
-  - `resolucion.razon_teorica` y `resolucion.lambda_10`: proyección teórica y ℓ₁₀% por subset y orden.
-  - `challenge_1.py` es el modelo más reciente con datos: tareas por imagen, `limpio` para JSON estricto, tests sin
-    datos con arrays sintéticos y tests `data` con `--rapido`.
-  - Las Star miden 501 × 2000 o 501 × 4000 px: con paso 8, ≈ 15 000–31 000 POI por imagen, unos 5–10 s.
-  - `correlate` con `initial` se corrigió en D-057 (semillas del resultado anterior con radio, mayoría y respaldo).
-    No afecta a las Star, que son pares sueltos.
+- **Especificación:** `plan_etapa2.md` (T-24). Cubre C-7 y C-8 (la parte de DE-1) y depende del criterio de DE-1,
+  que es una decisión del usuario: hay que preguntárselo antes del plan.
+  - **2.0:** recalcular ruido, ℓ₁₀% y MEI de cada código de `Results/` con el mismo análisis que el propio y
+    comprobarlo reproduciendo alguna cifra de las figuras 8 a 10 del artículo.
+  - **1.0:** tablas 4 a 8 del artículo (imágenes en el PDF) para las muestras 14 y 15; validar el análisis de cortes
+    con `Sample14_ExampleInput_CodeA.dat`.
+  - Si una cifra no se puede obtener, la alternativa de D-030 (OpenCorr y DICe fuera del repositorio).
+- **Lo útil de T-22 y T-23:**
+  - `challenge_2.py`: `l10`, `mei`, `mei_codigo`, `ruido_corte`, `razon_teorica_corte` y `coherente` trabajan sobre
+    arrays (x, λ, medida), así que se aplican tal cual a los CSV de `Results/` (`datos.resultados_challenge_2`;
+    las carpetas Star5 y Star6 están intercambiadas). `Estrella.periodo` usa ya las fórmulas del artículo (D-058).
+  - El barrido propio (subsets 9–49, órdenes 1 y 2, Star 2 y 5) está en `salida/e8/resultados.json` y en la línea
+    base (`E-8`, `mei_codigo`); `validacion_etapa2.md` §8.4.
+  - Los cortes de las muestras 14 y 15 con la configuración de las pautas están en `salida/e7/` (T-22).
+  - El MEI del propio ajuste de orden 12 tiene sesgo (99,3 frente a 99,8 px exactos): comparar siempre con el mismo
+    método.
 - T-25 depende solo de T-15; T-24 depende de T-22 y T-23.
 
 ## 3. Estado del código relevante
@@ -93,7 +87,7 @@ Tareas hechas: T-01 a T-22 y T-29. Pendientes de la etapa 2: T-23 a T-28 (orden 
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 726 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 170 s);
+  - 752 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 220 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
   - CI vista en el navegador integrado: runs #14 a #47 en verde (OpenCV se instala en Linux y Windows); el #47

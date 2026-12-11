@@ -390,5 +390,149 @@
    "Sample8": 1.0,
    "Sample9": 1.0
   }
+ },
+ "E-8": {
+  "c8": {
+   "Star1/fina": {
+    "cumple": true,
+    "desviacion": -0.012118608793358021,
+    "l10_medido": 82.46636263752406,
+    "l10_teo_ajuste": 83.47799986068773,
+    "validos_corte": 0.9979674796747967
+   },
+   "Star1/referencia": {
+    "cumple": true,
+    "desviacion": -0.013960514368407395,
+    "l10_medido": 97.92073908007072,
+    "l10_teo_ajuste": 99.30711752110929,
+    "validos_corte": 1.0
+   },
+   "Star2/fina": {
+    "cumple": true,
+    "desviacion": -0.008021794593283782,
+    "l10_medido": 82.80835649274712,
+    "l10_teo_ajuste": 83.47799986068773,
+    "validos_corte": 0.9979674796747967
+   },
+   "Star2/referencia": {
+    "cumple": true,
+    "desviacion": -0.009372293644004492,
+    "l10_medido": 98.37638205476179,
+    "l10_teo_ajuste": 99.30711752110929,
+    "validos_corte": 1.0
+   },
+   "Star3/fina": {
+    "cumple": true,
+    "desviacion": -0.016868311731954577,
+    "l10_medido": 99.38177677379937,
+    "l10_teo_ajuste": 101.08694283761453,
+    "validos_corte": 0.9979674796747967
+   },
+   "Star3/referencia": {
+    "cumple": true,
+    "desviacion": null,
+    "l10_medido": null,
+    "l10_teo_ajuste": null,
+    "validos_corte": 1.0
+   },
+   "Star4/fina": {
+    "cumple": true,
+    "desviacion": 0.0034246679919518463,
+    "l10_medido": 101.43313205515477,
+    "l10_teo_ajuste": 101.08694283761453,
+    "validos_corte": 0.9979674796747967
+   },
+   "Star4/referencia": {
+    "cumple": true,
+    "desviacion": null,
+    "l10_medido": null,
+    "l10_teo_ajuste": null,
+    "validos_corte": 1.0
+   },
+   "Star5/fina": {
+    "cumple": true,
+    "desviacion": -0.006226135149328127,
+    "l10_medido": 82.95447755370553,
+    "l10_teo_ajuste": 83.47419919940295,
+    "validos_corte": 0.998991935483871
+   },
+   "Star5/referencia": {
+    "cumple": true,
+    "desviacion": -0.01838957935294261,
+    "l10_medido": 94.43406608857514,
+    "l10_teo_ajuste": 96.20320251523628,
+    "validos_corte": 1.0
+   },
+   "Star6/fina": {
+    "cumple": true,
+    "desviacion": -0.022908283420165487,
+    "l10_medido": 98.9284314097417,
+    "l10_teo_ajuste": 101.24784575600138,
+    "validos_corte": 0.998991935483871
+   },
+   "Star6/referencia": {
+    "cumple": true,
+    "desviacion": -0.003074428813822472,
+    "l10_medido": 194.8775530150063,
+    "l10_teo_ajuste": 195.4785378643002,
+    "validos_corte": 1.0
+   }
+  },
+  "commit": "7b1ecf75f8efd00fb6c135321054bc3cf829219f",
+  "configuracion": "referencia (25/8/7, VSG 73) y fina (21/4/5, VSG 37), orden 1, fila 250",
+  "cumple": true,
+  "fecha": "2026-12-11",
+  "mei": {
+   "Star2/fina": {
+    "l10": 82.80835649274712,
+    "mei": 0.5955380269690433,
+    "sigma": 0.007191762428242424
+   },
+   "Star2/referencia": {
+    "l10": 98.37638205476179,
+    "mei": 0.5483334605430598,
+    "sigma": 0.0055738323476647745
+   },
+   "Star4/fina": {
+    "l10": 101.43313205515477,
+    "mei": 4.997159042879249,
+    "sigma": 0.00048569485177926263
+   },
+   "Star4/referencia": {
+    "l10": null,
+    "mei": null,
+    "sigma": 0.00010861995257330825
+   },
+   "Star5/fina": {
+    "l10": 82.95447755370553,
+    "mei": 0.6230844795165018,
+    "sigma": 0.007511161517630087
+   },
+   "Star5/referencia": {
+    "l10": 94.43406608857514,
+    "mei": 0.608234553659142,
+    "sigma": 0.006440838342051733
+   },
+   "Star6/fina": {
+    "l10": 98.9284314097417,
+    "mei": 5.1738992703072455,
+    "sigma": 0.0005286591132741374
+   },
+   "Star6/referencia": {
+    "l10": 194.8775530150063,
+    "mei": 4.751895435720665,
+    "sigma": 0.00012512475497172823
+   }
+  },
+  "mei_codigo": {
+   "Star2/o1": 0.542072936148073,
+   "Star2/o2": 0.3304433842794239,
+   "Star5/o1": 0.5699034864623257,
+   "Star5/o2": 0.3516969996366231
+  },
+  "verdad": {
+   "Star1": true,
+   "Star3": true
+  }
  }
 }

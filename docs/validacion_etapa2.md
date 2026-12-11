@@ -83,11 +83,10 @@ como el periodo con 10 % de atenuación, ajustando un polinomio de orden 12; MEI
 | Star5 | 501 × 4000 | `v`, 0,5 px | Sí | 10 → 300 px |
 | Star6 | 501 × 4000 | `ε_yy`, 5 % | Sí | 10 → 300 px |
 
-Verdad (provisional, `datos.Estrella`; se confirma en T-23): `v(x, y) = A cos(2π (y − y_c)/λ(x))` para
-desplazamiento, con `λ` lineal en la columna y el máximo en la fila central (`y_c ≈ 250`). El artículo da
-`λ(x)` (con `x` desde 1) y la amplitud, pero no la fase. La fila del máximo y el signo se han estimado con las
-imágenes sin ruido de Star 1: en la fila central `v ≈ +0,4` px a la derecha, y a lo largo de una columna `v`
-oscila con el periodo `λ(x)`. Para deformación se toma `∂v/∂y = A cos(…)`; está sin comprobar.
+Verdad (`datos.Estrella`, confirmada en T-23; §8.1 y D-058):
+- **Desplazamiento:** `v(X, Y) = A cos(2π (Y − 250)/λ(X))`.
+- **Deformación:** `∂v/∂Y = A cos(…)`, el gradiente del desplazamiento, no Green-Lagrange.
+- **λ(X):** las fórmulas del artículo, con x = X + 1. El máximo está en la fila central.
 
 ### 1.5 Verdad de las muestras 14 y 15: de euleriana a lagrangiana
 
@@ -176,8 +175,10 @@ menor que el de un par real. Se informa por separado.
    geométrico de la imagen de 512 px, (255,5; 255,5). Usar este último introduce un desplazamiento falso de
    2·sin(5°)·0,71 ≈ 0,12 px con 10°.
 7. El artículo de 2022 da dos fórmulas de `λ(x)` con origen distinto: `10 + 140·x/2000` con `x ∈ [1, 2000]`
-   (Star 1 a 4) y `10 + 290·(x − 1)/4000` (Star 5 y 6). El lector usa `λ` lineal de 10 en la primera columna al
-   valor final en la última; la diferencia es de 0,07 px como máximo. Se resuelve en T-23.
+   (Star 1 a 4) y `10 + 290·(x − 1)/4000` (Star 5 y 6).
+   - **Resuelto en T-23 (D-058):** el lector usa las dos tal cual. Antes usaba λ lineal de 10 en la primera
+     columna al valor final en la última; la diferencia era de 0,07 px como máximo.
+   - La nota al pie dice «de 10,07 a 149,93 px», que no cuadra con su fórmula en x = 2000 (150,00 px).
 8. En la muestra 16 solo se mueven con la mesa las columnas 36 a 454 (T-22). Las franjas de los lados no siguen a la
    mesa, y los POI que las tocan miden u ≈ 0. Se correla con una ROI fija (D-056, §7.3).
 
@@ -954,7 +955,127 @@ Campaña con el commit `9514880` (válidos sobre todos los POI):
 
 ## 8. DIC Challenge 2.0 (T-23, E-8)
 
-Pendiente.
+Campaña `validacion/challenge_2.py` con el commit `7b1ecf7` sin cambios, 8 procesos, 677 s (casi todo en el barrido
+de subsets). Decisiones en D-058.
+
+### 8.1 Verdad confirmada
+
+Imágenes sin ruido, subset 41, orden 2 y paso 4, en las columnas con λ ≥ 85 px (231 columnas de POI). En cada
+columna, ajuste por mínimos cuadrados a lo largo de y:
+
+- **Star 1:** `v = 0,5·cos(2π(y − 250)/λ)`.
+  - El máximo está en y = 250, a 0,049 px como mucho.
+  - La amplitud coincide con la proyección teórica (A.10) a 0,35 % como mucho.
+- **Star 3:** `∂v/∂Y = 0,05·cos(2π(Y − 250)/λ)`, es decir, el gradiente del desplazamiento.
+  - La amplitud coincide con la teoría a 0,45 %.
+  - |pendiente media| ≤ 2,0e-5. Si la deformación de ±5 % fuera la de Green-Lagrange (`E_yy`), daría −6,25e-4, más
+    un segundo armónico de ≈ 5e-4 que tampoco aparece.
+  - «Lagrangiana» en el artículo se refiere a la descripción (coordenadas de referencia), no al tensor de
+    Green-Lagrange.
+- **λ(x):** las fórmulas del artículo, con x = columna + 1.
+  - Star 1 a 4: `10 + 140·x/2000`, de la nota al pie.
+  - Star 5 y 6: `10 + 290·(x − 1)/4000`, de la ec. 1.
+  - La nota al pie dice «de 10,07 a 149,93 px», pero su fórmula da 150,00 en x = 2000. Se usa la fórmula; la
+    diferencia es de 0,07 px (0,05 %).
+
+### 8.2 Método (definiciones del artículo)
+
+- **Corte:** la fila y = 250, donde la verdad tiene amplitud constante. La rejilla se ancla en ella
+  (`grid_origin = (0, 250)`).
+- **Razón:** v/0,5 o ε_yy/0,05, frente a λ(x). ε_yy = ∂v/∂Y sale del ajuste de plano (D-051).
+- **ℓ₁₀%:** donde el polinomio de orden 12 ajustado a la razón cruza 0,9 por primera vez, recorriendo desde el mayor
+  periodo.
+  - Si ya está por debajo en el mayor periodo, ℓ₁₀% queda fuera del rango (`> λmax`).
+- **Ruido:** σ (ddof = 1) del mismo corte en la imagen sin deformar con ruido.
+- **MEI:** σ·ℓ₁₀% (desplazamiento) y σ·ℓ₁₀%² (deformación). El de un «código» (barrido de subsets) es la media de los
+  tres menores, como en el artículo.
+- **Teoría:** la razón teórica es la proyección sobre la función de forma (`resolucion.razon_teorica`, T-21). En
+  deformación se multiplica por la transferencia del ajuste de plano de `n_w` POI a paso `s`:
+  `Σ k·sin(ωk) / (ω Σ k²)`, comprobada a 1e-10 con `plane_fit_gradient_ref`.
+- **Criterio de coherencia:** `|ℓ₁₀%,medido / ℓ₁₀%,teo − 1| ≤ 5 %`, con ℓ₁₀%,teo el mismo ajuste de orden 12 aplicado
+  a la razón teórica en las mismas x.
+  - El propio ajuste tiene sesgo: sobre la teoría da 99,3 px en Star 1 a 4 y 96,2 px en Star 5 (rango de 10 a
+    300 px), frente a 99,8 px exactos con subset 25.
+  - Comparar con el mismo ajuste lo elimina. Si la teoría queda fuera del rango, la medida también debe quedar.
+
+### 8.3 Resultados con la referencia y la fina
+
+| Conjunto | Config. | Tipo | VSG (px) | ℓ₁₀% medido (px) | ℓ₁₀% teo., ajuste (px) | ℓ₁₀% teo., exacto (px) | Desv. | Válidos en el corte |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Star1 | referencia | desplazamiento | 73 | 97,9 | 99,3 | 99,8 | −1,40 % | 100 % |
+| Star1 | fina | desplazamiento | 37 | 82,5 | 83,5 | 83,8 | −1,21 % | 99,8 % |
+| Star2 | referencia | desplazamiento | 73 | 98,4 | 99,3 | 99,8 | −0,94 % | 100 % |
+| Star2 | fina | desplazamiento | 37 | 82,8 | 83,5 | 83,8 | −0,80 % | 99,8 % |
+| Star3 | referencia | deformación | 73 | > 150 | > 150 | 195,2 | — | 100 % |
+| Star3 | fina | deformación | 37 | 99,4 | 101,1 | 101,9 | −1,69 % | 99,8 % |
+| Star4 | referencia | deformación | 73 | > 150 | > 150 | 195,2 | — | 100 % |
+| Star4 | fina | deformación | 37 | 101,4 | 101,1 | 101,9 | +0,34 % | 99,8 % |
+| Star5 | referencia | desplazamiento | 73 | 94,4 | 96,2 | 99,8 | −1,84 % | 100 % |
+| Star5 | fina | desplazamiento | 37 | 83,0 | 83,5 | 83,8 | −0,62 % | 99,9 % |
+| Star6 | referencia | deformación | 73 | 194,9 | 195,5 | 195,2 | −0,31 % | 100 % |
+| Star6 | fina | deformación | 37 | 98,9 | 101,2 | 101,9 | −2,29 % | 99,9 % |
+
+**C-8, parte de T-23: cumplida.**
+- Las 12 combinaciones son coherentes con la teoría: |desv.| ≤ 2,3 % frente a 5 %.
+- En Star 3 y 4, con la referencia, ℓ₁₀% de la deformación (195 px, teoría) queda fuera del rango de 150 px, en la
+  medida y en la teoría.
+- La verdad está confirmada (§8.1).
+- Coherencia con T-21: ℓ₁₀% ≈ 4·L con orden 1 (99,8 px con L = 25 y 83,8 px con L = 21).
+
+| Conjunto | Config. | Tipo | σ | ℓ₁₀% (px) | MEI |
+| --- | --- | --- | --- | --- | --- |
+| Star2 | referencia | desplazamiento | 0,0056 px | 98,4 | 0,548 px² |
+| Star2 | fina | desplazamiento | 0,0072 px | 82,8 | 0,596 px² |
+| Star5 | referencia | desplazamiento | 0,0064 px | 94,4 | 0,608 px² |
+| Star5 | fina | desplazamiento | 0,0075 px | 83,0 | 0,623 px² |
+| Star4 | referencia | deformación | 109 µε | > 150 | — |
+| Star4 | fina | deformación | 486 µε | 101,4 | 5,00 px² |
+| Star6 | referencia | deformación | 125 µε | 194,9 | 4,75 px² |
+| Star6 | fina | deformación | 529 µε | 98,9 | 5,17 px² |
+
+- **Unidades del MEI de deformación:** σ_ε·ℓ² con σ_ε adimensional y ℓ en px. Por ejemplo, 125e-6 × 194,9² = 4,75
+  px².
+- **Ruido frente a E-1 y E-3:**
+  - El de desplazamiento con la referencia (0,0056–0,0064 px) es del orden del de las sintéticas propias (0,0051 px
+    con σ̂ + 2u, E-1).
+  - El de deformación (109–125 µε con VSG 73 y 486–529 µε con VSG 37) es algo mayor que en E-3 (102 y 414 µε): el
+    patrón y el ruido son otros.
+  - En el corte hay 250–500 POI correlados (el subset solapa), así que esta σ es la del artículo, no la de D-035.
+
+### 8.4 Barrido de subsets (información, para T-24)
+
+Desplazamiento, paso 4, subsets de 9 a 49 de 4 en 4 (como los `Results/` de Local.Affine.B), órdenes 1 y 2:
+
+| Conjunto | Orden | MEI del código (media de los 3 menores) | ℓ₁₀% (subset 9 → 49) | σ (subset 9 → 49) |
+| --- | --- | --- | --- | --- |
+| Star2 | 1 | 0,542 px² | 36,1 → > 150 px (desde el subset 37) | 0,0214 → 0,0026 px |
+| Star2 | 2 | 0,330 px² | 18,3 → 64,6 px | 0,0456 → 0,0051 px |
+| Star5 | 1 | 0,570 px² | 36,3 → 190,0 px | 0,0219 → 0,0032 px |
+| Star5 | 2 | 0,352 px² | 24,0 → 61,8 px | 0,0456 → 0,0056 px |
+
+- **ℓ₁₀% frente a la teoría:** sigue la teoría (≈ 4·L con orden 1 y ≈ 1,29·L con orden 2), a ±5 % del mismo ajuste
+  sobre la teoría, salvo en tres casos.
+  - Orden 2 con subset 9 (ℓ₁₀% medido de 18 y 24 px frente a 11 px) y con subset 13 en Star 5 (+20 %): el ℓ₁₀%
+    teórico, 11 y 17 px, está en el borde del menor periodo de la imagen (10 px) y el ruido domina.
+  - Star 5, orden 1, subset 37: −5,9 %.
+  - Ninguno de esos puntos entra en el MEI del código.
+- **Orden 2 frente a orden 1:** el orden 2 da un MEI un 38–39 % menor, como los códigos cuadráticos del artículo.
+- **MEI frente al subset:** baja con L, sin llegar a ser constante como describe el artículo salvo en los subsets
+  más pequeños.
+  - Orden 1: de 0,77 a 0,52 px² entre los subsets 9 y 33 en Star 2. A partir del 37, ℓ₁₀% queda fuera del rango.
+  - Orden 2: de 0,83 a 0,33 px²; se estabiliza desde el subset 33, en 0,33–0,34 px².
+- La comparación con los 12 códigos es de T-24.
+
+### 8.5 Línea base, conclusión y lo que no se ha medido
+
+- **Línea base:** la clave `E-8` de `validacion/linea_base_etapa2.json` guarda, por conjunto y configuración, ℓ₁₀%
+  medido, el teórico y la desviación, más σ, ℓ₁₀% y MEI, el MEI de cada «código» del barrido y la verdad.
+- **Conclusión:** C-8, parte de T-23, cumplida. Queda la comparación según DE-1 (T-24).
+- **No se ha medido:**
+  - el MEI de deformación con el barrido (VSG variables), que es lo de la figura 12 del artículo;
+  - el efecto del paso en el corte (los códigos publicados dan un valor por píxel);
+  - los cortes en otras filas (el artículo usa solo la central);
+  - la quíntica.
 
 ## 9. Comparación con los códigos publicados (T-24)
 

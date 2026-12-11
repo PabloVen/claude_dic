@@ -85,6 +85,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-055 | Resolución espacial con sinusoides: sin ruido, desplazamiento transversal y regla de D-035 sobre la razón (T-21, E-6) | 2 | Vigente |
 | D-056 | DIC Challenge 1.0 (C-7): ROI fija y método del artículo en la Sample16, regla de D-035 adaptada, muestras 2 y 4 como defecto propio (T-22, E-7) | 2 | Vigente |
 | D-057 | `correlate` con `initial`: radio de convergencia, mayoría por componente y respaldo (corrige D-050; hallazgo de T-22) | 2 | Vigente |
+| D-058 | DIC Challenge 2.0 (C-8): verdad de las Star, método del artículo y criterio de coherencia del 5 % (T-23, E-8) | 2 | Vigente (5 % provisional) |
 
 ---
 
@@ -988,6 +989,59 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Errores a propósito, todos detectados: sin radio, sin mayoría, umbral al revés, mitad exacta excluida, sin
     respaldo y respaldo siempre.
   - Campaña E-7 completa (`validacion_etapa2.md` §7.6).
+
+---
+
+## D-058 · DIC Challenge 2.0 (C-8): verdad de las Star, método del artículo y criterio de coherencia (T-23, E-8)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente; la tolerancia del 5 % es provisional
+- **Contexto:**
+  - T-23 calcula la resolución espacial y el MEI del Challenge 2.0 con las definiciones del artículo (Reu et al.,
+    2022).
+  - La verdad de `datos.Estrella` era provisional (T-02): fase, fila del máximo, origen de λ(x) y si la deformación
+    de ±5 % «lagrangiana» era el gradiente o `E_yy` de Green-Lagrange.
+  - La aceptación de T-23 pedía coherencia con T-21 sin cifra.
+- **Decisión:**
+  1. **Verdad:**
+     - desplazamiento `v = A cos(2π(Y − 250)/λ(X))`;
+     - deformación `∂v/∂Y = A cos(…)`, el gradiente: con Green-Lagrange habría una pendiente media de −6,25e-4 y
+       un segundo armónico que no aparecen;
+     - λ con las fórmulas del artículo tal cual, con x = X + 1: `10 + 140·x/2000` (Star 1 a 4, nota al pie) y
+       `10 + 290·(x − 1)/4000` (Star 5 y 6, ec. 1);
+     - la nota al pie, «de 10,07 a 149,93 px», no cuadra con su fórmula en x = 2000 (0,07 px).
+  2. **Método del artículo:**
+     - corte en la fila 250; razón = medida / amplitud frente a λ;
+     - ℓ₁₀% = primer cruce de 0,9 del polinomio de orden 12, recorriendo desde el mayor periodo (`> λmax` si ya
+       está por debajo);
+     - ruido = σ (ddof = 1) del corte de la imagen de ruido;
+     - MEI = σ·ℓ₁₀% (desplazamiento) o σ·ℓ₁₀%² (deformación); el de un código, la media de los tres menores.
+  3. **Configuraciones:** referencia (25/8, orden 1; ε_yy por ajuste de plano de 7 POI, VSG 73) y fina (21/4,
+     ventana 5, VSG 37), con la rejilla anclada en la fila 250. Barrido de subsets 9–49 (órdenes 1 y 2, paso 4)
+     como información para T-24.
+  4. **Criterio de coherencia con T-21:** `|ℓ₁₀%,medido / ℓ₁₀%,teo − 1| ≤ 5 %` (provisional).
+     - ℓ₁₀%,teo es el mismo ajuste de orden 12 sobre la razón teórica en las mismas x: la proyección de A.10 y, en
+       deformación, por la transferencia del ajuste de plano `Σ k sin(ωk)/(ω Σ k²)`.
+     - Si la teoría queda fuera del rango, la medida también debe quedar.
+     - Además, ≥ 99 % de POI válidos en el corte y la verdad comprobada (máximo a ±0,1 px de la fila 250, amplitud
+       a ±1 % de la teoría y |pendiente| ≤ 1e-4 en Star 3).
+- **Justificación:**
+  - El ajuste de orden 12 tiene su propio sesgo: sobre la teoría da 99,3 px frente a 99,8 px exactos en Star 1 a 4,
+    y 96,2 px en Star 5 (rango de 10 a 300 px). Comparar con el mismo ajuste aísla lo que mide el código.
+  - 5 % deja margen a la dispersión inducida por el patrón en una sola realización (|razón − teoría| tiene mediana
+    0,01 y llega a 0,08–0,14 en puntos sueltos). Es el doble de la mayor desviación del prototipo (2,3 %).
+  - Un error del 8 % en ℓ₁₀% se detecta (test).
+- **Resultado** (campaña con el commit `7b1ecf7`):
+  - C-8, parte de T-23, cumplida: las 12 combinaciones, con |desv.| ≤ 2,3 %; Star 3 y 4 con la referencia, fuera del
+    rango en la medida y en la teoría.
+  - Desplazamiento: ℓ₁₀% de 94–98 px (referencia) y 83 px (fina); σ de 0,0056–0,0064 y 0,0072–0,0075 px; MEI de
+    0,55–0,61 y 0,60–0,62 px².
+  - Deformación (Star 6): ℓ₁₀% de 195 y 99 px, σ de 125 y 529 µε, MEI de 4,75 y 5,17 px².
+  - Barrido: MEI del código de 0,54–0,57 px² (orden 1) y 0,33–0,35 px² (orden 2).
+- **Verificación:**
+  - `src/tests/test_challenge_2.py`: 26 tests, 5 de ellos con el marcador `data`.
+  - Errores a propósito, todos detectados: orden del polinomio, sentido del cruce, origen de λ, ruido de la imagen
+    deformada, exponente del MEI, εxx en lugar de εyy y tolerancia del 10 %.
+  - Resultados en `validacion_etapa2.md` §8.
 
 ---
 
