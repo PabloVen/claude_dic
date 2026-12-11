@@ -191,8 +191,10 @@ def test_muestra16_posiciones(catalogo):
 def test_estrella_maximo_en_la_fila_central(catalogo):
     s = catalogo["Star1"]
     e = s.imagenes[0].verdad
-    assert e.periodo(np.array([0.0]))[0] == pytest.approx(10.0)
-    assert e.periodo(np.array([1999.0]))[0] == pytest.approx(150.0)
+    # nota al pie del artículo de 2022: 10 + 140·x/2000, x = columna + 1 (D-058)
+    assert e.periodo(np.array([0.0, 1999.0])) == pytest.approx([10.07, 150.0])
+    e5 = catalogo["Star5"].imagenes[0].verdad  # ec. 1: 10 + 290·(x − 1)/4000
+    assert e5.periodo(np.array([0.0, 3999.0])) == pytest.approx([10.0, 299.9275])
     _, v = e.desplazamiento(np.arange(2000.0), np.full(2000, 250.0))
     assert np.allclose(v, 0.5)
     # Comprobación grosera con las imágenes sin ruido: en la fila central v > 0 a la derecha.

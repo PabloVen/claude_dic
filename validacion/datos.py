@@ -147,12 +147,14 @@ class Campo1D:
 
 @dataclass(frozen=True)
 class Estrella:
-    """DIC Challenge 2.0 (provisional, se confirma en T-23).
+    """DIC Challenge 2.0 (verdad confirmada en T-23, D-058).
 
-    ``v(x, y) = A cos(2π (y − y_c) / λ(x))`` (desplazamiento) o el campo cuyo ``∂v/∂y`` es
-    ``A cos(2π (y − y_c) / λ(x))`` (deformación), con ``λ`` lineal en la columna. El artículo da ``λ(x)`` con
-    ``x`` empezando en 1 y la amplitud; la fase (máximo en la fila central, ``y_c ≈ 250``) se ha estimado con
-    las imágenes sin ruido de Star 1 y no está documentada.
+    ``v(X, Y) = A cos(2π (Y − y_c) / λ(X))`` (desplazamiento) o el campo con ``∂v/∂Y = A cos(2π (Y − y_c) /
+    λ(X))`` (deformación: gradiente del desplazamiento, no Green-Lagrange), con ``y_c = 250``: el máximo en la fila
+    central. ``λ`` es lineal en la columna con las fórmulas del artículo, que cuenta las columnas desde 1
+    (``x = X + 1``): ``λ = lam_izq + (lam_der − lam_izq)·(x − origen)/ancho``, con ``origen = 0`` en Star 1 a 4
+    (nota al pie: ``10 + 140·x/2000``) y ``origen = 1`` en Star 5 y 6 (ec. 1: ``10 + 290·(x − 1)/4000``).
+    Comprobado con las imágenes sin ruido de Star 1 y Star 3 (``validacion/challenge_2.py``).
     """
 
     tipo: str  # "desplazamiento" o "deformacion"
@@ -160,11 +162,12 @@ class Estrella:
     lam_izq: float
     lam_der: float
     ancho: int
+    origen: int = 0
     y_c: float = 250.0
 
     def periodo(self, X):
         x1 = np.asarray(X, dtype=np.float64) + 1.0  # el artículo cuenta las columnas desde 1
-        return self.lam_izq + (self.lam_der - self.lam_izq) * (x1 - 1.0) / (self.ancho - 1.0)
+        return self.lam_izq + (self.lam_der - self.lam_izq) * (x1 - self.origen) / self.ancho
 
     def desplazamiento(self, X, Y):
         lam = self.periodo(X)
@@ -406,7 +409,7 @@ def catalogo_challenge_1(con_verdad_tabular: bool = True) -> list[Conjunto]:
 
 
 def catalogo_challenge_2() -> list[Conjunto]:
-    """Conjuntos del DIC Challenge 2D 2.0 (verdad provisional, ver :class:`Estrella`)."""
+    """Conjuntos del DIC Challenge 2D 2.0 (verdad en :class:`Estrella`)."""
     c = C2
     w = "DIC_Challenge_Wave_"
     s = "DIC_Challenge_Star_"
@@ -425,12 +428,12 @@ def catalogo_challenge_2() -> list[Conjunto]:
         ("Star6", "Star6StrainNoisy/Star6StrainNoisy", s + "Strain_Noise_Ref", s + "Strain_Noise",
          s + "Strain_Noise_Def", "deformacion", 0.05, 4000, 300.0, True),
     ):
-        verdad = Estrella(tipo, amp, 10.0, lam_der, ancho)
+        verdad = Estrella(tipo, amp, 10.0, lam_der, ancho, origen=0 if ancho == 2000 else 1)
         S.append(Conjunto(sid, "2.0", _rel(c, carpeta, ref + ".tif"),
                           [Imagen(_rel(c, carpeta, dfm + ".tif"), verdad)], None, False,
                           "Modelo booleano de Sur et al., 8 bit, PSF gaussiana σ = 1 px; ruido heterocedástico "
-                          "(GRAS-50S5) si lo tiene. Verdad provisional: ver Estrella" if ruido else
-                          "Sin ruido añadido (solo cuantización a 8 bit). Verdad provisional: ver Estrella",
+                          "(GRAS-50S5) si lo tiene. Verdad: ver Estrella" if ruido else
+                          "Sin ruido añadido (solo cuantización a 8 bit). Verdad: ver Estrella",
                           imagen_ruido=_rel(c, carpeta, ruido_img + ".tif") if ruido_img else None))
     return S
 
