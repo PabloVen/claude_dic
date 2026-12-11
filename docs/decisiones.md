@@ -79,6 +79,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-049 | Formato 0.2: resultados 2D, patrón, huella y atomicidad (T-14) | 2 | Vigente (completa D-034) |
 | D-050 | API `dic2d.correlate`: semillas, series con `initial`, `parameters` y criterio de error (T-15) | 2 | Vigente (valores por defecto revisables en T-19) |
 | D-051 | Gradiente por ajuste de plano: ventana centrada, `NaN` por estado y bordes, VSG en el resultado (T-16) | 2 | Vigente |
+| D-052 | MIG con diferencias centrales y umbral provisional de R-S5 (T-17, E-9) | 2 | Vigente; umbral provisional hasta T-26 |
 
 ---
 
@@ -741,6 +742,23 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Sin exportar desde `dic2d`: la API de deformaciones es de la etapa 5.
 - **Justificación:** con ruido blanco de 0,01 px, 10⁴ ventanas independientes dan 88–90 µε frente a los 89,3 de la fórmula (paso 8, ventana 7) y 346–358 frente a 353,6 µε (paso 4, ventana 5). Con `correlate` en 256 × 256 px y afín de 1 %: sesgo ≤ 27 µε y σ 89–102 µε; la Etapa 0 esperaba unos 180 µε por la correlación entre subsets solapados, así que C-5 tiene margen en esta primera medida.
 - **Verificación:** `src/tests/test_strain2d.py` (33 tests); errores introducidos a propósito en `plan_etapa2.md` §10.
+
+---
+
+## D-052 · MIG con diferencias centrales y umbral provisional de R-S5 (T-17, E-9)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente; el **umbral es provisional** hasta medirlo con imágenes reales (T-26, A-3)
+- **Contexto:** R-S5 pide medir el MIG y fijar un umbral en la etapa 2 (C-6). La definición es la de Pan, Lu y Xie, *Opt. Lasers Eng.* 48 (2010) 469–477, ec. 5 (en `datasets/j.optlaseng.2009.08.010.pdf`): `δ_f = Σ|∇f|/(W·H)`, con derivadas «calculadas con un operador habitual (p. ej., diferencias centrales o Prewitt)». El artículo no dice cuál usó en su tabla 1 ni cómo trata el borde. Su ec. 4 y 6 dan `σ_u ≈ √2·σ/(N·δ_f)`.
+- **Decisión:**
+  - **Diferencias centrales** `(f[j+1] − f[j−1])/2`: el primer operador que nombra el artículo, exacto en una rampa y sin suavizado. Prewitt (÷6) también es exacto en una rampa, pero promedia tres filas y baja el MIG de motas finas.
+  - Media sobre los **píxeles interiores** (el borde de 1 px no tiene vecinos). Con ROI, solo cuentan los píxeles con sus cuatro vecinos dentro, para que el salto entre la probeta y el fondo no infle el MIG.
+  - Para comparar con la literatura y con el DIC Challenge (8 bit), `mig_12bit` escala por 4095/(2^b − 1).
+  - Relación medida en pares estáticos: `σ_u = k·σ_ruido/MIG`, con `σ_ruido = std(I₂ − I₁)/√2` (vale también si una imagen no tiene ruido) y `σ_u` espacial de `correlate` por defecto (subset 25).
+  - **Umbral provisional de R-S5:** `MIG/σ_ruido ≥ k_P95/0,02 = 3,9`, con `k_P95` de los patrones que cumplen R-S1 a R-S3. Con la cámara sintética por defecto son 110 DN/px; para el objetivo de 0,01 px (A-7), 7,7 y 219 DN/px. Se expresa como cociente porque el MIG necesario depende del ruido de la cámara.
+  - El umbral **no sustituye** a R-S1 a R-S3: con motas de 7 px, `k` llega a 0,20 y el MIG global sobreestima la calidad.
+- **Justificación:** E-9 (`validacion_etapa2.md` §12). 324 pares sintéticos de 256 × 256 px; en los 54 conformes, `k` = 0,070 de mediana y 0,063–0,077 de banda P5–P95 (1,1–1,4 veces `k₀ = √2/25`), sin depender del ruido ni del contraste. En el DIC Challenge, seis de los siete pares estáticos (Sample3, Sample7 y Star2, 4, 5 y 6) caen en la banda y Sample6 queda por debajo (lado conservador). La Sample16 experimental no tiene par estático: su σ_u crece con el desplazamiento (error sistemático), así que en imágenes reales el MIG predice solo la parte aleatoria.
+- **Pendiente:** T-26 (imágenes reales de una DMK) fija el umbral definitivo y mide σ_ruido de la cámara real; otros subsets (`k ∝ 1/N` según el artículo) en T-19.
+- **Verificación:** `src/tests/test_quality.py` y `src/tests/test_mig_umbral.py` (35 tests); errores introducidos a propósito en `plan_etapa2.md` §10.
 
 ---
 

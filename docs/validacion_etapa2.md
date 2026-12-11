@@ -1,6 +1,6 @@
 # Validación de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §3 y §11 completos (T-02, T-06, T-10, T-12); §4 a §10 pendientes · **Plan:** `docs/plan_etapa2.md`
+**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §3, §11 y §12 completos (T-02, T-06, T-10, T-12, T-17); §4 a §10 pendientes · **Plan:** `docs/plan_etapa2.md`
 
 Resumen de las campañas de validación de la etapa 2: datos, cifras, semillas y commit de cada resultado. Los
 scripts están en `validacion/`, las salidas completas en `salida/` (fuera de git) y la línea base para R-T3 en
@@ -429,3 +429,90 @@ hasta ±10°, solas y combinadas, con 100 % de semillas correctas y ≥ 99,9 % d
   pequeña en `test_propagation.py`).
 - Deformaciones no rígidas grandes, discontinuidades (solo el salto de 5 px de los tests), motas de 3 y 5 px.
 - Imágenes reales y tiempos en el PC de producción.
+
+## 12. MIG frente al ruido y umbral provisional de R-S5 (T-17, E-9)
+
+Para C-6 de `plan_etapa2.md`. Decisión: **D-052**. Script: `validacion/mig_umbral.py` (salida en
+`salida/e9/resultados.json`). Commit de la medida: `1a12433` más los cambios de la T-17 (los del commit
+`T-17: MIG …`), semilla 2026, Windows, Python 3.11.9, NumPy 2.4.6, núcleo 0.2.0; 100 s.
+
+### 12.1 Método
+
+- **MIG** (`dic2d.mig`): ec. 5 de Pan, Lu y Xie (2010), `Σ|∇f|/(W·H)`, con diferencias centrales y sobre los píxeles
+  interiores; se mide sobre la imagen de referencia con su ruido.
+- **Par estático:** misma escena con ruido independiente. `σ_ruido = std(I₂ − I₁)/√2` (ruido equivalente por imagen
+  del par; vale también si la referencia no tiene ruido). `σ_u = √((var u + var v)/2)` en los POI con estado 0 de
+  `dic2d.correlate` por defecto (subset 25, paso 8, orden 1, cúbica). `k = σ_u·MIG/σ_ruido`.
+- **Teoría** (ec. 4 y 6 del artículo): `σ_u ≈ √2·σ/(N·MIG)`, es decir, `k₀ = √2/25 = 0,0566`.
+- **Sintéticas** de 256 × 256 px: diámetro de mota 3, 4, 5 y 7 px; cobertura nominal 0,20, 0,34 y 0,45 (fracción
+  oscura medida 30–35 %, 50–54 % y 62–67 %); contraste 0,75, 0,50 y 0,25 del pozo; ruido ×0,5, ×1 y ×2 (pozo de
+  40 000, 10 000 y 2 500 e⁻, 12 bit); 3 patrones por combinación: 324 pares.
+- **Conformes** (R-S1 a R-S3): diámetro 3–5 px, fracción oscura 40–60 % y contraste ≥ 0,5. Quedan 54 pares (los de
+  cobertura 0,34): las coberturas 0,20 y 0,45 caen fuera de R-S2 y solo sirven de información.
+
+### 12.2 Resultados en sintéticas
+
+| Diámetro (px) | Contraste | MIG (DN/px) | k mediana | k mín. | k máx. | Conformes |
+| --- | --- | --- | --- | --- | --- | --- |
+| 3 | 0,75 | 452 | 0,065 | 0,056 | 0,075 | 9/27 |
+| 3 | 0,50 | 303 | 0,066 | 0,057 | 0,073 | 9/27 |
+| 3 | 0,25 | 155 | 0,069 | 0,060 | 0,078 | 0/27 |
+| 4 | 0,75 | 372 | 0,068 | 0,061 | 0,075 | 9/27 |
+| 4 | 0,50 | 251 | 0,070 | 0,064 | 0,100 | 9/27 |
+| 4 | 0,25 | 129 | 0,074 | 0,065 | 0,096 | 0/27 |
+| 5 | 0,75 | 314 | 0,076 | 0,065 | 0,102 | 9/27 |
+| 5 | 0,50 | 211 | 0,077 | 0,071 | 0,093 | 9/27 |
+| 5 | 0,25 | 111 | 0,088 | 0,068 | 0,112 | 0/27 |
+| 7 | 0,75 | 236 | 0,099 | 0,082 | 0,179 | 0/27 |
+| 7 | 0,50 | 160 | 0,103 | 0,085 | 0,198 | 0/27 |
+| 7 | 0,25 | 85 | 0,123 | 0,086 | 0,155 | 0/27 |
+
+(Cada fila agrupa las tres coberturas, los tres ruidos y los tres patrones.)
+
+- **Conformes:** `k` mediana 0,070, banda P5–P95 **0,063–0,077** (mín. 0,062, máx. 0,084); por diámetro, medianas
+  0,066 (3 px), 0,070 (4 px) y 0,076 (5 px). Es 1,1–1,4 veces `k₀`: la aproximación del artículo (ec. 6) sustituye
+  `√(Σf_x²)` por `N·MIG`.
+- `k` no depende del nivel de ruido (σ_u es proporcional a σ_ruido) ni del contraste dentro de lo conforme, pero
+  **crece con el tamaño de mota**: 0,08–0,20 con 7 px. Con motas grandes y escasas el MIG global no representa a cada
+  subset. Por eso el umbral solo vale junto con R-S1 a R-S3, no los sustituye.
+- POI válidos: 100 % en todos los conformes. En los no conformes, desde 18,9 % (7 px, cobertura 0,20, contraste
+  0,25 y ruido ×2): allí `σ_u` se calcula sobre pocos POI.
+
+### 12.3 Umbral provisional
+
+`σ_u ≤ σ_objetivo` con `k = k_P95 = 0,0774`:
+
+| σ_objetivo | `MIG/σ_ruido` mínimo | MIG mínimo con la cámara por defecto (σ_ruido = 28,3 DN, 12 bit) |
+| --- | --- | --- |
+| 0,02 px (R-U1) | **3,9** | 110 DN/px |
+| 0,01 px (objetivo; A-7) | 7,7 | 219 DN/px |
+
+Provisional (A-3): el ruido de la cámara sintética es orientativo (punto abierto 3 de `CLAUDE.md`) y falta medir con
+imágenes reales de las DMK (T-26). El patrón de referencia (4 px, 50 %, contraste 0,75) da MIG ≈ 390 DN/px y
+MIG/σ_ruido ≈ 13,8: cumple con margen.
+
+### 12.4 Comprobación con el DIC Challenge
+
+| Conjunto | Tipo | MIG (DN/px, 8 bit) | MIG (12 bit) | σ_ruido (GL) | σ_u (px) | k | En la banda |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| Sample3 | par estático (referencia y 000) | 16,01 | 257,1 | 1,079 | 0,0048 | 0,072 | sí |
+| Sample6 | par estático (referencia y Y00 X00) | 20,98 | 336,9 | 0,281 | 0,0007 | 0,051 | no (por debajo) |
+| Sample7 | par estático (referencia y Y00 X00) | 5,37 | 86,3 | 0,613 | 0,0074 | 0,064 | sí |
+| Star2 | par estático, recorte central de 512 px | 21,61 | 347,1 | 2,070 | 0,0061 | 0,064 | sí |
+| Star4 | ídem | 21,61 | 347,1 | 2,071 | 0,0062 | 0,065 | sí |
+| Star5 | ídem | 21,58 | 346,6 | 2,076 | 0,0064 | 0,067 | sí |
+| Star6 | ídem | 21,59 | 346,6 | 2,070 | 0,0061 | 0,064 | sí |
+| Sample16 | experimental, ruido nominal 0,26 GL | 34,35 | 551,6 | 0,260 | 0,0352 | 4,65 | no comparable |
+
+- Seis de los siete pares estáticos caen en la banda de las sintéticas. Sample6, seudoexperimental por agrupación de
+  píxeles, queda por debajo: su σ_u es menor que la predicha, así que el umbral es conservador para ella.
+- **Sample16 no sirve para `k`:** no tiene par estático, y su σ_u espacial crece con el desplazamiento (0,014 px con
+  0,1 px y 0,063 px con 0,5 px en `u`; no se explica con un plano, que solo quita < 0,001 px). Es error sistemático
+  de las imágenes reales, no ruido, con ruido nominal 0,26 GL frente a 0,0005 px predichos. Se registra como aviso:
+  en imágenes reales, el MIG predice solo la parte aleatoria.
+
+### 12.5 Qué no se ha medido aquí
+
+- Imágenes reales de las DMK 38UX541 (T-26): el umbral queda provisional.
+- Otros subsets (la relación es para 25 px; el artículo predice `k ∝ 1/N`), otros interpolantes y orden 2.
+- Ruido no gaussiano o con correlación espacial (salvo el de la Star, heterocedástico).

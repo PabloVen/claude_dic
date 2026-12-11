@@ -1,6 +1,6 @@
 # Cómo retomar la etapa 2 en una conversación nueva
 
-Estado al 11-12-2026, tras la T-16 (subida a `origin/main`). Este documento
+Estado al 11-12-2026, tras la T-17 (subida a `origin/main`). Este documento
 complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y los
 detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 
@@ -9,23 +9,24 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
 | Qué | Dónde |
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
-| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §11 E-13) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-051. **Siguiente libre: D-052** |
-| API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §8 historial de cambios, §9 API propuesta) |
+| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §11 E-13, §12 E-9) |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-052. **Siguiente libre: D-053** |
+| API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 
-## 2. Siguiente tarea: T-17 (MIG y umbral de R-S5, E-9)
+## 2. Siguiente tarea: T-18 (regresión rápida en pytest y en la CI)
 
-- Especificación en `plan_etapa2.md` §6, bloque E: `mig(image, roi=None)` en `dic2d/quality.py` (nuevo), media
-  del módulo del gradiente en DN/px con el operador de la definición original (Pan et al., 2010: **comprobar** si
-  es Sobel o diferencias centrales; el artículo no está en `datasets/`, preguntar al usuario si hace falta);
-  con 8 bit, informar también el MIG escalado a 12 bit (×4095/255). Es API (`mig` está en `api.md` §9.1).
-- Campaña `validacion/mig_umbral.py`: relación entre MIG y el ruido estático (E-1) variando mota, cobertura,
-  contraste y ruido; umbral = MIG con σ_u = 0,02 px y subset 25. Va a una entrada D-NNN «provisional» sin
-  imágenes reales (T-26). Definición en `convenciones.md`.
-- Aceptación: rampa de pendiente `g` → `MIG = g` (1e-9) en el interior.
+- Especificación en `plan_etapa2.md` §6, bloque E: `src/tests/test_dic2d_regression.py` (nuevo) con casos de 128 a
+  192 px y semilla fija, usando `dic2d.correlate`:
+  - traslación subpíxel sin ruido (error medio ≤ 0,01 px);
+  - afín con rotación de 3° (orden 1) y cuadrática (orden 2, `synthetic.Quadratic`);
+  - ruido estático (σ ≤ 0,03 px) y propagación con agujero.
+- `pyproject.toml`: marcadores `slow` y `data` ya registrados con `--strict-markers`. `.github/workflows/ci.yml`:
+  `ruff check src examples validacion` y OpenCV con las dependencias (comprobar que ya está).
+- Aceptación: CI en verde en las 8 combinaciones (no se puede ver sin `gh`: pedírselo al usuario), ≤ 2 min añadidos
+  por job (si no, `slow`); comprobación manual una vez: invertir el signo de `Δp` en el C++ hace fallar la suite.
 - Independiente y posible en cualquier momento: T-29 (error del generador, antes de las campañas E-1 a E-5).
-  También dependen solo de T-15: T-18, T-21, T-25.
+  También dependen solo de T-15: T-21 y T-25.
 
 ## 3. Estado del código relevante
 
@@ -37,7 +38,8 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
   - `propagation.py`, con `make_grid`, `propagate`, `auto_seeds` y `transfer_params` (T-12, D-047; sin exportar);
   - `correlation.py`, con `correlate`, `Dic2DResult` y `vsg` (T-15, D-050; **API pública**, exportada en `dic2d`;
     los parámetros de cálculo y sus valores por defecto son API: cambiarlos se anota en `api.md` §8);
-  - `strain.py`, con `plane_fit_gradient_ref` y `PlaneFitGradient` (T-16, D-051; sin exportar).
+  - `strain.py`, con `plane_fit_gradient_ref` y `PlaneFitGradient` (T-16, D-051; sin exportar);
+  - `quality.py`, con `mig` y `mig_12bit` (T-17, D-052; API). Campaña E-9 en `validacion/mig_umbral.py`.
 - `src/richelieu_dic/synthetic/`: `Quadratic` (coeficientes de DE-3 alrededor de `center`) y
   `SpecklePattern.from_dict` (T-13, D-048); `max_stretch(domain)`.
 - `src/richelieu_dic/io/`: formato `.rdic.h5` 0.2 (T-14, D-049): `add_dic2d_result`, `dic2d_result`,
@@ -55,14 +57,14 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 578 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 117 s);
+  - 613 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 118 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
-  - La CI de los commits de T-09 a T-16 no se ha podido ver (no hay `gh`). La T-11 añade OpenCV a las
+  - La CI de los commits de T-09 a T-17 no se ha podido ver (no hay `gh`). La T-11 añade OpenCV a las
     dependencias: comprobar que la CI la instala en Linux y Windows.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-16)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-17)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.

@@ -83,6 +83,7 @@ El plan prevé «alineación con la probeta» (etapa 5). No hay definición de e
 | Funciones de forma | Primer orden (6 parámetros) y segundo orden (12). `p = (u, v, ux, uy, vx, vy, uxx, uyy, vxx, vyy, uxy, vxy)`; `d_x = u + ux·Δx + uy·Δy + ½·uxx·Δx² + ½·uyy·Δy² + uxy·Δx·Δy` (igual `d_y` con `v`); `Δ = X − X_c` en la referencia desde el centro del subset; `p[2:6]` es `H` en orden de filas; px, px/px y px/px² | Fijada (D-032; sin código hasta T-07) |
 | Estado de un punto | `0` convergido · `1` sin converger · `2` Hessiana singular · `3` fuera de la imagen · `4` subset constante · `5` ZNCC bajo el umbral · `6` no alcanzado o fuera de la ROI · `7` divergencia; con estado ≠ 0, `p = NaN` | Fijada (D-038; sin código) |
 | Rejilla | Puntos en `(x₀ + i·s, y₀ + j·s)`; por defecto `(x₀, y₀)` múltiplos del paso desde el píxel (0, 0) | Fijada (D-038; sin código) |
+| MIG | Gradiente medio de intensidad (Pan, Lu y Xie, 2010, ec. 5): media de `√(f_x² + f_y²)` con diferencias centrales `f_x = (f[i, j+1] − f[i, j−1])/2`, sobre los píxeles interiores (con ROI, los que están dentro con sus cuatro vecinos); DN/px de la imagen. Con 8 bit se informa también ×4095/255. Umbral provisional de R-S5: `MIG/σ_ruido ≥ 3,9` (σ_u ≤ 0,02 px con subset 25) | Fijada (D-052; umbral provisional hasta T-26) |
 
 Configuraciones de referencia (Etapa 0): estándar 25 px / paso 8 / ventana 7 × 7 → VSG 73 px (5,5 mm); fina 21 px / paso 4 / ventana 5 × 5 → VSG 37 px (2,8 mm).
 
