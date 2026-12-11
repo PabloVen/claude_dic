@@ -328,5 +328,67 @@
    160,
    512
   ]
+ },
+ "E-7": {
+  "c7": {
+   "Sample16": {
+    "cumple": true,
+    "ruido_valor": 0.0031794407313851273,
+    "sesgo_valor": 0.00872123993435669,
+    "validos_min": 1.0
+   },
+   "Sample3": {
+    "cumple": true,
+    "ruido_valor": 0.005206447122694656,
+    "sesgo_valor": 0.004686647215716405,
+    "validos_min": 1.0
+   },
+   "Sample6": {
+    "cumple": true,
+    "ruido_valor": 0.002790066841881944,
+    "sesgo_valor": 0.004085007178530904,
+    "validos_min": 1.0
+   }
+  },
+  "commit": "881306ed4b3c28740460384d4eac11dcb5dd68c6",
+  "configuracion": "correlate por defecto (subset 25, paso 8, orden 1, cúbica); ROI fija en Sample16",
+  "cumple": true,
+  "fecha": "2026-12-11",
+  "rmse_max": {
+   "Sample1": 0.0035849008859377748,
+   "Sample14": 0.024146757368921735,
+   "Sample15": 0.03217746413226368,
+   "Sample16": 0.028197840427979366,
+   "Sample2": 0.2601753292202342,
+   "Sample3": 0.009190818739071852,
+   "Sample3b": 0.03881574871215989,
+   "Sample4": 0.06650792718225515,
+   "Sample5": 0.010559052910962461,
+   "Sample6": 0.006203184605480149,
+   "Sample7": 0.01300248812720278,
+   "Sample8": 0.0024302633973805033,
+   "Sample9": 0.009915134992092692
+  },
+  "validos_min": {
+   "Sample1": 1.0,
+   "Sample10": 0.0,
+   "Sample11": 0.6271186440677966,
+   "Sample11b": 1.0,
+   "Sample12": 0.9100444444444444,
+   "Sample13": 0.0,
+   "Sample14": 1.0,
+   "Sample15": 1.0,
+   "Sample16": 1.0,
+   "Sample17": 0.9854402986062395,
+   "Sample2": 0.0002872737719046251,
+   "Sample3": 1.0,
+   "Sample3b": 1.0,
+   "Sample4": 0.24102269462798045,
+   "Sample5": 1.0,
+   "Sample6": 1.0,
+   "Sample7": 1.0,
+   "Sample8": 1.0,
+   "Sample9": 1.0
+  }
  }
 }

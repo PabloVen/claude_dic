@@ -133,6 +133,12 @@ del encoder con su exactitud, así que se incluye. Aviso: la referencia de la Sa
 imagen 000 difiere de ella con σ ≈ 1,5 GL, el ruido de una sola imagen), así que su ruido de desplazamiento será
 menor que el de un par real. Se informa por separado.
 
+**Actualización (T-22, D-056):**
+- Solo se mueven con la mesa las columnas 36 a 454 de la muestra 16. Se correla con esa ROI fija
+  (`Conjunto.roi_columnas`).
+- La distorsión del objetivo da un error de ≈ ±3–5 % del desplazamiento. Por eso su R-U1 se mide en el primer paso,
+  como en el artículo (§7.3).
+
 ### 1.8 Resultados publicados disponibles (para DE-1, T-24)
 
 - **Challenge 2.0:** `Results/` trae, para cada código participante, la línea central (cada píxel, columnas
@@ -172,6 +178,8 @@ menor que el de un par real. Se informa por separado.
 7. El artículo de 2022 da dos fórmulas de `λ(x)` con origen distinto: `10 + 140·x/2000` con `x ∈ [1, 2000]`
    (Star 1 a 4) y `10 + 290·(x − 1)/4000` (Star 5 y 6). El lector usa `λ` lineal de 10 en la primera columna al
    valor final en la última; la diferencia es de 0,07 px como máximo. Se resuelve en T-23.
+8. En la muestra 16 solo se mueven con la mesa las columnas 36 a 454 (T-22). Las franjas de los lados no siguen a la
+   mesa, y los POI que las tocan miden u ≈ 0. Se correla con una ROI fija (D-056, §7.3).
 
 ## 2. Error de interpolación (T-06, E-11)
 
@@ -742,7 +750,182 @@ sobre la función de forma, con |Δ| + 2u ≤ 0,017 frente a 0,03 en las 10 conf
 
 ## 7. DIC Challenge 1.0 (T-22, E-7)
 
-Pendiente.
+Campaña `validacion/challenge_1.py`. Se ejecutó con el commit `881306e` sin cambios, con 8 procesos, y tardó
+586 s; la serie de la muestra 13 ocupó 583 s. Las decisiones están en D-056.
+
+### 7.1 Método
+
+- **Una sola configuración para todo el catálogo**, sin opciones por conjunto: `correlate` por defecto (subset 25,
+  paso 8, orden 1, cúbica, `zncc_min` 0,8, `tol` 1e-4, `max_iter` 35) con semillas automáticas, sobre imágenes de
+  8 bit en `float64` sin reescalar.
+- **Única excepción:** la ROI fija de la muestra 16 (§7.3).
+- **Además, como información:**
+  - las muestras 14 y 15 con la configuración de las pautas del artículo (resultados cada 5 px: paso 5, rejilla
+    en los múltiplos de 5 px);
+  - las muestras 2 y 4 con subsets de 41 y 61 px;
+  - la 13 en serie, con `initial` = resultado anterior.
+- **Métricas por imagen con verdad:**
+  - fracción de POI válidos (estado 0) sobre los observables, con 0,1 px de holgura;
+  - error medio b y σ espacial del error, en u y en v;
+  - RMSE.
+- **Regla de C-7** en la lista cerrada (muestras 3, 6 y 16): la de D-056.
+  - R-U1: σ̂ + 2u ≤ 0,02 px.
+  - R-U3: |b| + 2u ≤ 0,01 px en cada imagen, con u = √(σ_ruido²/N_ind + u_verdad²).
+  - ≥ 99 % de válidos.
+- **Cortes de las muestras 14 y 15:** como los scripts de MATLAB de los autores (`Sample14_LineCut.m`,
+  `Sample14_rsme.m`, `Sample15_LineCut.m`, `Sample15_rmse.m`).
+  - **Muestra 14:** media y std de u en las filas y = 55…545 (cada 10 px con paso 5), con std de N − 1.
+  - **Muestra 15:** media y std de v en las columnas x = 55…1935, con std de N.
+  - **En las dos:** ruido = media de la std; sesgo = media − verdad. El RMSE en la región interior divide entre
+    todos sus puntos.
+  - **Pendiente:** T-24 valida este análisis con el ejemplo del código A.
+
+### 7.2 C-7 en la lista cerrada
+
+| Conjunto | Imágenes | R-U1: σ̂ + 2u, u; v (px) | Ruido medido en | R-U3: máx. \|b\| + 2u (px) | Válidos (mín.) | Cumple |
+| --- | --- | --- | --- | --- | --- | --- |
+| Sample3 | 11 (0 a 1 px) | 0,0049; 0,0052 | las 11 imágenes | 0,0047 | 100 % | sí |
+| Sample6 | 11 (0 a 1 px) | 0,0027; 0,0028 | las 11 imágenes | 0,0041 | 100 % | sí |
+| Sample16 | 10 (0,1 a 1 px) | 0,0032; 0,0016 | el primer paso (0,1 px) | 0,0087 | 100 % (en la ROI) | sí |
+
+**C-7, parte de T-22: cumplida.** Frente a los objetivos:
+- **Ruido:** las tres están por debajo de 0,01 px.
+- **Sesgo:** Sample3 y Sample6 están por debajo de 0,005 px; Sample16 no (0,0087).
+
+Observaciones:
+
+- **Sample3 y Sample6:** el error medio frente al desplazamiento tiene la forma en S del sesgo de interpolación.
+  - Es nulo en 0, 0,5 y 1 px y tiene un máximo de ≈ ±0,004 px en 0,3 y 0,7 px.
+  - En las sintéticas propias (E-2) era ≤ 0,0007 px.
+  - Las imágenes trasladadas por FFT o por agrupación de píxeles llevan su propio error (Anexo C.1). Aun así,
+    queda en la mitad de R-U3.
+- **Sample6:** su σ crece de 0,0007 px (0 px) a 0,0031 px (0,5 px) y vuelve a bajar.
+- **Sample16:** b va de −0,0036 a +0,0070 px en u y de +0,0004 a +0,0054 px en v. El 2u del criterio es
+  ≈ 0,0017 px, dominado por el encoder.
+
+### 7.3 Muestra 16: franjas que no se mueven y distorsión
+
+- **Franjas que no se mueven:** con toda la imagen, los POI de la primera columna miden u ≈ 0 en lugar de −1 px.
+  - Las columnas 0 a 35 y 455 a 486 no siguen a la mesa: la std de la diferencia entre la referencia y la imagen de
+    0,5 px es ≤ 1 GL, frente a 15–35 GL en el resto.
+  - La ROI fija (columnas 36 a 454) son exactamente las que se mueven (test `data`).
+- **Distorsión:** dentro de la ROI, el error de u es una parábola en x igual en todas las filas: ≈ +5 % del
+  desplazamiento en los bordes y −2,5 % en el centro. Es la distorsión del objetivo que señala el artículo (A.8).
+  - Por eso la σ espacial crece de forma lineal: 0,0029 px con 0,1 px, 0,0123 con 0,5 px y 0,0246 con 1 px
+    (≈ 0,025·|u|).
+  - El artículo saca el ruido del primer paso por esta razón, y aquí se hace lo mismo (D-056).
+- **Sin ROI y con todos los pasos** (la regla de C-7 tal cual): σ_u de hasta 0,11 px y sesgo de hasta 0,022 px.
+  No cumpliría.
+
+### 7.4 Todos los conjuntos (configuración de referencia)
+
+| Conjunto | Verdad | Imágenes | Válidos (mín.) | máx. \|b\| (px) | σ_u; σ_v (px) | RMSE máx. (px) | MIG (GL/px) | MIG/σ | Nota |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Sample1 | traslación | 20 | 100 % | 0,0007 | 0,0015; 0,0014 | 0,0036 | 19,5 | 13,0 | contraste variable: la ZNSSD lo absorbe |
+| Sample2 | traslación | 20 | 0,03 % | — | — | — | 7,6 | **0,95** | defecto propio (R-S5) |
+| Sample3 | traslación | 11 | 100 % | 0,0042 | 0,0049; 0,0051 | 0,0092 | 16,0 | 10,7 | lista cerrada |
+| Sample3b | escalón | 5 | 100 % | 0,0027 | 0,0041; 0,0203 | 0,0388 | 16,0 | 10,7 | ver abajo |
+| Sample4 | traslación | 11 | 24,1 % | 0,0144 | 0,0440; 0,0447 | 0,0665 | 2,7 | **0,34** | defecto propio (R-S5) |
+| Sample5 | traslación | 11 | 100 % | 0,0064 | 0,0037; 0,0037 | 0,0106 | 18,5 | 12,3 | contraste distinto en cada imagen |
+| Sample6 | traslación | 11 | 100 % | 0,0038 | 0,0022; 0,0022 | 0,0062 | 21,0 | 80,7 | lista cerrada |
+| Sample7 | traslación | 11 | 100 % | 0,0022 | 0,0080; 0,0086 | 0,0130 | 5,4 | 8,1 | contraste bajo |
+| Sample8 | rotación 1–10° | 10 | 100 % | 0,0001 | 0,0017; 0,0017 | 0,0024 | 12,8 | 6,4 | las esquinas salen de la imagen (no observables) |
+| Sample9 | rotación 1–10° | 10 | 100 % | 0,0008 | 0,0067; 0,0064 | 0,0099 | 18,8 | 9,4 | ídem |
+| Sample14 | u(X) | 3 | 100 % | 0,0006 | 0,0172; 0,0167 | 0,0241 | 15,0 | 3,0 | MIG/σ < 3,9 y aun así 100 % |
+| Sample15 | v(Y) | 8 | 100 % | 0,0007 | 0,0135; 0,0271 | 0,0322 | 11,3 | 5,6 | discontinuidad |
+| Sample16 | traslación | 10 | 100 % | 0,0070 | 0,0152; 0,0077 | 0,0282 | 39,7 | 153 | ROI fija; σ con distorsión |
+
+Sin verdad (la fracción válida es sobre todos los POI):
+
+| Conjunto | Imágenes | Válidos | Nota |
+| --- | --- | --- | --- |
+| Sample10 | 9 | 93 % → 0 % | v de hasta ±105 px (gradiente extremo). En la última imagen la semilla automática falla por diseño (`SeedError`: razón de máximos 1,02 < 1,2 y 3 parejas SIFT) y no hay POI válidos |
+| Sample11 | 9 | 95 % → 63 % | ídem, sin llegar a fallar |
+| Sample11b | 5 | 100 % | |
+| Sample12 | 11 | 94 % → 91 % | mapas y cortes en `salida/e7/Sample12_referencia*` |
+| Sample13 | 51 | 53 % → 0 % | en serie; ver §7.6 |
+| Sample17 | 5 | 100 % → 98,5 % | fuera del plano; los POI de los bordes salen de la imagen |
+
+- **«Sin intervención manual» (C-7):**
+  - se cumple: un único script recorre el catálogo con la misma configuración, sin excepciones sin capturar;
+  - la única opción por conjunto es la ROI de la 16, que es un dato del conjunto (como el recorte de la 14);
+  - los conjuntos con verdad que no se correlan bien son los dos cuyo patrón no cumple R-S5.
+- **El umbral de `zncc_min` (0,8)** se mantiene (D-056).
+- **Sample14 cumple al 100 %** aunque su MIG/σ = 3,0 está por debajo de 3,9. El umbral de R-S5 es provisional y
+  conservador (se ajustó para σ_u ≤ 0,01 px, D-052); su σ_u es 0,017 px.
+- **Sample3b:** lejos del escalón (filas a más de 13 px de y = 256), el error medio es ≤ 0,0020 px y su σ ≤ 0,0024 px.
+  - En los subsets que lo cortan, el error llega a ≈ 0,8 veces el salto: 0,038 px con 0,05 px y 0,405 px con
+    0,5 px.
+  - El subset promedia la discontinuidad, como se espera.
+  - Estas cifras se calcularon aparte, con un guion del scratchpad, porque la campaña no separa las filas cercanas.
+
+### 7.5 Muestras 2 y 4 con subsets mayores (información)
+
+| Conjunto | Subset | Válidos (mediana; mín.) | σ_u (px) |
+| --- | --- | --- | --- |
+| Sample2 | 25 / 41 / 61 | 0,1 / 0,1 / 0,4 %; 0,03 % | — |
+| Sample4 | 25 | 47 %; 24 % | 0,044 |
+| Sample4 | 41 | 62 %; 50 % | 0,026 |
+| Sample4 | 61 | 76 %; 71 % | 0,017 |
+
+- **Sample2:** no se correla ni con 61 px.
+  - Su ZNCC entre subsets homólogos es ≈ 0,7–0,85, al borde de `zncc_min`.
+  - Su IC-GN agota `max_iter`: los vecinos de la semilla quedan en estado 1 y la propagación se detiene.
+  - En el prototipo hizo falta bajar `zncc_min` a 0,5 y subir `max_iter` a 200 para correlarla, y aun así salió
+    σ ≈ 0,14–0,29 px.
+- **Sample4:** mejora con el subset, como en el artículo, que usó un subset grande.
+- Es lo esperado con MIG/σ < 1: R-S5 rechaza estos patrones.
+
+### 7.6 Muestra 13 en serie: fallo de `correlate` con `initial` (hallazgo)
+
+- **Sin `initial`:** cada imagen correlada contra la referencia da ≈ 53 % de válidos, que es la parte de la imagen
+  con patrón (cálculo aparte, imágenes 0 a 5).
+- **El movimiento entre imágenes:** la mediana del desplazamiento salta 10–20 px entre imágenes consecutivas (de
+  (−24; 8) a (−14; −9) px, y después hasta v = +26 px). Es más que el radio de convergencia del IC-GN, 4,5 px
+  (D-045).
+- **Qué hace la serie:** con `initial` = resultado anterior, `correlate` comprueba los POI del resultado anterior y
+  acepta como semillas los que convergen.
+  - De 11 267, solo 1 converge con ZNCC ≥ 0,8; los demás agotan `max_iter`.
+  - Como esa componente ya tiene semilla, no busca semillas automáticas.
+  - La propagación muere en sus cuatro vecinos y la imagen queda con 0 % de válidos.
+- **Imagen siguiente:** sin candidatos, vuelve a las semillas automáticas y se recupera (imagen 3: 52 %).
+- **Final de la serie:** la referencia es fija, de modo que desde la imagen 27 la deformación acumulada (la
+  soldadura) deja la serie sin POI válidos. La correlación incremental es de la etapa 6.
+- **Conclusión:** es un defecto de robustez de `correlate` con `initial` (D-050), no de C-7.
+  - Una semilla aceptada no debería impedir las automáticas cuando casi todos los candidatos fallan.
+  - Corregirlo cambia el comportamiento de la API: queda como punto abierto.
+- **Mapas:** los de `salida/e7/Sample13_referencia*` son de la última imagen con algún POI válido.
+
+### 7.7 Muestras 14 y 15: cortes (para T-24)
+
+| Conjunto | Configuración | Imagen | Ruido (px) | máx. \|sesgo\| (px) | RMSE (px) |
+| --- | --- | --- | --- | --- | --- |
+| Sample14 | referencia (paso 8) | L1 / L3 / L5 | 0,0161 / 0,0161 / 0,0160 | 0,0124 / 0,0123 / 0,0168 | 0,0168 / 0,0167 / 0,0170 |
+| Sample14 | pautas (paso 5) | L1 / L3 / L5 | 0,0163 / 0,0162 / 0,0163 | 0,0119 / 0,0118 / 0,0189 | 0,0170 / 0,0168 / 0,0171 |
+| Sample15 | referencia (paso 8) | K250 (las 8: K50–K400) | 0,0135 (0,0134–0,0138) | 0,167 (0,131–0,178) | 0,029 (0,026–0,030) |
+| Sample15 | pautas (paso 5) | K250 (las 8) | 0,0135 (0,0133–0,0137) | 0,178 (0,171–0,178) | 0,027 (0,027–0,028) |
+
+- **Sample14:** el sesgo máximo está en el extremo derecho, donde el periodo del seno es más corto. Es la
+  atenuación por la función de forma (T-21).
+- **Sample15:** el sesgo máximo está en la discontinuidad.
+- **Pendiente:** la comparación con los 12 códigos publicados (tablas 4 a 8 del artículo) es de T-24.
+
+### 7.8 Línea base y conclusión
+
+- **Línea base:** la clave `E-7` de `validacion/linea_base_etapa2.json` guarda, por conjunto de la lista cerrada,
+  el valor de R-U1, el de R-U3, los válidos y si cumple, más los válidos mínimos y el RMSE máximo de cada conjunto
+  (commit `881306e`).
+- **Conclusión:** C-7, parte de T-22, cumplida. La parte de T-24 (comparación con los códigos publicados en las
+  muestras 14 y 15) sigue pendiente.
+
+### 7.9 Qué no se ha medido aquí
+
+- La deformación (ajuste de plano) en las muestras 14 y 15: es de T-24, con el VSG que corresponda a cada
+  comparación.
+- El orden 2, la quíntica y otros subsets en la lista cerrada.
+- La validación del análisis de cortes con el ejemplo del código A (T-24).
+- La muestra 13 con correlación incremental (etapa 6).
+- Las imágenes de 12 bit propias: el Challenge es de 8 bit (D-031).
 
 ## 8. DIC Challenge 2.0 (T-23, E-8)
 

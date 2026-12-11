@@ -83,6 +83,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-053 | Interpolante y subset por defecto: B-spline cúbica y 25 px, confirmados por E-1 y E-2 (T-19) | 2 | Vigente |
 | D-054 | El criterio de ruido de deformación de C-5 usa el cizallamiento tensorial εxy, no el ingenieril γ (T-20) | 2 | Vigente |
 | D-055 | Resolución espacial con sinusoides: sin ruido, desplazamiento transversal y regla de D-035 sobre la razón (T-21, E-6) | 2 | Vigente |
+| D-056 | DIC Challenge 1.0 (C-7): ROI fija y método del artículo en la Sample16, regla de D-035 adaptada, muestras 2 y 4 como defecto propio (T-22, E-7) | 2 | Vigente |
 
 ---
 
@@ -855,6 +856,75 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Resultado:** C-8 (primera parte) cumplida en las 10 configuraciones, |Δ| + 2u ≤ 0,017.
 - **Verificación:** `validacion/resolucion.py` y `src/tests/test_resolucion.py` (30 tests); resultados en
   `validacion_etapa2.md` §6.
+
+---
+
+## D-056 · DIC Challenge 1.0: cómo se juzga C-7 en la lista cerrada (E-7, T-22)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente · **Decidida por:** el usuario, en tres preguntas
+  (dos antes del plan de T-22 y una tras la campaña de prueba).
+- **Contexto:** C-7 pide R-U1 (σ ≤ 0,02 px) y R-U3 (sesgo ≤ 0,01 px) en la lista cerrada de D-031 (muestras 3, 6
+  y 16) y que todos los conjuntos con verdad se procesen sin intervención manual. Cada conjunto tiene un solo patrón
+  y una imagen por desplazamiento, así que la regla de D-035 (incertidumbre entre realizaciones independientes) no
+  se aplica tal cual. El prototipo encontró además dos defectos propios de la muestra 16 y dos conjuntos que la
+  configuración de referencia no puede correlar.
+- **Decisión:**
+  - **Configuración única:** `correlate` con sus valores por defecto (subset 25, paso 8, orden 1, cúbica,
+    `zncc_min` 0,8, `tol` 1e-4, `max_iter` 35), semillas automáticas y ninguna opción por conjunto. La única
+    excepción es la ROI fija de la muestra 16 (abajo). Las muestras 14 y 15 se procesan además con la
+    configuración de las pautas (paso 5, rejilla en los múltiplos de 5 px; el artículo no fija el subset).
+  - **Métricas por imagen:**
+    - POI válidos (estado 0) sobre los observables (`movimiento_rigido.observables`, holgura 0,1 px, D-055);
+    - error medio b_k y σ espacial σ_k del error, en u y en v por separado.
+  - **R-U1:** σ̂ + 2u(σ̂) ≤ 0,02 px.
+    - Muestras 3 y 6: σ̂ es la media cuadrática de σ_k sobre todas las imágenes, con u = std(ddof=1)/√N
+      (como D-035, con las imágenes como realizaciones).
+    - Muestra 16: solo el primer paso (0,1 px), como hace el artículo (A.8) para sus barras de error, con
+      u = σ/√(2(N_ind − 1)).
+  - **R-U3:** en cada imagen, |b_k| + 2u(b_k) ≤ 0,01 px.
+    - u(b_k) = √(σ_ruido²/N_ind + u_verdad²);
+    - σ_ruido es la σ de ruido del conjunto (la de R-U1);
+    - N_ind = n_válidos·(paso/subset)² es el número de subsets que no se solapan;
+    - u_verdad = 0,00084 px en la 16 (exactitud del encoder) y 0 en las demás.
+  - **Validez:** ≥ 99 % de válidos sobre los observables en cada imagen (en la 16, dentro de la ROI).
+  - **Muestra 16:**
+    - ROI fija con las columnas 36 a 454 (`Conjunto.roi_columnas` en `validacion/datos.py`). Son exactamente las
+      columnas en que la referencia y la imagen de 0,5 px difieren más que el ruido (std de la diferencia > 5 GL;
+      lo comprueba un test).
+    - Las franjas de ≈ 35 columnas a la izquierda y ≈ 30 a la derecha no siguen a la mesa. Los POI que las tocan
+      miden u ≈ 0 en lugar de −1 px.
+  - **Muestras 2 y 4** (MIG/σ = 0,95 y 0,34, frente a 3,9 de R-S5, D-052): defecto propio del conjunto.
+    - Se procesan con la misma configuración, sin tocar nada.
+    - Como información, se repiten con subsets de 41 y 61 px.
+- **Desviación del plan aprobado (aprobada por el usuario tras la campaña de prueba):**
+  - **Qué decía el plan:** u(b_k) con la σ espacial de cada imagen.
+  - **Qué pasó:** en la muestra 16 esa σ crece con el desplazamiento (≈ 0,025·|u|) por la distorsión del objetivo
+    (sistemática y ya presente en b_k). Con 0,8 px daba 0,0102 > 0,01 con b_k = 0,0070.
+  - **Qué se usa ahora:** la σ de ruido del conjunto, 0,0087.
+  - **Efecto en las muestras 3 y 6:** ninguno, porque su σ espacial ya es ruido.
+  - La u con la σ de cada imagen se sigue guardando como información.
+- **Justificación:** es la regla «valor con su incertidumbre» de D-035, con la única fuente de dispersión que estos
+  datos permiten estimar. El método de la 16 es el de sus autores, y la ROI y la distorsión son defectos de las
+  imágenes, no del DIC. Juzgar las muestras 2 y 4 con otra configuración sería ajustar por conjunto, y R-S5 ya
+  declara inadecuado ese patrón.
+- **Umbral `zncc_min` = 0,8 (A.6, provisional; D-046):** se mantiene. Todos los conjuntos con verdad que cumplen
+  R-S5 dan ≥ 99 % de válidos sobre los observables. Fallan los dos que no lo cumplen (muestras 2 y 4).
+- **Límites:**
+  - N_ind supone que los subsets que no se solapan son independientes;
+  - la muestra 3 tiene la referencia sin ruido (§1.7), así que su σ es menor que la de un par real;
+  - la distorsión de la muestra 16 queda dentro de b_k (es la verdad de la mesa, no la de cada píxel);
+  - las imágenes del Challenge son de 8 bit (D-031).
+- **Resultado (E-7, commit `881306e`):** C-7, parte de T-22, cumplida.
+
+  | Muestra | R-U1 | R-U3 |
+  | --- | --- | --- |
+  | Sample3 | 0,0052 px | 0,0047 px |
+  | Sample6 | 0,0028 px | 0,0041 px |
+  | Sample16 | 0,0032 px | 0,0087 px |
+
+  Todas tienen el 100 % de POI válidos.
+- **Verificación:** `validacion/challenge_1.py` y `src/tests/test_challenge_1.py` (22 tests); resultados en
+  `validacion_etapa2.md` §7.
 
 ---
 
