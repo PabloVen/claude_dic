@@ -77,6 +77,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-047 | Rejilla, propagación y semillas automáticas: detalles de A.6 (T-12) | 2 | Vigente (`max_tries` provisional; completa A.6, A.7 y D-038) |
 | D-048 | Deformación cuadrática, `max_stretch(domain)` y `SpecklePattern.from_dict` (T-13) | 2 | Vigente (completa D-032 y D-034) |
 | D-049 | Formato 0.2: resultados 2D, patrón, huella y atomicidad (T-14) | 2 | Vigente (completa D-034) |
+| D-050 | API `dic2d.correlate`: semillas, series con `initial`, `parameters` y criterio de error (T-15) | 2 | Vigente (valores por defecto revisables en T-19) |
 
 ---
 
@@ -706,6 +707,24 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Justificación:** las comprobaciones hacen imposible guardar un resultado que no se pueda rehacer (falta un parámetro) o que no diga de qué imágenes viene (R-D4, C-9); la rejilla exacta permite reconstruirla sin guardar sus parámetros dos veces.
 - **Consecuencias:** se corrigen dos fallos previos de `io/project.py`: `new_result` dejaba un grupo vacío si los parámetros no eran serializables, y `open` lanzaba `KeyError` (leía la versión tras cerrar el fichero) con una versión mayor distinta.
 - **Verificación:** `src/tests/test_io_dic2d.py` (47 tests); errores introducidos a propósito en `plan_etapa2.md` §10.
+
+---
+
+## D-050 · API `dic2d.correlate`: semillas, series con `initial`, `parameters` y criterio de error (T-15)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente; los valores por defecto pueden cambiar en la T-19 (anotándolo en `api.md` §8)
+- **Contexto:** la T-15 crea la API pública de la correlación 2D (`correlate`, `Dic2DResult`, `vsg`; Anexo A.9) sobre la rejilla y la propagación (D-047), la estimación inicial (D-046) y el formato 0.2 (D-049). La propuesta (`api.md` §9.1) dejaba abiertos el nombre del interpolante, cómo se usan las semillas dadas y el resultado anterior de una serie, y qué se guarda en `parameters`; el criterio de la tarea decía «error ≤ 0,02 px» sin decir si era por POI o RMS.
+- **Decisión:**
+  - **`degree`** (3 o 5) en vez de `interpolant`: es el nombre de D-049 y del resto de `dic2d`.
+  - **Parámetros de cálculo como API** (D-027, punto 4) con los valores vigentes: `subset = 25`, `step = 8`, `order = 1`, `degree = 3`, `zncc_min = 0.8`, `tol = 1e-4`, `max_iter = 35`.
+  - **Imágenes:** `uint8`, `uint16`, `float32` o `float64`; pasan a `float64` sin reescalar (los cuatro tipos con los mismos valores dan resultados idénticos bit a bit).
+  - **Semillas dadas:** cada punto va al POI más cercano (empate: menor índice), que debe estar a ≤ `step` y ser elegible; su valor inicial lo da `estimate_seed` y un fallo lanza `SeedError` (el usuario pidió ese punto: no se busca otro). Las componentes sin semilla dada reciben una automática.
+  - **Series (`initial`):** misma rejilla y orden. IC-GN desde el `p` anterior en los POI que convergieron; los aceptados (estado 0 y ZNCC ≥ `zncc_min`) son las semillas de la propagación, que alcanza a los demás. Un POI cuyo valor anterior ya no sirve vuelve así a la propagación normal. La referencia no cambia.
+  - **`parameters`:** las 8 claves de `DIC2D_PARAMETERS` con su valor efectivo (`grid_origin` = primer POI, no el ancla), más `seeds`, `auto_seeds` (posición y método), `initial`, `seed_max_tries` y `roi` (la máscara va en su dataset).
+  - **`auto_seeds`** recibe `tol` y `max_iter` del usuario (antes comprobaba la semilla con los de defecto).
+  - **Criterio de error de la T-15:** RMS de `(u, v)` ≤ 0,02 px (la cifra 1σ de R-U1), con el máximo informado. El máximo por POI llega a 0,020 px con orden 1 y 0,036 px con orden 2 en 192 × 192 px, así que un criterio por POI no se cumpliría siempre y no mide lo mismo que el requisito.
+- **Justificación:** con `initial` desde el estado anterior, el resultado es el mismo que sin él (‖s·Δp‖ ≤ 7e-6 frente a `tol` = 1e-4) y sigue funcionando si parte del resultado anterior es malo (POI no convergidos o desplazados 11 px). Con movimientos pequeños entre estados no acelera (4,8 iteraciones de media frente a 2,9): su valor está en movimientos grandes entre estados, que es donde las semillas automáticas podrían fallar.
+- **Verificación:** `src/tests/test_dic2d_api.py` (46 tests: criterios 1 a 8 de la T-15); errores introducidos a propósito en `plan_etapa2.md` §10.
 
 ---
 

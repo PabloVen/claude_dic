@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/test_core.cpp`, `test_bspline.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK. Con `test_bspline` (2026-12-10, T-05): MSVC 0 avisos con `/W4`, `ctest` 2/2 OK; con `test_icgn` (T-09): `ctest` 3/3 y 0 avisos con MSVC y con g++ 8.3; g++ 8.3 (MinGW, Windows) con `-Wall -Wextra -Wpedantic -fno-fast-math`, 0 avisos y 2/2 OK; Linux sin probar hasta la CI |
-| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos**; con los de la versión C++ (T-09): **325 pasan, 0 omitidos**; con los de E-10 (T-10): **340 pasan, 0 omitidos** (2026-12-10); con los 37 de la estimación inicial (T-11): **377 pasan, 0 omitidos** (2026-12-10). Con los 26 de propagación y los 7 de E-13 (T-12): **410 pasan, 0 omitidos** (2026-12-10); con los 42 de la deformación cuadrática y `from_dict` (T-13): **452 pasan, 0 omitidos** (2026-12-11); con los 47 del formato 0.2 (T-14): **499 pasan, 0 omitidos** (2026-12-11). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
+| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos**; con los de la versión C++ (T-09): **325 pasan, 0 omitidos**; con los de E-10 (T-10): **340 pasan, 0 omitidos** (2026-12-10); con los 37 de la estimación inicial (T-11): **377 pasan, 0 omitidos** (2026-12-10). Con los 26 de propagación y los 7 de E-13 (T-12): **410 pasan, 0 omitidos** (2026-12-10); con los 42 de la deformación cuadrática y `from_dict` (T-13): **452 pasan, 0 omitidos** (2026-12-11); con los 47 del formato 0.2 (T-14): **499 pasan, 0 omitidos** (2026-12-11); con los 46 de la API `correlate` (T-15): **545 pasan, 0 omitidos** (2026-12-11). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0` (`0.2.0` tras T-15). Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -27,7 +27,7 @@ Cualquier cambio en ella se anota en la sección 8.
    - `core` es un módulo (`core.py`, sin `__init__`): cuentan las funciones y constantes que define sin `_` inicial, es decir, `zncc`, `znssd`, `zncc_ref`, `znssd_ref` y `HAVE_CORE`. Los módulos que importa (`np`) no cuentan.
 2. Funciones de `rdic` en `cpp/include/rdic/core.hpp`.
 3. Formato `.rdic.h5` (`docs/formato_proyecto.md`) y su versión de formato.
-4. Parámetros de cálculo que fija el usuario (todavía ninguno: no hay correlación en 0.2.0).
+4. Parámetros de cálculo que fija el usuario y sus valores por defecto: los de `dic2d.correlate` (§2.6), desde la T-15 (D-050).
 
 No es API: `richelieu_dic._core` (la extensión; se llama desde `core`, aunque los tests la usan directamente para comparar), todo nombre con `_` inicial (el sufijo `_ref` no es un `_` inicial: las referencias son API y parte del contrato de test) y los submódulos internos de los paquetes (`io.project`, `io.images`, `synthetic.render`, etc.) salvo por lo que exporta su `__init__`. En particular, `FORMAT_NAME` y `FORMAT_VERSION` de `io.project` no son API: el formato sí lo es (punto 3), con su versión en el atributo `format_version` del fichero.
 
@@ -230,6 +230,50 @@ tol=1e-4, max_iter=35, zncc_min=0.8)` y `_core.transfer_params(p, dx, dy)`, con 
 (D-027). Igual a la referencia a ≤ 9e-15 (‖s·Δp‖) con los mismos estados e iteraciones. ≈ 0,2 ms por POI en un
 hilo (i7-11800H).
 
+## 2.6 Correlación 2D: `richelieu_dic.dic2d` (T-15; API pública)
+
+```python
+correlate(ref, cur, roi=None, *, subset=25, step=8, order=1, degree=3, seeds=None, initial=None,
+          zncc_min=0.8, tol=1e-4, max_iter=35, grid_origin=None) -> Dic2DResult
+vsg(subset, step, window) -> int     # (window − 1)·step + subset; vsg(25, 8, 7) == 73, vsg(21, 4, 5) == 37
+```
+
+**Los parámetros de cálculo y sus valores por defecto son API desde la T-15 (D-027, punto 4; D-050)**: todo cambio
+se anota en §8. Valores vigentes: `subset = 25`, `step = 8`, `order = 1`, `degree = 3` (B-spline cúbica),
+`zncc_min = 0.8` (provisional, T-19), `tol = 1e-4` px y `max_iter = 35` (D-045); internos que se registran en
+`parameters`: 20 intentos por componente para las semillas automáticas (D-047).
+
+- `ref`, `cur`: imágenes 2D `uint8`, `uint16`, `float32` o `float64` de la misma forma; pasan a `float64` **sin
+  reescalar**. `TypeError` con otro tipo; `ValueError` con otra dimensión, otra forma o valores no finitos.
+- `roi`: `None` o máscara `bool` de la forma de la imagen; un POI se calcula si su centro está dentro, y su
+  subset usa todos sus píxeles (D-038). `ValueError` si no es booleana o tiene otra forma.
+- `order`: 1 (6 parámetros) o 2 (12), orden de D-032. `degree`: 3 o 5 (sustituye al `interpolant` de la
+  propuesta).
+- Rejilla anclada (§2.5, D-038, D-041): POI en `x₀ + i·step` dentro del margen; `grid_origin` es el ancla (por
+  defecto, múltiplos del paso desde el píxel (0, 0)).
+- `seeds`: `None` o puntos `(x, y)`. Cada uno va al POI más cercano (empate: el de menor índice), que debe estar
+  a ≤ `step` y dentro de la ROI; dos puntos en el mismo POI → `ValueError`. Su valor inicial lo da
+  `estimate_seed` (§2.4; `SeedError` si falla). Las componentes conexas de la ROI sin semilla dada reciben una
+  automática (D-047).
+- `initial`: `None` o el `Dic2DResult` del estado anterior de una serie, con la misma rejilla y el mismo orden
+  (`ValueError` si no; `TypeError` si no es un `Dic2DResult`). El IC-GN parte de su `p` en los POI que
+  convergieron; los aceptados (estado 0 y ZNCC ≥ `zncc_min`) son las semillas y la propagación llega a los demás.
+  La referencia no cambia (actualizarla es de la etapa 6). Con imágenes que cambian poco entre estados no
+  acelera (más iteraciones que desde un vecino); sirve cuando el movimiento entre estados es grande.
+- Otros errores: `subset` par o < 5, `step` < 1, `order` ∉ {1, 2}, `degree` ∉ {3, 5}, `zncc_min` ∉ [−1, 1],
+  `tol` < 0 o no finito, `max_iter` < 1 o no entero, `grid_origin` no entero → `ValueError`.
+
+`Dic2DResult` (dataclass): `x`, `y` `(N,)` en orden de filas; `p` y `sigma_formal` `(N, 6|12)`; `znssd`,
+`iterations` `(N,)`; `status` `(N,)` `uint8` (A.7; `p = NaN` si no es 0); `grid_shape = (ny, nx)`; `roi`;
+`parameters`; propiedades `u`, `v` (vistas de `p`) y `order`. `parameters` tiene el valor efectivo de todas las
+opciones: las 8 de `DIC2D_PARAMETERS` (§4.2; `grid_origin` = primer POI), `seeds` (POI usados o `None`),
+`auto_seeds` (`x`, `y` y `method` de cada semilla automática), `initial` (bool), `seed_max_tries` y `roi`
+(bool). `to_project(project, inputs) -> str` guarda con `Project.add_dic2d_result` (D-049);
+`Dic2DResult.from_project(project, name)` lo lee.
+
+Medido (192 × 192 px, ruido de la cámara por defecto): 0,07 s por par; error RMS de `(u, v)` 0,007 px con orden 1
+y 0,014 px con orden 2 (máximo 0,020 y 0,036 px).
+
 ## 3. Generador sintético: `richelieu_dic.synthetic`
 
 ### 3.1 `Camera`
@@ -378,6 +422,7 @@ Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests e
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-11 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: nuevos `correlate`, `Dic2DResult` (con `to_project` y `from_project`) y `vsg` (T-15, D-050; §2.6). Los parámetros de cálculo y sus valores por defecto pasan a ser API (D-027, punto 4). `degree` sustituye al `interpolant` propuesto. `dic2d.propagation.auto_seeds` (no es API) recibe `tol` y `max_iter` |
 | 2026-12-11 | 0.3.0 (en desarrollo) | Formato `.rdic.h5` 0.2 (T-14, D-049): `Project.add_dic2d_result`, `dic2d_result`, `results`, `frame_sha256`, `set_pattern` y `pattern`; `io.image_sha256`; `FORMAT_VERSION = "0.2"` (los ficheros 0.1 se siguen abriendo y admiten lo nuevo) y `DIC2D_PARAMETERS`. Corregidos `new_result` (grupo vacío si los parámetros no eran serializables) y el mensaje de versión incompatible de `open` |
 | 2026-12-11 | 0.3.0 (en desarrollo) | `richelieu_dic.synthetic`: nueva `Quadratic` (también en `deformation_from_dict`) y `SpecklePattern.from_dict` (T-13, D-048). `Deformation.max_stretch` acepta `domain` (compatible para quien llama; una subclase propia que lo redefina debe aceptar el argumento) y `render_irradiance` le pasa `pattern.domain` |
 | 2026-12-10 | 0.3.0 (en desarrollo) | Nuevo `richelieu_dic.dic2d.propagation` (rejilla, propagación y semillas automáticas; T-12, D-047; sección 2.5), sin exportar desde `dic2d`: no es API todavía. Núcleo C++: `rdic/propagation.hpp` y estados 5 y 6 en `rdic::IcgnStatus`; extensión: `_core.propagate` y `_core.transfer_params` |
@@ -397,11 +442,11 @@ Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests e
 | 2026-12-08 | 0.2.0 | Sin cambios de código. Se fija (D-023) que ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos, en la referencia y en la extensión, con tests que lo comprueban (sección 2). `pyproject.toml` pide CMake ≥ 4.2 para compilar (D-022) |
 | 2026-12-07 | 0.1.0 | Sin cambios de código. Sección 5 actualizada con la calibración 2.4.1: claves `format_version`, `image_set_sha256` y `richelieu_version`, `.rcproj` y limitaciones vigentes (D-020) |
 
-## 9. API propuesta de la etapa 2 (implementada solo en parte)
+## 9. API propuesta de la etapa 2 (implementada casi entera)
 
-Diseño de D-038 y del Anexo A de `docs/plan_etapa2.md`. **Salvo la interpolación de referencia (§2.1, T-04), nada de esta sección existe todavía en el código**:
-cuando se implemente, pasa a las secciones 2 a 4 y se anota en la 8. Los valores por defecto son provisionales
-hasta T-10 y T-19.
+Diseño de D-038 y del Anexo A de `docs/plan_etapa2.md`, como se propuso. **Implementado:** §9.1 salvo `mig`
+(T-15, ahora en §2.6, con `degree` en vez de `interpolant`), §9.2 (§2.1, §2.3, §2.5), §9.3 (T-13, §3) y §9.4 (T-14,
+§4.2). **Falta:** `mig` (T-17). Lo que vale es lo de las secciones 2 a 4; esta se conserva como registro del diseño.
 
 ### 9.1 `richelieu_dic.dic2d`
 
