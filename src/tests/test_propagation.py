@@ -245,7 +245,7 @@ class _Salto(Deformation):
         Xb = x - 0.3 - self.s
         return np.where(Xb > self.x0, Xb, x - 0.3), np.asarray(y, dtype=np.float64) + 0.2
 
-    def max_stretch(self):
+    def max_stretch(self, domain=None):
         return 1.0
 
     def describe(self):

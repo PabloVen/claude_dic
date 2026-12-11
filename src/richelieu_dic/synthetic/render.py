@@ -77,7 +77,7 @@ def render_irradiance(
     xs = (np.arange(-pad, w + pad)[:, None] + off[None, :]).ravel()
     ys_all = (np.arange(-pad, h + pad)[:, None] + off[None, :]).ravel()
 
-    stretch = max(deformation.max_stretch(), 1.0)
+    stretch = max(deformation.max_stretch(pattern.domain), 1.0)
     fx, fy = deformation.forward(pattern.centers[:, 0], pattern.centers[:, 1])
     fwd = np.column_stack([fx, fy])
     x0, x1, y0, y1 = pattern.domain

@@ -61,6 +61,41 @@ class SpecklePattern:
             "i_black": self.i_black,
         }
 
+    @classmethod
+    def from_dict(cls, d: dict) -> SpecklePattern:
+        """Reconstruye el patrón de ``to_dict`` (listas) o de arrays NumPy (datasets del ``.rdic.h5``, T-14).
+
+        Copia los arrays a ``float64``; ``i_white`` e ``i_black`` son opcionales. ``ValueError`` si las formas o
+        los valores no son válidos (D-048).
+        """
+        centers = np.array(d["centers"], dtype=np.float64)
+        sigmas = np.array(d["sigmas"], dtype=np.float64)
+        amplitudes = np.array(d["amplitudes"], dtype=np.float64)
+        if centers.size == 0:
+            centers = centers.reshape(0, 2)
+        if centers.ndim != 2 or centers.shape[1] != 2:
+            raise ValueError("centers debe tener forma (N, 2)")
+        n = centers.shape[0]
+        if sigmas.shape != (n,) or amplitudes.shape != (n,):
+            raise ValueError("sigmas y amplitudes deben tener forma (N,), con N el número de centros")
+        if not (
+            np.all(np.isfinite(centers)) and np.all(np.isfinite(sigmas)) and np.all(np.isfinite(amplitudes))
+        ):
+            raise ValueError("el patrón tiene valores no finitos")
+        if np.any(sigmas <= 0.0):
+            raise ValueError("sigmas debe ser positivo")
+        domain = np.array(d["domain"], dtype=np.float64).ravel()
+        if (
+            domain.size != 4
+            or not np.all(np.isfinite(domain))
+            or domain[0] >= domain[1]
+            or domain[2] >= domain[3]
+        ):
+            raise ValueError("domain debe ser (x0, x1, y0, y1) con x0 < x1 e y0 < y1")
+        i_white = float(d.get("i_white", cls.i_white))
+        i_black = float(d.get("i_black", cls.i_black))
+        return cls(centers, sigmas, amplitudes, tuple(float(v) for v in domain), i_white, i_black)
+
 
 def generate_speckle(
     shape: tuple[int, int],

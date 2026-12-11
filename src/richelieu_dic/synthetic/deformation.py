@@ -39,8 +39,12 @@ class Deformation:
         """Descripción serializable (JSON) para guardar con la verdad de referencia."""
         raise NotImplementedError
 
-    def max_stretch(self) -> float:
-        """Cota superior del estiramiento local (para dimensionar ventanas de render)."""
+    def max_stretch(self, domain=None) -> float:
+        """Cota superior del estiramiento local (para dimensionar ventanas de render).
+
+        ``domain = (x0, x1, y0, y1)``: rectángulo de referencia en el que vale la cota. Las clases con una cota
+        global lo ignoran; ``Quadratic`` lo necesita (D-048).
+        """
         return 1.0
 
     # -- utilidades -----------------------------------------------------------------
@@ -167,7 +171,7 @@ class Affine(Deformation):
         dx, dy = x - cx - self.t[0], y - cy - self.t[1]
         return cx + Finv[0, 0] * dx + Finv[0, 1] * dy, cy + Finv[1, 0] * dx + Finv[1, 1] * dy
 
-    def max_stretch(self):
+    def max_stretch(self, domain=None):
         return float(np.linalg.svd(self.F, compute_uv=False).max())
 
     def describe(self):
@@ -225,7 +229,7 @@ class Sinusoidal(Deformation):
         S[..., 0 if self.component == "x" else 1, j, j] = d2
         return S
 
-    def max_stretch(self):
+    def max_stretch(self, domain=None):
         return 1.0 + abs(self.amplitude) * 2.0 * np.pi / self.wavelength
 
     def describe(self):
@@ -269,14 +273,84 @@ class Superposition(Deformation):
             S = S + p.hess(X, Y)
         return S
 
-    def max_stretch(self):
-        return 1.0 + sum(max(p.max_stretch() - 1.0, 0.0) for p in self.parts)
+    def max_stretch(self, domain=None):
+        return 1.0 + sum(max(p.max_stretch(domain) - 1.0, 0.0) for p in self.parts)
 
     def describe(self):
         return {"type": "Superposition", "parts": [p.describe() for p in self.parts]}
 
     def __add__(self, other):
         return Superposition(self.parts + [other])
+
+
+@dataclass
+class Quadratic(Deformation):
+    """Desplazamiento polinómico de segundo orden alrededor de ``center`` (D-048).
+
+    ``p`` son los 12 coeficientes en el orden de DE-3 (D-032), ``(u, v, ux, uy, vx, vy, uxx, uyy, vxx, vyy, uxy,
+    vxy)``: el valor y las derivadas verdaderas en ``center``. Con ``Δ = X − center``::
+
+        u(X) = u + ux ΔX + uy ΔY + ½ uxx ΔX² + ½ uyy ΔY² + uxy ΔX ΔY    (y lo mismo con v)
+
+    ``inverse`` es el Newton de la clase base. ``max_stretch`` necesita el dominio: fuera de una región acotada
+    el estiramiento no tiene cota.
+    """
+
+    p: Sequence[float] = field(default_factory=lambda: np.zeros(12))
+    center: Sequence[float] = (0.0, 0.0)
+
+    def __post_init__(self):
+        p = np.array(self.p, dtype=np.float64).ravel()
+        if p.size != 12 or not np.all(np.isfinite(p)):
+            raise ValueError("p debe tener 12 coeficientes finitos (orden de DE-3)")
+        c = np.array(self.center, dtype=np.float64).ravel()
+        if c.size != 2 or not np.all(np.isfinite(c)):
+            raise ValueError("center debe ser un par de valores finitos")
+        if (1.0 + p[2]) * (1.0 + p[5]) - p[3] * p[4] <= 0.0:
+            raise ValueError("det F debe ser positivo en center")
+        self.p = p
+        self.center = (float(c[0]), float(c[1]))
+
+    def _delta(self, X, Y):
+        X = np.asarray(X, dtype=np.float64)
+        Y = np.asarray(Y, dtype=np.float64)
+        return X - self.center[0], Y - self.center[1]
+
+    def displacement(self, X, Y):
+        dX, dY = self._delta(X, Y)
+        p = self.p
+        ux = p[0] + p[2] * dX + p[3] * dY + 0.5 * p[6] * dX * dX + 0.5 * p[7] * dY * dY + p[10] * dX * dY
+        uy = p[1] + p[4] * dX + p[5] * dY + 0.5 * p[8] * dX * dX + 0.5 * p[9] * dY * dY + p[11] * dX * dY
+        return ux, uy
+
+    def grad(self, X, Y):
+        dX, dY = np.broadcast_arrays(*self._delta(X, Y))
+        p = self.p
+        H = np.empty(dX.shape + (2, 2))
+        H[..., 0, 0] = p[2] + p[6] * dX + p[10] * dY
+        H[..., 0, 1] = p[3] + p[7] * dY + p[10] * dX
+        H[..., 1, 0] = p[4] + p[8] * dX + p[11] * dY
+        H[..., 1, 1] = p[5] + p[9] * dY + p[11] * dX
+        return H
+
+    def hess(self, X, Y):
+        shape = np.broadcast(*self._delta(X, Y)).shape
+        p = self.p
+        S = np.array([[[p[6], p[10]], [p[10], p[7]]], [[p[8], p[11]], [p[11], p[9]]]])
+        return np.broadcast_to(S, shape + (2, 2, 2)).copy()
+
+    def max_stretch(self, domain=None):
+        """Máximo exacto de σ_max(I + H) en el rectángulo ``domain`` (en una esquina: σ_max es convexa en X)."""
+        if domain is None:
+            raise ValueError("Quadratic.max_stretch necesita el dominio (x0, x1, y0, y1)")
+        x0, x1, y0, y1 = map(float, domain)
+        X = np.array([x0, x1, x0, x1])
+        Y = np.array([y0, y0, y1, y1])
+        F = np.eye(2) + self.grad(X, Y)
+        return float(np.linalg.svd(F, compute_uv=False).max())
+
+    def describe(self):
+        return {"type": "Quadratic", "p": self.p.tolist(), "center": list(self.center)}
 
 
 # ---------------------------------------------------------------------------------------
@@ -287,6 +361,8 @@ def deformation_from_dict(d: dict) -> Deformation:
         return Translation(d["ux"], d["uy"])
     if t == "Affine":
         return Affine(F=np.array(d["F"]), center=d["center"], t=d["t"])
+    if t == "Quadratic":
+        return Quadratic(p=d["p"], center=d["center"])
     if t == "Sinusoidal":
         return Sinusoidal(**{k: v for k, v in d.items() if k != "type"})
     if t == "Superposition":

@@ -4,6 +4,7 @@ from .camera import Camera
 from .deformation import (
     Affine,
     Deformation,
+    Quadratic,
     Sinusoidal,
     Superposition,
     Translation,
@@ -18,6 +19,7 @@ __all__ = [
     "Camera",
     "Deformation",
     "GroundTruth",
+    "Quadratic",
     "Sinusoidal",
     "SpecklePattern",
     "Superposition",
