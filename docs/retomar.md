@@ -1,18 +1,29 @@
 # Cómo retomar la etapa 2 en una conversación nueva
 
-Estado al 11-12-2026, tras la T-17 (subida a `origin/main`). Este documento
-complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y los
-detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
+Estado al 11-12-2026, tras la T-20 (último commit `c4049c9`, subido a `origin/main`, CI #39 en verde). Este
+documento complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y
+los detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
+
+## 0. Cómo empezar en una conversación nueva
+
+Basta con escribir: «Lee docs/retomar.md y sigue con la T-21». Claude debe:
+1. leer este documento entero y, de `plan_etapa2.md`, la tarea, sus anexos y las decisiones que cite;
+2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
+3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
+
+Tareas hechas: T-01 a T-20 y T-29. Pendientes de la etapa 2: T-21 a T-28 (orden en `plan_etapa2.md` §7).
 
 ## 1. Dónde está cada cosa
 
 | Qué | Dónde |
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
-| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §11 E-13, §12 E-9) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-052. **Siguiente libre: D-053** |
+| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §11 E-13, §12 E-9) |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-054. **Siguiente libre: D-055** |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
+| Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-5, con semilla 2019 y commit |
+| Criterios de salida cumplidos | C-4 (T-19) y C-5 (T-20); C-8 empieza en T-21 |
 
 ## 2. Siguiente tarea: T-21 (resolución espacial con sinusoides sintéticas, E-6)
 
@@ -43,6 +54,15 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
     los parámetros de cálculo y sus valores por defecto son API: cambiarlos se anota en `api.md` §8);
   - `strain.py`, con `plane_fit_gradient_ref` y `PlaneFitGradient` (T-16, D-051; sin exportar);
   - `quality.py`, con `mig` y `mig_12bit` (T-17, D-052; API). Campaña E-9 en `validacion/mig_umbral.py`.
+- `validacion/` (scripts de campaña, no se empaquetan; sus tests en `src/tests/test_<script>.py`):
+  - `ruido_sesgo.py` (E-1, E-2, T-19) tiene las piezas que reutilizan las campañas nuevas: `SEMILLA = 2019`,
+    `ruido` y `sesgo` (regla de D-035), `_patron`, `_imagen`, `_mapa` (`ProcessPoolExecutor`), `_git` y
+    `escribir_linea_base` (actualiza solo las claves dadas, escritura atómica);
+  - `deformacion.py` (E-3 a E-5, T-20) es el modelo más reciente: tareas por realización con semillas explícitas,
+    `RAPIDA`/`COMPLETA`, `campana`, `linea_base`, `tabla` y `main` con `--rapido`, `--procesos`, `--out` y
+    `--linea-base`;
+  - `movimiento_rigido.observables` (POI cuyo subset deformado queda dentro del margen);
+  - importación entre scripts: `try: from validacion import x` / `except ImportError: import x`.
 - `src/richelieu_dic/synthetic/`: `Quadratic` (coeficientes de DE-3 alrededor de `center`) y
   `SpecklePattern.from_dict` (T-13, D-048); `max_stretch(domain)`.
 - `src/richelieu_dic/io/`: formato `.rdic.h5` 0.2 (T-14, D-049): `add_dic2d_result`, `dic2d_result`,
@@ -63,8 +83,8 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
   - 658 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 141 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
-  - CI vista en el navegador integrado: runs #14 a #31 en verde (OpenCV se instala en Linux y Windows); el #31
-    (T-18) da 600 pasados, 19 omitidos (datos) y 1 deseleccionado por job, con ≈ 3 min de tests en Windows.
+  - CI vista en el navegador integrado: runs #14 a #39 en verde (OpenCV se instala en Linux y Windows); el #38
+    (T-20) da 638 pasados, 19 omitidos (datos) y 1 deseleccionado por job, con ≈ 3,5 min de tests en Windows.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
 ## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-20 y T-29)
@@ -78,6 +98,10 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
 4. Si un criterio no se cumple o hay que desviarse del plan: avisar y preguntar antes de fijarlo. Después, registrar
    la decisión en `decisiones.md`.
 5. Las campañas largas, en segundo plano; resultados en `salida/` (fuera de git).
+   - Primero el commit del código (con push) y después la campaña con el árbol limpio, para que la línea base
+     registre un commit sin «+cambios».
+   - Prototipo → campaña rápida (`--rapido`, segundos) → tests → errores a propósito → commit → campaña completa.
+   - Con 8 procesos: E-1/E-2 tardaron 1038 s; E-3 a E-5, 312 s.
 6. Documentación:
    - `decisiones.md`: la entrada nueva y su fila en el índice;
    - `plan_etapa2.md`:
@@ -88,7 +112,8 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
    - `api.md`: §2, §8 y §0 (número de tests);
    - `validacion_etapa2.md`, si hay campaña;
    - `CLAUDE.md`: el apartado «Estado».
-7. Dos commits que citan la `T-NN` (código y tests; documentación) y push.
+7. Dos commits que citan la `T-NN` (código y tests; documentación) y push. Comprobar la CI de los dos en el
+   navegador (§5) y anotar en el informe el número de tests por job.
 8. Informe final en español:
    - qué se ha hecho;
    - desviaciones del plan;
@@ -119,6 +144,26 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
 - **Sin `gh`:** el resultado de la CI se mira en el navegador integrado (el usuario tiene la sesión de GitHub
   abierta): `https://github.com/PabloVen/claude_dic/actions`; los tiempos por job, en `…/runs/<id>/usage`.
+- **Comprobar la CI en el navegador integrado:**
+  - el identificador de la pestaña cambia entre sesiones: llamar antes a `tabs_context` y usar el que dé;
+  - lista de runs: en `…/actions`, los `li` con `aria-label` «completed successfully: Run NN …»;
+  - número de tests: abrir un job de Python (enlace en `…/runs/<id>/usage`), pulsar el paso «Tests», bajar al final
+    del registro y buscar la línea «N passed, 19 skipped, 1 deselected»;
+  - un run tarda ≈ 6 min; esperar con `sleep` en segundo plano, no consultar en bucle.
+- **Trampas de `ruff` ya vistas:**
+  - nada de `# fmt: skip` dentro de expresiones (RUF028);
+  - concatenación implícita de cadenas en listas (ISC004) y variables desempaquetadas sin usar (RUF059):
+    `ruff check <fichero> --fix --unsafe-fixes` y revisar;
+  - `PLC0206`: recorrer diccionarios con `.items()`.
+- **Trampas de las campañas:**
+  - claves enteras en diccionarios que van a JSON se convierten en texto: usar texto desde el principio;
+  - `NaN ≠ NaN`: comparar resultados con `json.dumps(…, sort_keys=True)` y comprobar que no hay «NaN»;
+  - el ajuste de plano necesita una rejilla mayor que la ventana: con 96 px y ventana 7 sale vacío (usar ≥ 128 px
+    en los tests);
+  - `Translation` tiene `.ux` y `.uy`, no `.u`; `dark_fraction` recibe una imagen, no un patrón;
+  - `pip install -e . --no-build-isolation` falla en silencio y deja la extensión vieja: usar siempre
+    `pip install -e ".[dev]" -q`.
+- **Avisos de Git** «LF will be replaced by CRLF»: son normales en Windows, no hay que hacer nada.
 - **Tolerancias C++ frente a referencia:**
   - parámetros en unidades escaladas de A.5 (‖s·Δp‖ en px en el borde del subset);
   - ZNSSD casi nula según D-044.
