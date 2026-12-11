@@ -78,6 +78,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-048 | Deformación cuadrática, `max_stretch(domain)` y `SpecklePattern.from_dict` (T-13) | 2 | Vigente (completa D-032 y D-034) |
 | D-049 | Formato 0.2: resultados 2D, patrón, huella y atomicidad (T-14) | 2 | Vigente (completa D-034) |
 | D-050 | API `dic2d.correlate`: semillas, series con `initial`, `parameters` y criterio de error (T-15) | 2 | Vigente (valores por defecto revisables en T-19) |
+| D-051 | Gradiente por ajuste de plano: ventana centrada, `NaN` por estado y bordes, VSG en el resultado (T-16) | 2 | Vigente |
 
 ---
 
@@ -725,6 +726,21 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - **Criterio de error de la T-15:** RMS de `(u, v)` ≤ 0,02 px (la cifra 1σ de R-U1), con el máximo informado. El máximo por POI llega a 0,020 px con orden 1 y 0,036 px con orden 2 en 192 × 192 px, así que un criterio por POI no se cumpliría siempre y no mide lo mismo que el requisito.
 - **Justificación:** con `initial` desde el estado anterior, el resultado es el mismo que sin él (‖s·Δp‖ ≤ 7e-6 frente a `tol` = 1e-4) y sigue funcionando si parte del resultado anterior es malo (POI no convergidos o desplazados 11 px). Con movimientos pequeños entre estados no acelera (4,8 iteraciones de media frente a 2,9): su valor está en movimientos grandes entre estados, que es donde las semillas automáticas podrían fallar.
 - **Verificación:** `src/tests/test_dic2d_api.py` (46 tests: criterios 1 a 8 de la T-15); errores introducidos a propósito en `plan_etapa2.md` §10.
+
+---
+
+## D-051 · Gradiente por ajuste de plano: ventana centrada, `NaN` por estado y bordes, VSG en el resultado (T-16)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** C-5 necesita un gradiente para medir el ruido y el sesgo de deformación (E-3 a E-5, T-20). La T-16 pedía `plane_fit_gradient_ref(result, n_w)` con `NaN` si falta algún POI de la ventana, los tensores de `synthetic.strain_tensors` y el VSG informado, sin decir dónde va la ventana, qué es «falta», cómo se informa el VSG ni qué hacer en los bordes.
+- **Decisión:**
+  - Ventana de `n_w × n_w` POI **centrada** en cada POI, con `n_w` impar ≥ 3: así la pendiente de una ventana simétrica es la derivada en el POI (exacta para un campo cuadrático en una dirección) y el VSG `(n_w − 1)·s + L` es el de la Etapa 0.
+  - Mínimos cuadrados con pesos uniformes, con la pseudoinversa de `[1, ΔX, ΔY]`, común a todas las ventanas porque la rejilla es regular (se comprueba). Es el ajuste de la fórmula de la Etapa 0.
+  - Un POI «falta» si su `status ≠ 0`, aunque `p` fuera finito; los POI del borde (`(n_w − 1)/2`) también dan `NaN`. No se ajusta con ventanas incompletas: cambiarían el VSG y el ruido de forma no uniforme.
+  - El resultado (`PlaneFitGradient`) lleva `vsg_px` y, con `scale` en mm/px, `vsg_mm` (R-E6). La escala no interviene en `H`, que es adimensional (px/px).
+  - Sin exportar desde `dic2d`: la API de deformaciones es de la etapa 5.
+- **Justificación:** con ruido blanco de 0,01 px, 10⁴ ventanas independientes dan 88–90 µε frente a los 89,3 de la fórmula (paso 8, ventana 7) y 346–358 frente a 353,6 µε (paso 4, ventana 5). Con `correlate` en 256 × 256 px y afín de 1 %: sesgo ≤ 27 µε y σ 89–102 µε; la Etapa 0 esperaba unos 180 µε por la correlación entre subsets solapados, así que C-5 tiene margen en esta primera medida.
+- **Verificación:** `src/tests/test_strain2d.py` (33 tests); errores introducidos a propósito en `plan_etapa2.md` §10.
 
 ---
 

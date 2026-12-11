@@ -1,6 +1,6 @@
 # Cómo retomar la etapa 2 en una conversación nueva
 
-Estado al 11-12-2026, tras la T-15 (subida a `origin/main`). Este documento
+Estado al 11-12-2026, tras la T-16 (subida a `origin/main`). Este documento
 complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y los
 detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 
@@ -10,22 +10,22 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
 | Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §11 E-13) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-050. **Siguiente libre: D-051** |
-| API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §8 historial de cambios, §9 API propuesta) |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-051. **Siguiente libre: D-052** |
+| API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 
-## 2. Siguiente tarea: T-16 (gradiente por ajuste de plano)
+## 2. Siguiente tarea: T-17 (MIG y umbral de R-S5, E-9)
 
-- Especificación en `plan_etapa2.md` §6: `plane_fit_gradient_ref(result, n_w)` en `dic2d/strain.py` (nuevo),
-  ajuste por mínimos cuadrados de `u` y `v` en ventanas de `n_w × n_w` POI; `NaN` si falta algún POI de la
-  ventana; tensores con `synthetic.strain_tensors`. **No se exporta** desde `dic2d` (no es API; la API de
-  deformaciones es de la etapa 5).
-- Entrada: un `Dic2DResult` (T-15, `api.md` §2.6): `x`, `y` en orden de filas, `grid_shape = (ny, nx)`,
-  `status` y `p` (`NaN` donde `status ≠ 0`). VSG con `dic2d.vsg(subset, step, n_w)`.
-- Aceptación: exacta (1e-12) con campos afines; σ del gradiente = `σ/(s·√(n²(n²−1)/12))` ≈ 89 µε a ±3 % con
-  σ = 0,01 px, paso 8 y ventana 7 (Monte Carlo con 10⁴ ventanas); VSG informado en px (y en mm si hay escala).
+- Especificación en `plan_etapa2.md` §6, bloque E: `mig(image, roi=None)` en `dic2d/quality.py` (nuevo), media
+  del módulo del gradiente en DN/px con el operador de la definición original (Pan et al., 2010: **comprobar** si
+  es Sobel o diferencias centrales; el artículo no está en `datasets/`, preguntar al usuario si hace falta);
+  con 8 bit, informar también el MIG escalado a 12 bit (×4095/255). Es API (`mig` está en `api.md` §9.1).
+- Campaña `validacion/mig_umbral.py`: relación entre MIG y el ruido estático (E-1) variando mota, cobertura,
+  contraste y ruido; umbral = MIG con σ_u = 0,02 px y subset 25. Va a una entrada D-NNN «provisional» sin
+  imágenes reales (T-26). Definición en `convenciones.md`.
+- Aceptación: rampa de pendiente `g` → `MIG = g` (1e-9) en el interior.
 - Independiente y posible en cualquier momento: T-29 (error del generador, antes de las campañas E-1 a E-5).
-  Después de T-16: T-17, T-18, T-21, T-25 (dependen de T-15).
+  También dependen solo de T-15: T-18, T-21, T-25.
 
 ## 3. Estado del código relevante
 
@@ -36,7 +36,8 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
   - `initial.py`, con `estimate_seed`, `SeedResult` y `SeedError` (T-11, D-046; usa OpenCV);
   - `propagation.py`, con `make_grid`, `propagate`, `auto_seeds` y `transfer_params` (T-12, D-047; sin exportar);
   - `correlation.py`, con `correlate`, `Dic2DResult` y `vsg` (T-15, D-050; **API pública**, exportada en `dic2d`;
-    los parámetros de cálculo y sus valores por defecto son API: cambiarlos se anota en `api.md` §8).
+    los parámetros de cálculo y sus valores por defecto son API: cambiarlos se anota en `api.md` §8);
+  - `strain.py`, con `plane_fit_gradient_ref` y `PlaneFitGradient` (T-16, D-051; sin exportar).
 - `src/richelieu_dic/synthetic/`: `Quadratic` (coeficientes de DE-3 alrededor de `center`) y
   `SpecklePattern.from_dict` (T-13, D-048); `max_stretch(domain)`.
 - `src/richelieu_dic/io/`: formato `.rdic.h5` 0.2 (T-14, D-049): `add_dic2d_result`, `dic2d_result`,
@@ -54,14 +55,14 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 545 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 115 s);
+  - 578 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 117 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
-  - La CI de los commits de T-09 a T-15 no se ha podido ver (no hay `gh`). La T-11 añade OpenCV a las
+  - La CI de los commits de T-09 a T-16 no se ha podido ver (no hay `gh`). La T-11 añade OpenCV a las
     dependencias: comprobar que la CI la instala en Linux y Windows.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-15)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-16)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.
