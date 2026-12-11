@@ -138,6 +138,60 @@ def test_initial_con_poi_no_convergidos(escena):
     assert np.linalg.norm((sin.p - con.p) * _escala(1), axis=1).max() <= TOL
 
 
+# --- D-057: semillas de initial con saltos grandes entre estados ------------------------------
+
+
+@pytest.mark.parametrize(
+    ("subset", "order", "radio"),
+    [(15, 1, 3.5), (21, 1, 4.0), (25, 1, 4.5), (31, 1, 5.0), (23, 1, 4.25), (11, 1, 3.5), (41, 1, 5.0)]
+    + [(15, 2, 2.0), (21, 2, 3.0), (25, 2, 3.5), (31, 2, 4.0), (61, 2, 4.0)],
+)
+def test_radio_convergencia_d045(subset, order, radio):
+    from richelieu_dic.dic2d.correlation import _radio_convergencia
+
+    assert _radio_convergencia(subset, order) == pytest.approx(radio)
+
+
+def test_semillas_initial_radio_y_mayoria():
+    from richelieu_dic.dic2d.correlation import _semillas_initial
+
+    # componente 1: 6 candidatos, 4 convergen pero uno se ha movido 9 px (> radio): 3 de 6, la mitad, se queda
+    # componente 2: 4 candidatos, 1 aceptado (menos de la mitad): se descarta entera
+    labels = np.array([0, 1, 1, 1, 1, 1, 1, 2, 2, 2, 2])
+    cand = np.arange(1, 11)
+    ok = np.array([1, 1, 1, 1, 0, 0, 1, 0, 0, 0], dtype=bool)
+    mov = np.array([1.0, 0.5, 4.4, 9.0, np.nan, 0.0, 0.2, np.nan, 7.0, 0.1])
+    acc = _semillas_initial(labels, cand, ok, mov, 4.5)
+    assert acc.tolist() == [True, True, True] + [False] * 7
+    assert not _semillas_initial(labels, cand, ok, mov, 0.4).any()  # 1 de 6 y 1 de 4
+
+
+@pytest.fixture(scope="module")
+def salto():
+    """Patrón con el que una semilla falsa de ``initial`` dejaba la imagen sin POI válidos (T-22, §7.6)."""
+    pattern = generate_speckle(SHAPE, 4.0, rng=12)
+    ref = render_image(pattern, None, SHAPE, CAM, rng=1)
+    antes = render_image(pattern, Translation(1.0, 0.5), SHAPE, CAM, rng=2)
+
+    def despues(d):
+        return render_image(pattern, Translation(1.0 + d, 0.5 - 0.6 * d), SHAPE, CAM, rng=3)
+
+    return ref, correlate(ref, antes), despues
+
+
+@pytest.mark.parametrize("d", [6.0, 12.0])
+def test_initial_con_salto_mayor_que_el_radio(salto, d):
+    ref, prev, despues = salto
+    cur = despues(d)
+    sin = correlate(ref, cur)
+    con = correlate(ref, cur, initial=prev)
+    print(f"salto {d} px: válidos sin {np.mean(sin.status == 0):.3f}, con {np.mean(con.status == 0):.3f}")
+    assert np.mean(sin.status == 0) > 0.8
+    assert np.array_equal(sin.status, con.status)
+    ok = sin.status == 0
+    assert np.linalg.norm((sin.p[ok] - con.p[ok]) * _escala(1), axis=1).max() <= TOL
+
+
 # --- Criterio 3: vsg ---------------------------------------------------------------------------
 
 

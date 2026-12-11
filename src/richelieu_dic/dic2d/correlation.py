@@ -15,10 +15,14 @@ from .. import core
 from .icgn import icgn_ref
 from .initial import MAX_ITER, TOL, estimate_seed
 from .interpolation import _check_degree
-from .propagation import MAX_SEED_TRIES, ZNCC_MIN, Grid, auto_seeds, make_grid, propagate
+from .propagation import MAX_SEED_TRIES, ZNCC_MIN, Grid, auto_seeds, component_labels, make_grid, propagate
 from .shape import _check_order
 
 IMAGE_DTYPES = (np.uint8, np.uint16, np.float32, np.float64)
+
+# Radio de convergencia del IC-GN en traslación (≥ 99 % convergidos, B-spline cúbica; D-045), por orden
+_RADIO_SUBSETS = (15, 21, 25, 31)
+_RADIO = {1: (3.5, 4.0, 4.5, 5.0), 2: (2.0, 3.0, 3.5, 4.0)}
 
 
 @dataclass
@@ -134,6 +138,30 @@ def _seed_indices(seeds, grid: Grid) -> np.ndarray:
     return out
 
 
+def _radio_convergencia(subset: int, order: int) -> float:
+    """Radio de convergencia de D-045 (px), interpolado en el subset y fijo fuera de 15–31 px (D-057)."""
+    return float(np.interp(subset, _RADIO_SUBSETS, _RADIO[order]))
+
+
+def _semillas_initial(labels, cand, ok, mov, radio) -> np.ndarray:
+    """Qué candidatos de ``initial`` son semillas (D-057).
+
+    ``labels``: componente conexa de cada POI (``component_labels``); ``cand``: índices de los candidatos;
+    ``ok``: convergidos con ZNCC ≥ ``zncc_min``; ``mov``: ‖Δ(u, v)‖ entre el valor convergido y el de
+    ``initial`` (NaN si no convergió). Se acepta un candidato si ``ok`` y ``mov ≤ radio``. Si en una componente
+    los aceptados son menos de la mitad de sus candidatos, se descartan todos los de esa componente (y
+    ``auto_seeds`` le busca semilla): con saltos de más del radio entre estados, los pocos que convergen pueden
+    ser convergencias falsas.
+    """
+    lab = np.asarray(labels)[np.asarray(cand)]
+    with np.errstate(invalid="ignore"):
+        acc = np.asarray(ok, dtype=bool) & (np.asarray(mov, dtype=np.float64) <= radio)
+    n = int(lab.max(initial=0)) + 1
+    n_cand = np.bincount(lab, minlength=n)
+    n_acc = np.bincount(lab, weights=acc, minlength=n)
+    return acc & (2 * n_acc[lab] >= n_cand[lab])
+
+
 def _icgn_many(ref, cur, x, y, p0, subset, order, degree, tol, max_iter):
     """IC-GN en un lote de POI: ``(p, znssd, status)``; C++ si está compilado."""
     if core.HAVE_CORE:
@@ -167,7 +195,9 @@ def correlate(
     Rejilla anclada (``make_grid``), semillas dadas (al POI más cercano) o automáticas (una por componente conexa
     de la ROI) y propagación guiada por fiabilidad con el IC-GN (ZNSSD). Con ``initial`` (resultado del estado
     anterior de una serie, misma rejilla y orden), el IC-GN parte de su ``p`` en los POI que convergieron y los
-    aceptados hacen de semillas; la referencia no cambia. Ver ``docs/api.md`` §2.6.
+    aceptados hacen de semillas: los que convergen a no más del radio de D-045 de su valor anterior, y solo en
+    las componentes donde son al menos la mitad de los candidatos (D-057); las demás componentes reciben
+    semillas automáticas. La referencia no cambia. Ver ``docs/api.md`` §2.6.
     """
     ref = _image(ref, "ref")
     cur = _image(cur, "cur")
@@ -207,11 +237,14 @@ def correlate(
             raise ValueError(f"initial es de orden {initial.order}; la correlación es de orden {order}")
         cand = np.flatnonzero((np.asarray(initial.status) == 0) & grid.eligible)
         if cand.size:
-            _, z, st = _icgn_many(
-                ref, cur, grid.x[cand], grid.y[cand], initial.p[cand], tol=tol, max_iter=max_iter, **kw
+            p_ini = np.asarray(initial.p, dtype=np.float64)[cand]
+            p, z, st = _icgn_many(
+                ref, cur, grid.x[cand], grid.y[cand], p_ini, tol=tol, max_iter=max_iter, **kw
             )
             ok = (st == 0) & (1.0 - z / 2.0 >= zncc_min)
-            seed_idx, seed_p0 = cand[ok], np.asarray(initial.p, dtype=np.float64)[cand[ok]]
+            mov = np.hypot(p[:, 0] - p_ini[:, 0], p[:, 1] - p_ini[:, 1])
+            ok = _semillas_initial(component_labels(grid), cand, ok, mov, _radio_convergencia(subset, order))
+            seed_idx, seed_p0 = cand[ok], p_ini[ok]
 
     user = None
     if seeds is not None:
