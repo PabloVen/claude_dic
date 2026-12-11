@@ -98,6 +98,27 @@ def test_correlacion_real_sigue_la_teoria():
         assert abs(m["desfase"]) <= 0.01
 
 
+def test_validos_sobre_observables_con_holgura_nula_en_el_margen():
+    # Subset 21 y paso 4: la primera fila y la primera columna de POI quedan justo en el margen de D-041 (holgura 0);
+    # un desplazamiento hacia el borde las saca (estado 3). No son fallos de correlación: se excluyen por no
+    # observables (D-055), como en E-4 y E-13.
+    shape, lam, fase = (96, 256), 40.0, 0.3
+    cam = Camera()
+    pat = generate_speckle(shape, 4.0, rng=np.random.default_rng(5))
+    ref = cam.digitize(render_irradiance(pat, None, shape, cam), noise=False)
+    d = Sinusoidal(amplitude=rz.AMPLITUD, wavelength=lam, component="y", along="x", phase=fase)
+    cur = cam.digitize(render_irradiance(pat, d, shape, cam), noise=False)
+    r = correlate(ref, cur, subset=21, step=4)
+    m = rz.medir(r, lam, fase, obs=rz.mr.observables(d, r, shape, subset=21, holgura=rz.HOLGURA))
+    assert np.any(r.status == 3)
+    assert m["validos"] < 0.99
+    assert m["validos_obs"] >= 0.99
+    assert m["observables"] < m["poi"]
+    # sin holgura, la columna izquierda (u verdadero = 0, holgura nula) cuenta como observable y falla a medias
+    m0 = rz.medir(r, lam, fase, obs=rz.mr.observables(d, r, shape, subset=21))
+    assert m0["observables"] > m["observables"]
+
+
 # --- Agregación ---
 
 
@@ -110,8 +131,12 @@ def test_caso_aplica_la_regla_y_el_umbral():
     assert c["cumple"]
     malo = rz.caso([teo - 0.03, teo - 0.031], [1.0, 1.0], 25, 1, 40.0)
     assert malo["valor"] > rz.LIMITE and malo["cumple"] is False  # el signo no importa
-    poco = rz.caso([teo, teo], [1.0, 0.98], 25, 1, 40.0)
-    assert poco["cumple"] is False  # válidos < 99 %
+    poco = rz.caso([teo, teo], [1.0, 0.98], 25, 1, 40.0, validos=[0.9, 1.0])
+    assert poco["cumple"] is False  # válidos observables < 99 %
+    assert poco["validos_obs_min"] == 0.98 and poco["validos_min"] == 0.9
+    assert rz.caso([teo, teo], [1.0, 1.0], 25, 1, 40.0, validos=[0.9, 0.9])[
+        "cumple"
+    ]  # cuenta sobre observables
     fuera = rz.caso([0.5, 0.5], [1.0, 1.0], 25, 1, 37.0)
     assert not fuera["criterio"] and fuera["cumple"] is None
 

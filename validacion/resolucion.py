@@ -13,8 +13,10 @@ paso 4 y los demás valores por defecto. Barrido: subsets 15, 21, 25, 31 y 41; �
 
 Medida por patrón: ajuste de ``v`` en los POI con estado 0 a ``a·sin(ωx+φ) + b·cos(ωx+φ) + c``; razón = ``a/A``,
 desfase = ``b/A``. Criterio (D-035 sobre la razón): para λ ≥ 1,5·L, ``|r̂ − r_teo| + 2·u(r̂) ≤ 0,03`` y ≥ 99 % de
-POI válidos. Información: con ruido de cámara y con desplazamiento longitudinal (``component="x"``) en la
-configuración de referencia (subset 25, órdenes 1 y 2); ℓ₁₀% teórico (λ con razón 0,9) de cada configuración.
+los POI observables válidos (``movimiento_rigido.observables``, como E-4 y E-13: el subset deformado queda dentro del
+margen de D-041 con 0,1 px de holgura; D-055). Información: con ruido de cámara y con desplazamiento longitudinal
+(``component="x"``) en la configuración de referencia (subset 25, órdenes 1 y 2); ℓ₁₀% teórico (λ con razón 0,9) de
+cada configuración.
 
 Uso::
 
@@ -45,8 +47,10 @@ from richelieu_dic.synthetic import Camera, Sinusoidal, generate_speckle
 from richelieu_dic.synthetic.render import render_irradiance
 
 try:
+    from validacion import movimiento_rigido as mr
     from validacion import ruido_sesgo as rs
 except ImportError:  # ejecutado como script: validacion/ está en sys.path
+    import movimiento_rigido as mr
     import ruido_sesgo as rs
 
 RAIZ = rs.RAIZ
@@ -57,6 +61,7 @@ AMPLITUD = 0.1  # px
 LIMITE = 0.03  # |r̂ − r_teo| + 2u (C-8, provisional)
 FACTOR = 1.5  # el criterio se aplica con λ ≥ FACTOR·L
 VALIDOS_MIN = 0.99
+HOLGURA = 0.1  # px sobre el margen de D-041 para contar un POI como observable (D-055)
 REFERENCIA = 25  # subset de la información (ruido y longitudinal)
 COMPLETA = {
     "shape": (160, 512),
@@ -126,12 +131,20 @@ def ajuste_sinusoide(s, val, lam: float, fase: float) -> tuple[float, float, flo
     return float(c[0]), float(c[1]), float(c[2])
 
 
-def medir(r, lam: float, fase: float, componente: str = "y") -> dict:
-    """Razón y desfase de un resultado de ``correlate`` (sinusoide a lo largo de x)."""
+def medir(r, lam: float, fase: float, componente: str = "y", obs=None) -> dict:
+    """Razón y desfase de un resultado de ``correlate`` (sinusoide a lo largo de x); ``obs``: POI observables."""
     ok = r.status == 0
     val = (r.v if componente == "y" else r.u)[ok]
     a, b, _ = ajuste_sinusoide(r.x[ok], val, lam, fase)
-    return {"razon": a / AMPLITUD, "desfase": b / AMPLITUD, "validos": float(ok.mean()), "poi": int(ok.size)}
+    obs = np.ones_like(ok) if obs is None else np.asarray(obs, dtype=bool)
+    return {
+        "razon": a / AMPLITUD,
+        "desfase": b / AMPLITUD,
+        "validos": float(ok.mean()),
+        "validos_obs": float(ok[obs].mean()),
+        "poi": int(ok.size),
+        "observables": int(obs.sum()),
+    }
 
 
 def _fase(semilla) -> float:
@@ -149,8 +162,8 @@ def tarea(args: dict) -> list[dict]:
     ref_r = rs._imagen(irr_ref, cam, True, [*sem, 0, 0]) if args["info"] else None
     filas = []
 
-    def fila(r, lam, modo, ruido, subset, order, comp):
-        f = medir(r, lam, fase, comp)
+    def fila(r, d, lam, modo, ruido, subset, order, comp):
+        f = medir(r, lam, fase, comp, mr.observables(d, r, shape, subset=subset, holgura=HOLGURA))
         f.update(modo=modo, ruido=ruido, subset=subset, order=order, lam=lam)
         filas.append(f)
 
@@ -162,6 +175,7 @@ def tarea(args: dict) -> list[dict]:
             for order in args["orders"]:
                 fila(
                     correlate(ref, cur, subset=subset, step=paso, order=order),
+                    d,
                     lam,
                     "t",
                     False,
@@ -176,9 +190,9 @@ def tarea(args: dict) -> list[dict]:
         cur_l = rs._imagen(render_irradiance(pat, dl, shape, cam), cam, False, None)
         for order in args["orders"]:
             r = correlate(ref_r, cur_r, subset=REFERENCIA, step=paso, order=order)
-            fila(r, lam, "t", True, REFERENCIA, order, "y")
+            fila(r, d, lam, "t", True, REFERENCIA, order, "y")
             r = correlate(ref, cur_l, subset=REFERENCIA, step=paso, order=order)
-            fila(r, lam, "l", False, REFERENCIA, order, "x")
+            fila(r, dl, lam, "l", False, REFERENCIA, order, "x")
     return filas
 
 
@@ -189,12 +203,13 @@ def clave(modo: str, ruido: bool, subset: int, order: int) -> str:
     return f"{'trans' if modo == 't' else 'long'}-{'ruido' if ruido else 'sin'}-s{subset}-o{order}"
 
 
-def caso(razones, validos, subset: int, order: int, lam: float, desfases=None) -> dict:
-    """Agrega las realizaciones de un (configuración, λ): regla de D-035 sobre ``r − r_teo``."""
+def caso(razones, validos_obs, subset: int, order: int, lam: float, desfases=None, validos=None) -> dict:
+    """Agrega las realizaciones de un (configuración, λ): regla de D-035 sobre ``r − r_teo`` y ≥ 99 % de los POI
+    observables válidos; ``validos`` (sobre todos los POI) se informa."""
     teo = razon_teorica(subset, order, lam)
     d = rs.sesgo([r - teo for r in razones])
     criterio = lam >= FACTOR * subset
-    vmin = float(min(validos))
+    vmin = float(min(validos_obs))
     return {
         "lam": lam,
         "razon": teo + d["b"],
@@ -203,7 +218,8 @@ def caso(razones, validos, subset: int, order: int, lam: float, desfases=None) -
         "desviacion": d["b"],
         "valor": d["valor"],
         "desfase": float(np.mean(desfases)) if desfases is not None else None,
-        "validos_min": vmin,
+        "validos_obs_min": vmin,
+        "validos_min": float(min(validos)) if validos is not None else None,
         "criterio": criterio,
         "cumple": bool(d["valor"] <= LIMITE and vmin >= VALIDOS_MIN) if criterio else None,
     }
@@ -223,11 +239,12 @@ def resumen(filas: list[dict]) -> dict:
         casos = [
             caso(
                 [f["razon"] for f in fs],
-                [f["validos"] for f in fs],
+                [f["validos_obs"] for f in fs],
                 g["subset"],
                 g["order"],
                 lam,
                 [f["desfase"] for f in fs],
+                [f["validos"] for f in fs],
             )
             for lam, fs in sorted(g["lams"].items())
         ]
@@ -241,6 +258,8 @@ def resumen(filas: list[dict]) -> dict:
             "lambda_10_teo": lambda_10(g["subset"], g["order"]),
             "max_valor": max((c["valor"] for c in con), default=math.nan),
             "max_desfase": max(abs(c["desfase"]) for c in con) if con else math.nan,
+            "validos_obs_min": min(c["validos_obs_min"] for c in casos),
+            "validos_min": min(c["validos_min"] for c in casos),
             "cumple": all(c["cumple"] for c in con) if con else None,
         }
     return out
@@ -287,6 +306,7 @@ def campana(cfg: dict = COMPLETA, procesos: int = 1, progreso: bool = False) -> 
             "limite": LIMITE,
             "factor": FACTOR,
             "validos_min": VALIDOS_MIN,
+            "holgura_px": HOLGURA,
             "referencia_info": REFERENCIA,
             "semilla": SEMILLA,
             "diametro": DIAMETRO,
@@ -367,15 +387,19 @@ def tabla(res: dict) -> str:
     f += [
         "Resumen por configuración (casos con λ ≥ 1,5·L):",
         "",
-        "| Configuración | máx. |Δ| + 2u | máx. desfase | ℓ₁₀% teórico (px) | ℓ₁₀% / L | Cumple |",
-        "| --- | --- | --- | --- | --- | --- |",
+        (
+            "| Configuración | máx. |Δ| + 2u | máx. desfase | ℓ₁₀% teórico (px) | ℓ₁₀% / L | "
+            "Válidos obs. (mín.) | Válidos, todos (mín.) | Cumple |"
+        ),
+        "| --- | --- | --- | --- | --- | --- | --- | --- |",
     ]
     for k, v in sorted(
         r.items(), key=lambda kv: (kv[1]["modo"], kv[1]["ruido"], kv[1]["order"], kv[1]["subset"])
     ):
         f.append(
             f"| {k} | {v['max_valor']:.4f} | {v['max_desfase']:.4f} | {v['lambda_10_teo']:.1f} | "
-            f"{v['lambda_10_teo'] / v['subset']:.2f} | {v['cumple']} |"
+            f"{v['lambda_10_teo'] / v['subset']:.2f} | {100 * v['validos_obs_min']:.2f} % | "
+            f"{100 * v['validos_min']:.2f} % | {v['cumple']} |"
         )
     f += ["", f"C-8 (primera parte): {res['c8']}"]
     return "\n".join(f)

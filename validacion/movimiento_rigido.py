@@ -81,9 +81,12 @@ def movimiento(k: int, rng: np.random.Generator, size: int, fijo=None) -> tuple[
     return tipo, d, {"tipo": tipo, "t": list(t), "grados": grados}
 
 
-def observables(deformation, grid: pr.Grid, shape, subset: int = SUBSET, degree: int = GRADO) -> np.ndarray:
-    """POI cuyas cuatro esquinas del subset, deformadas, quedan a ≥ el margen de D-041 del borde."""
-    m, mg = subset // 2, MARGIN[degree]
+def observables(
+    deformation, grid: pr.Grid, shape, subset: int = SUBSET, degree: int = GRADO, holgura: float = 0.0
+) -> np.ndarray:
+    """POI cuyas cuatro esquinas del subset, deformadas, quedan a ≥ el margen de D-041 (más ``holgura`` px) del
+    borde. Con ``holgura`` > 0 se excluyen los POI que un error de medida pequeño sacaría del margen (D-055)."""
+    m, mg = subset // 2, MARGIN[degree] + holgura
     h, w = shape
     ok = np.ones(grid.x.size, dtype=bool)
     for cx in (-m, m):
