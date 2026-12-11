@@ -161,9 +161,11 @@ def test_semillas_initial_radio_y_mayoria():
     cand = np.arange(1, 11)
     ok = np.array([1, 1, 1, 1, 0, 0, 1, 0, 0, 0], dtype=bool)
     mov = np.array([1.0, 0.5, 4.4, 9.0, np.nan, 0.0, 0.2, np.nan, 7.0, 0.1])
-    acc = _semillas_initial(labels, cand, ok, mov, 4.5)
+    acc, resp = _semillas_initial(labels, cand, ok, mov, 4.5)
     assert acc.tolist() == [True, True, True] + [False] * 7
-    assert not _semillas_initial(labels, cand, ok, mov, 0.4).any()  # 1 de 6 y 1 de 4
+    assert resp.tolist() == [False] * 6 + [True] + [False] * 3  # el aceptado de la componente descartada
+    acc, resp = _semillas_initial(labels, cand, ok, mov, 0.4)  # 1 de 6 y 1 de 4: las dos se descartan
+    assert not acc.any() and resp.tolist() == [False] * 6 + [True] + [False] * 3
 
 
 @pytest.fixture(scope="module")
@@ -190,6 +192,30 @@ def test_initial_con_salto_mayor_que_el_radio(salto, d):
     assert np.array_equal(sin.status, con.status)
     ok = sin.status == 0
     assert np.linalg.norm((sin.p[ok] - con.p[ok]) * _escala(1), axis=1).max() <= TOL
+
+
+def test_initial_respaldo_si_no_hay_semilla_automatica(escena, monkeypatch):
+    """Sin semilla automática (deformación que las hace fallar), vuelven las de initial que cumplen el radio."""
+    from richelieu_dic.dic2d import correlation
+
+    ref, imgs = _serie(escena)
+    cur = imgs[1]
+    prev = correlate(ref, imgs[0])
+    prev.p[np.arange(prev.x.size) % 5 < 3, :2] += (8.0, -8.0)  # 60 % a 11 px: la componente se descarta
+    sin = correlate(ref, cur)
+    assert np.array_equal(correlate(ref, cur, initial=prev).status, sin.status)  # con semillas automáticas
+
+    def ninguna(*args, **kwargs):
+        return np.zeros(0, dtype=np.int64), np.zeros((0, 6)), []
+
+    monkeypatch.setattr(correlation, "auto_seeds", ninguna)
+    con = correlate(ref, cur, initial=prev)
+    ok = (sin.status == 0) & (con.status == 0)
+    error = np.hypot(*(sin.p[ok, :2] - con.p[ok, :2]).T)
+    print(f"respaldo: válidos sin {np.mean(sin.status == 0):.3f}, con {np.mean(con.status == 0):.3f}")
+    assert np.mean(con.status == 0) >= np.mean(sin.status == 0) - 0.01
+    assert np.mean(error > 0.01) <= 0.01
+    assert not con.parameters["auto_seeds"]
 
 
 # --- Criterio 3: vsg ---------------------------------------------------------------------------

@@ -143,15 +143,16 @@ def _radio_convergencia(subset: int, order: int) -> float:
     return float(np.interp(subset, _RADIO_SUBSETS, _RADIO[order]))
 
 
-def _semillas_initial(labels, cand, ok, mov, radio) -> np.ndarray:
-    """Qué candidatos de ``initial`` son semillas (D-057).
+def _semillas_initial(labels, cand, ok, mov, radio) -> tuple[np.ndarray, np.ndarray]:
+    """Qué candidatos de ``initial`` son semillas y cuáles quedan de respaldo (D-057).
 
     ``labels``: componente conexa de cada POI (``component_labels``); ``cand``: índices de los candidatos;
     ``ok``: convergidos con ZNCC ≥ ``zncc_min``; ``mov``: ‖Δ(u, v)‖ entre el valor convergido y el de
     ``initial`` (NaN si no convergió). Se acepta un candidato si ``ok`` y ``mov ≤ radio``. Si en una componente
     los aceptados son menos de la mitad de sus candidatos, se descartan todos los de esa componente (y
     ``auto_seeds`` le busca semilla): con saltos de más del radio entre estados, los pocos que convergen pueden
-    ser convergencias falsas.
+    ser convergencias falsas. Devuelve ``(semillas, respaldo)``: el respaldo son los aceptados de las
+    componentes descartadas, que se usan si ``auto_seeds`` tampoco encuentra semilla en su componente.
     """
     lab = np.asarray(labels)[np.asarray(cand)]
     with np.errstate(invalid="ignore"):
@@ -159,7 +160,8 @@ def _semillas_initial(labels, cand, ok, mov, radio) -> np.ndarray:
     n = int(lab.max(initial=0)) + 1
     n_cand = np.bincount(lab, minlength=n)
     n_acc = np.bincount(lab, weights=acc, minlength=n)
-    return acc & (2 * n_acc[lab] >= n_cand[lab])
+    mayoria = 2 * n_acc[lab] >= n_cand[lab]
+    return acc & mayoria, acc & ~mayoria
 
 
 def _icgn_many(ref, cur, x, y, p0, subset, order, degree, tol, max_iter):
@@ -197,7 +199,8 @@ def correlate(
     anterior de una serie, misma rejilla y orden), el IC-GN parte de su ``p`` en los POI que convergieron y los
     aceptados hacen de semillas: los que convergen a no más del radio de D-045 de su valor anterior, y solo en
     las componentes donde son al menos la mitad de los candidatos (D-057); las demás componentes reciben
-    semillas automáticas. La referencia no cambia. Ver ``docs/api.md`` §2.6.
+    semillas automáticas y, si no se encuentra ninguna, vuelven a las de ``initial`` que cumplen el radio. La
+    referencia no cambia. Ver ``docs/api.md`` §2.6.
     """
     ref = _image(ref, "ref")
     cur = _image(cur, "cur")
@@ -222,6 +225,8 @@ def correlate(
 
     seed_idx = np.zeros(0, dtype=np.int64)
     seed_p0 = np.zeros((0, 6 * order))
+    labels = component_labels(grid)
+    resp_idx, resp_p0 = seed_idx, seed_p0
     if initial is not None:
         if not isinstance(initial, Dic2DResult):
             raise TypeError("initial debe ser un Dic2DResult (el resultado del estado anterior)")
@@ -243,8 +248,9 @@ def correlate(
             )
             ok = (st == 0) & (1.0 - z / 2.0 >= zncc_min)
             mov = np.hypot(p[:, 0] - p_ini[:, 0], p[:, 1] - p_ini[:, 1])
-            ok = _semillas_initial(component_labels(grid), cand, ok, mov, _radio_convergencia(subset, order))
+            ok, resp = _semillas_initial(labels, cand, ok, mov, _radio_convergencia(subset, order))
             seed_idx, seed_p0 = cand[ok], p_ini[ok]
+            resp_idx, resp_p0 = cand[resp], p_ini[resp]
 
     user = None
     if seeds is not None:
@@ -273,6 +279,9 @@ def correlate(
     )
     seed_idx = np.concatenate([seed_idx, auto])
     seed_p0 = np.concatenate([seed_p0, auto_p0])
+    sin_semilla = ~np.isin(labels[resp_idx], labels[seed_idx])  # respaldo de initial (D-057)
+    seed_idx = np.concatenate([seed_idx, resp_idx[sin_semilla]])
+    seed_p0 = np.concatenate([seed_p0, resp_p0[sin_semilla]])
 
     res = propagate(ref, cur, grid, seed_idx, seed_p0, zncc_min=zncc_min, tol=tol, max_iter=max_iter, **kw)
     parameters = {
