@@ -14,19 +14,26 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 
-## 2. Siguiente tarea: T-19 (ruido estático y sesgo subpíxel, E-1 y E-2)
+## 2. Siguiente tarea: T-20 (ruido de deformación y deformaciones conocidas, E-3 a E-5)
 
-- Especificación en `plan_etapa2.md` §6, bloque F, y en el Anexo B (E-1 y E-2); cubre C-4 (R-U1 y R-U3 en
-  sintéticas).
-- `validacion/ruido_sesgo.py` (nuevo); `docs/validacion_etapa2.md` §4 (§4.1 ya es de T-29); `docs/decisiones.md`.
-  Línea base en `validacion/linea_base_etapa2.json` (sí va a git).
-- Configuración de referencia: subset 25, paso 8, interpolante por defecto, speckle de 4 px, cámara por defecto.
-  Matriz de interpolantes, órdenes, subsets y motas como información.
-- Aceptación: C-4 con la regla de DE-6. Interpolante y subset por defecto en una D-NNN (la siguiente libre es
-  D-053). Si R-U1 o R-U3 no se cumplen, avisar antes de seguir. Si σ_u > 0,011 px, avisar del riesgo para C-5
-  (A-7).
-- El generador ya está medido (T-29): su error es ≤ 1,5e-6 px con `supersample` 5, así que no hace falta
-  cambiarlo. Tiempos: 512 px ≈ 1,2 s por imagen.
+- Especificación en `plan_etapa2.md` §6, bloque F, y en el Anexo B (E-3, E-4 y E-5); cubre C-5:
+  - ruido de deformación por ajuste de plano ≤ 200 µε con VSG 73 px (25/8/7 × 7) y ≤ 500 µε con VSG 37 px
+    (21/4/5 × 5);
+  - sesgo del gradiente ≤ 100 µε con deformación homogénea de hasta 5 % y rotación de hasta 10° (D-035).
+- `validacion/deformacion.py` (nuevo); `docs/validacion_etapa2.md` §5. Las métricas van también a
+  `validacion/linea_base_etapa2.json` (claves nuevas; `ruido_sesgo.escribir_linea_base` conserva las demás).
+- Piezas listas:
+  - `dic2d/strain.py` (`plane_fit_gradient_ref`, D-051);
+  - `synthetic.Quadratic` (D-048);
+  - pares de E-1 (mismas semillas, 2019, en `ruido_sesgo.py`).
+- Datos de T-19 y T-29:
+  - σ_u = 0,005 px, así que no hay aviso A-7;
+  - con la afín de 5 % y 10°, `p[2:6]` tiene un sesgo de hasta 15 µε, mientras que el ajuste de plano se queda en
+    ≤ 0,9 µε;
+  - el orden 2 duplica la σ del desplazamiento.
+- Información que pide la tarea:
+  - convergencia con estiramientos de 10 % y 20 % y una afín anisótropa de 10 %;
+  - el sesgo del orden 1 ante un campo cuadrático.
 - También dependen solo de T-15: T-21 y T-25.
 
 ## 3. Estado del código relevante
@@ -58,14 +65,14 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 631 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 125 s);
+  - 645 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 134 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
   - CI vista en el navegador integrado: runs #14 a #31 en verde (OpenCV se instala en Linux y Windows); el #31
     (T-18) da 600 pasados, 19 omitidos (datos) y 1 deseleccionado por job, con ≈ 3 min de tests en Windows.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-18 y T-29)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-19 y T-29)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.

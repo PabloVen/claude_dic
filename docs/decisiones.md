@@ -77,9 +77,10 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-047 | Rejilla, propagación y semillas automáticas: detalles de A.6 (T-12) | 2 | Vigente (`max_tries` provisional; completa A.6, A.7 y D-038) |
 | D-048 | Deformación cuadrática, `max_stretch(domain)` y `SpecklePattern.from_dict` (T-13) | 2 | Vigente (completa D-032 y D-034) |
 | D-049 | Formato 0.2: resultados 2D, patrón, huella y atomicidad (T-14) | 2 | Vigente (completa D-034) |
-| D-050 | API `dic2d.correlate`: semillas, series con `initial`, `parameters` y criterio de error (T-15) | 2 | Vigente (valores por defecto revisables en T-19) |
+| D-050 | API `dic2d.correlate`: semillas, series con `initial`, `parameters` y criterio de error (T-15) | 2 | Vigente (valores por defecto confirmados por D-053) |
 | D-051 | Gradiente por ajuste de plano: ventana centrada, `NaN` por estado y bordes, VSG en el resultado (T-16) | 2 | Vigente |
 | D-052 | MIG con diferencias centrales y umbral provisional de R-S5 (T-17, E-9) | 2 | Vigente; umbral provisional hasta T-26 |
+| D-053 | Interpolante y subset por defecto: B-spline cúbica y 25 px, confirmados por E-1 y E-2 (T-19) | 2 | Vigente |
 
 ---
 
@@ -759,6 +760,39 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Justificación:** E-9 (`validacion_etapa2.md` §12). 324 pares sintéticos de 256 × 256 px; en los 54 conformes, `k` = 0,070 de mediana y 0,063–0,077 de banda P5–P95 (1,1–1,4 veces `k₀ = √2/25`), sin depender del ruido ni del contraste. En el DIC Challenge, seis de los siete pares estáticos (Sample3, Sample7 y Star2, 4, 5 y 6) caen en la banda y Sample6 queda por debajo (lado conservador). La Sample16 experimental no tiene par estático: su σ_u crece con el desplazamiento (error sistemático), así que en imágenes reales el MIG predice solo la parte aleatoria.
 - **Pendiente:** T-26 (imágenes reales de una DMK) fija el umbral definitivo y mide σ_ruido de la cámara real; otros subsets (`k ∝ 1/N` según el artículo) en T-19.
 - **Verificación:** `src/tests/test_quality.py` y `src/tests/test_mig_umbral.py` (35 tests); errores introducidos a propósito en `plan_etapa2.md` §10.
+
+---
+
+## D-053 · Interpolante y subset por defecto: B-spline cúbica y 25 px, confirmados por E-1 y E-2 (T-19)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** T-19 pide fijar con datos:
+  - el interpolante por defecto: el más barato que cumple R-U3 con motas de 3 a 5 px;
+  - el subset por defecto: el de la Etapa 0, 25 px, salvo que los datos aconsejen otro.
+
+  `correlate` ya usaba `degree=3` y `subset=25` (D-050, «revisables en T-19»).
+- **Decisión:** se mantienen la **B-spline cúbica** (`degree=3`) y el **subset de 25 px**, junto con el paso de
+  8 px y el orden 1. No cambia la API.
+- **Justificación** (`validacion_etapa2.md` §4.2 y §4.3; regla de D-035):
+  - **E-1** (20 pares de 512 px): σ̂ + 2u = 0,0051 px (R-U1: 0,02; objetivo: 0,01).
+  - **E-2** (10 patrones de 512 px, x e y, con ruido y sin él): máx. |b̂| + 2u = 0,00069 px (R-U3: 0,01; objetivo:
+    0,005).
+  - **La cúbica cumple R-U3 con motas de 3, 4 y 5 px:**
+    - sin ruido, 0,00096, 0,00040 y 0,00019 px;
+    - con ruido, ≤ 0,0014 px con cualquier subset de 15 a 41 px.
+  - **La quíntica** baja el sesgo de interpolación de 7 a 10 veces sin ruido, pero con ruido no mejora el total
+    salvo con motas de 3 px. Cuesta ≈ 1,4 veces más por POI (T-05, E-12 en T-27).
+  - **El subset de 25 px** cumple con margen. Uno mayor baja el ruido (≈ 1/N) a costa de resolución espacial
+    (T-21). Uno menor o el orden 2 lo suben: con subset 15 y motas de 5 px la σ llega a 0,04 px.
+- **Alternativas descartadas:**
+  - la quíntica por defecto: más cara, sin beneficio con ruido realista;
+  - el subset de 21 px: σ de 0,0062 px frente a 0,0050, sin necesidad de más resolución en esta etapa.
+- **Límites:**
+  - sintéticas con el ruido orientativo de la cámara por defecto (A-4, P-9);
+  - con imágenes reales (T-26) se revisa si el ruido real es mucho mayor;
+  - la resolución espacial frente al subset es de T-21.
+- **Verificación:** `validacion/ruido_sesgo.py` y `src/tests/test_ruido_sesgo.py` (14 tests); línea base en
+  `validacion/linea_base_etapa2.json`.
 
 ---
 

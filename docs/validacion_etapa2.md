@@ -411,6 +411,103 @@ por POI y de las derivadas son frente a la misma referencia. Iteraciones de los 
   - si hace falta, se renderiza por bandas (cambio en `render.py`, con su test) o en el PC de producción.
   - Las campañas de E-1 a E-6 usan 256–512 px: ≈ 0,3–1,2 s por imagen, sin problema.
 
+### 4.2 Ruido estático (T-19, E-1, R-U1)
+
+**Método** (`validacion/ruido_sesgo.py`, 11-12-2026, commit `fc401ea` sin cambios locales, 8 procesos; la campaña
+entera tardó 1038 s; salida en `salida/e1e2/`):
+- 20 pares estáticos de 512 × 512 px, con patrón y ruido distintos en cada par.
+- Cada par sale de una irradiancia y dos `digitize` con ruido independiente.
+- Configuración de referencia: `correlate` por defecto (subset 25, paso 8, orden 1, cúbica), speckle de 4 px y
+  cámara por defecto.
+- σ espacial de `u` y de `v` sobre los 3481 POI de cada par.
+- Regla de D-035: `σ̂` = media cuadrática de las 20 σ; `u(σ̂)` = su desviación típica (ddof = 1)/√20;
+  criterio `σ̂ + 2u ≤ 0,02 px`.
+
+| Variante | σ̂_u (px) | σ̂_v (px) | u(σ̂) | σ̂ + 2u (máx.) | Media de `u`, `v` (px) | `sigma_formal`/σ | POI válidos |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| **Referencia** | **0,00503** | **0,00500** | 3,1e-5 | **0,0051** | −7,6e-5, +3,9e-5 | 1,00 | 100 % |
+| Ruido ×0,5 (pozo de 40 000 e⁻) | 0,00251 | 0,00247 | 1,4e-5 | 0,0025 | −1,6e-5, +5,5e-5 | 1,01 | 100 % |
+| Ruido ×2 (pozo de 2500 e⁻) | 0,01023 | 0,01019 | 4,6e-5 | 0,0103 | +3,1e-6, +6,9e-5 | 0,96 | 100 % |
+| Motas de 3 px | 0,00397 | 0,00397 | 2,2e-5 | 0,0040 | −5,0e-5, +4,7e-5 | 0,99 | 100 % |
+| Motas de 5 px | 0,00640 | 0,00643 | 4,4e-5 | 0,0065 | +3,5e-5, −2,1e-5 | 0,97 | 100 % |
+| Subset 21 | 0,00621 | 0,00616 | 3,6e-5 | 0,0063 | −3,4e-5, +4,5e-5 | 0,99 | 96,9 % |
+| Subset 31 | 0,00393 | 0,00394 | 3,8e-5 | 0,0040 | −6,3e-5, +1,2e-5 | 1,00 | 100 % |
+| Subset 41 | 0,00292 | 0,00291 | 3,6e-5 | 0,0030 | −5,7e-5, +2,7e-5 | 1,01 | 100 % |
+
+- **R-U1 se cumple:** 0,0051 px frente a 0,02, y también frente al objetivo de 0,01 px.
+- **Sin aviso A-7:** σ_u = 0,005 px < 0,011.
+- **Escalado del ruido:** σ escala casi exactamente con el ruido de cámara (×0,50 y ×2,03).
+- **Escalado con el subset:** σ escala como ≈ 1/N (21 → 41 px: 0,0062 → 0,0029; `1/N` predice 0,0032), como
+  `k ∝ 1/N` en D-052.
+- **`sigma_formal`:** en media coincide con la σ espacial (0,96–1,01), así que sirve como estimación del ruido
+  por POI en imágenes estáticas.
+- **Media de cada par:** ≤ 8e-5 px, sin sesgo detectable.
+- **POI no válidos con subset 21:** el 3,1 % tiene estado 3 (fuera del margen).
+  - Son POI del borde de la rejilla: con subset 21 el primero cae en `x = 16`, justo en el margen de 6 px de
+    D-041.
+  - Un desplazamiento subpíxel debido al ruido los saca.
+  - Con los demás subsets la rejilla anclada deja holgura. No afecta a la σ ni a la configuración de referencia.
+  - Si molesta, la rejilla podría exigir un margen de medio paso más; no se cambia aquí.
+
+### 4.3 Sesgo subpíxel (T-19, E-2, R-U3)
+
+**Método:**
+- 10 patrones de 512 × 512 px, con la configuración de referencia.
+- Traslaciones `(s, 0)` y `(0, s)` con `s = 0…1` px en pasos de 0,05.
+- Con ruido (independiente en cada imagen) y sin él (`digitize(noise=False)`: imagen cuantizada a 12 bit).
+- Por realización, el sesgo es la media sobre los POI de la componente que se mueve menos `s`, y también la
+  media de la cruzada.
+- Regla de D-035: `|b̂| + 2·u(b̂) ≤ 0,01 px` en cada `s`, con `u(b̂)` de la dispersión entre los 10 patrones.
+
+| Caso | máx_s(\|b̂\| + 2u), móvil | máx_s \|b̂\| | máx_s(\|b̂\| + 2u), cruzada | σ espacial | POI válidos |
+| --- | --- | --- | --- | --- | --- |
+| `(s, 0)` con ruido | 0,00058 | 0,00041 | 0,00036 | 0,0050–0,0051 | 100 % |
+| `(0, s)` con ruido | **0,00069** | 0,00051 | 0,00029 | 0,0050–0,0051 | 100 % |
+| `(s, 0)` sin ruido | 0,00040 | 0,00039 | 5,5e-6 | 1e-4 | 100 % |
+| `(0, s)` sin ruido | 0,00040 | 0,00039 | 5,1e-6 | 1e-4 | 100 % |
+
+- **R-U3 se cumple:** 0,00069 px frente a 0,01, y también frente al objetivo de 0,005 px.
+- **La curva sin ruido** es la del sesgo de interpolación de la cúbica:
+  - cero en 0, 0,5 y 1;
+  - +3,9e-4 px en `s ≈ 0,25` y −3,9e-4 px en `s ≈ 0,75`;
+  - igual en x y en y.
+- **Con ruido** sigue la misma curva, con una u(b̂) de ≈ 1e-4 px. La σ no depende de `s`.
+
+**Matriz de información** (256 px, solo `(s, 0)`, 10 patrones; máximo sobre `s` de `|b̂| + 2u`):
+
+| Mota | Cúbica, orden 1 (subsets 15–41) | Quíntica, orden 1 | Cúbica, orden 2 | Quíntica, orden 2 | Sin ruido: cúbica / quíntica (orden 1, subset 25) |
+| --- | --- | --- | --- | --- | --- |
+| 3 px | 0,0013–0,0014 | 0,0006–0,0007 | 0,0013–0,0015 | 0,0007 | 0,00096 / 0,00014 |
+| 4 px | 0,0009–0,0010 | 0,0008–0,0010 | 0,0009–0,0014 | 0,0009–0,0015 | 0,00040 / 0,00004 |
+| 5 px | 0,0010–0,0012 | 0,0010–0,0014 | 0,0011–0,0019 | 0,0010–0,0021 | 0,00019 / 0,00002 |
+
+- **Las 66 configuraciones cumplen R-U3:** el máximo es 0,0021 px (quíntica, orden 2, subset 15, motas de 5 px).
+- **Por qué no ayuda la quíntica con ruido:** solo reduce el sesgo de interpolación (×7 a ×10 sin ruido). Con
+  ruido, `u(b̂)` domina y no hay diferencia práctica salvo con motas de 3 px.
+- **El ruido sí depende de la configuración** (información para T-20 y T-21). La σ por imagen pasa de 0,02 px en
+  7 casos:
+  - subset 15 con motas de 5 px (los dos interpolantes y los dos órdenes): hasta 0,043 px;
+  - subset 15 con orden 2 y motas de 4 px;
+  - subset 21 con orden 2 (cúbica) y motas de 5 px.
+  - El orden 2 duplica la σ frente al orden 1 con el mismo subset.
+- **Elección (D-053):**
+  - la cúbica es el interpolante más barato que cumple R-U3 con motas de 3, 4 y 5 px, con ruido y sin él;
+  - el subset 25 cumple R-U1 y R-U3 y queda por defecto.
+  - Los valores por defecto de `correlate` no cambian.
+
+**Línea base de R-T3:** `validacion/linea_base_etapa2.json` (en git) guarda las métricas de E-1 y E-2 de la
+configuración de referencia, con las semillas (2019), los parámetros y el commit (`fc401ea`). La etapa 7 repite las
+campañas con `python validacion/ruido_sesgo.py --linea-base` y compara.
+
+**Conclusión: C-4 se cumple** en sintéticas con la configuración de referencia:
+- ruido 0,0051 px ≤ 0,02;
+- sesgo 0,00069 px ≤ 0,01;
+- 100 % de POI válidos;
+- también frente a los objetivos de 0,01 y 0,005 px.
+
+Las sintéticas usan un ruido de cámara orientativo (A-4, P-9). La verificación con imágenes reales es la de T-26 y la
+de las etapas 4 y 10.
+
 ## 5. Ruido de deformación y deformaciones conocidas (T-20; E-3 a E-5)
 
 Pendiente.
