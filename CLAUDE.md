@@ -17,7 +17,7 @@ src/richelieu_dic/        paquete Python: core.py (+ referencias _ref), dic2d/ (
 src/tests/                pytest (dentro de src/, junto al paquete; no se empaqueta)
 examples/                 generar_serie_traccion.py
 validacion/               datos.py (lector y verdad del DIC Challenge), inventario_datasets.json, tiempos_bspline.py
-                          error_interpolacion.py (E-11), convergencia.py (E-10), movimiento_rigido.py (E-13)
+                          error_interpolacion.py (E-11), convergencia.py (E-10), movimiento_rigido.py (E-13),
                           mig_umbral.py (E-9), error_generador.py (E-14), ruido_sesgo.py (E-1, E-2)
                           y linea_base_etapa2.json (línea base de R-T3);
                           después, las campañas de la etapa 2 (salidas en salida/)
