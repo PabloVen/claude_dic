@@ -19,7 +19,7 @@ Tareas hechas: T-01 a T-22 y T-29. Pendientes de la etapa 2: T-23 a T-28 (orden 
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
 | Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §11 E-13, §12 E-9) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-056. **Siguiente libre: D-057** |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-057. **Siguiente libre: D-058** |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 | Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-7, con semilla (las sintéticas) y commit |
@@ -47,7 +47,7 @@ Tareas hechas: T-01 a T-22 y T-29. Pendientes de la etapa 2: T-23 a T-28 (orden 
   - `challenge_1.py` es el modelo más reciente con datos: tareas por imagen, `limpio` para JSON estricto, tests sin
     datos con arrays sintéticos y tests `data` con `--rapido`.
   - Las Star miden 501 × 2000 o 501 × 4000 px: con paso 8, ≈ 15 000–31 000 POI por imagen, unos 5–10 s.
-  - `correlate` con `initial` falla si hay saltos de más de 4,5 px entre estados (§7.6 de `validacion_etapa2.md`).
+  - `correlate` con `initial` se corrigió en D-057 (semillas del resultado anterior con radio, mayoría y respaldo).
     No afecta a las Star, que son pares sueltos.
 - T-25 depende solo de T-15; T-24 depende de T-22 y T-23.
 
@@ -93,11 +93,11 @@ Tareas hechas: T-01 a T-22 y T-29. Pendientes de la etapa 2: T-23 a T-28 (orden 
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 710 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 166 s);
+  - 726 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 170 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
-  - CI vista en el navegador integrado: runs #14 a #44 en verde (OpenCV se instala en Linux y Windows); el #44
-    (T-22) da 686 pasados, 23 omitidos (datos) y 1 deseleccionado por job (los 10 avisos son de `fork` en las
+  - CI vista en el navegador integrado: runs #14 a #47 en verde (OpenCV se instala en Linux y Windows); el #47
+    (D-057) da 702 pasados, 23 omitidos (datos) y 1 deseleccionado por job (los 10 avisos son de `fork` en las
     campañas con procesos, ya existían).
   - El navegador integrado puede perder la sesión de GitHub (el repositorio privado da 404): pedir al usuario que
     inicie sesión en el panel.

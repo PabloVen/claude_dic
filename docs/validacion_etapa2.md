@@ -843,7 +843,7 @@ Sin verdad (la fracción válida es sobre todos los POI):
 | Sample11 | 9 | 95 % → 63 % | ídem, sin llegar a fallar |
 | Sample11b | 5 | 100 % | |
 | Sample12 | 11 | 94 % → 91 % | mapas y cortes en `salida/e7/Sample12_referencia*` |
-| Sample13 | 51 | 53 % → 0 % | en serie; ver §7.6 |
+| Sample13 | 51 | 53 % → 0 % | en serie; con D-057 (commit `9514880`), 0 % desde la imagen 27; ver §7.6 |
 | Sample17 | 5 | 100 % → 98,5 % | fuera del plano; los POI de los bordes salen de la imagen |
 
 - **«Sin intervención manual» (C-7):**
@@ -876,25 +876,50 @@ Sin verdad (la fracción válida es sobre todos los POI):
 - **Sample4:** mejora con el subset, como en el artículo, que usó un subset grande.
 - Es lo esperado con MIG/σ < 1: R-S5 rechaza estos patrones.
 
-### 7.6 Muestra 13 en serie: fallo de `correlate` con `initial` (hallazgo)
+### 7.6 Muestra 13 en serie: `correlate` con `initial` (hallazgo, corregido en D-057)
 
+**Hallazgo** (campaña con el commit `881306e`):
 - **Sin `initial`:** cada imagen correlada contra la referencia da ≈ 53 % de válidos, que es la parte de la imagen
-  con patrón (cálculo aparte, imágenes 0 a 5).
+  con patrón. A partir de la imagen 14 baja y llega a 0 % en la 19.
 - **El movimiento entre imágenes:** la mediana del desplazamiento salta 10–20 px entre imágenes consecutivas (de
   (−24; 8) a (−14; −9) px, y después hasta v = +26 px). Es más que el radio de convergencia del IC-GN, 4,5 px
   (D-045).
-- **Qué hace la serie:** con `initial` = resultado anterior, `correlate` comprueba los POI del resultado anterior y
-  acepta como semillas los que convergen.
-  - De 11 267, solo 1 converge con ZNCC ≥ 0,8; los demás agotan `max_iter`.
-  - Como esa componente ya tiene semilla, no busca semillas automáticas.
-  - La propagación muere en sus cuatro vecinos y la imagen queda con 0 % de válidos.
-- **Imagen siguiente:** sin candidatos, vuelve a las semillas automáticas y se recupera (imagen 3: 52 %).
-- **Final de la serie:** la referencia es fija, de modo que desde la imagen 27 la deformación acumulada (la
-  soldadura) deja la serie sin POI válidos. La correlación incremental es de la etapa 6.
-- **Conclusión:** es un defecto de robustez de `correlate` con `initial` (D-050), no de C-7.
-  - Una semilla aceptada no debería impedir las automáticas cuando casi todos los candidatos fallan.
-  - Corregirlo cambia el comportamiento de la API: queda como punto abierto.
+- **Qué hacía la serie con D-050:** con `initial` = resultado anterior, `correlate` comprobaba los POI del
+  resultado anterior y aceptaba como semillas los que convergían.
+  - En la imagen 1, de 11 267, solo uno convergió con ZNCC ≥ 0,8, y era falso: (−12,4; 4,1) px con ZNCC 0,959,
+    cuando el valor es (−14,4; −9,4) con 0,998.
+  - Como esa componente ya tenía semilla, no se buscaban semillas automáticas. La propagación moría en sus cuatro
+    vecinos y la imagen quedaba con 0 % (imágenes 1 y 2).
+  - En otras imágenes quedaban 2–10 POI falsos con estado 0. Tenían ZNCC 0,82–0,95 y estaban a 2,6–7,4 px de sus
+    vecinos (0,4–1,0 px en el resto).
+
+**Corrección (D-057):**
+- Una semilla de `initial` debe converger a no más del radio de D-045 de su valor anterior.
+- Si en una componente las aceptadas son menos de la mitad de los candidatos, se buscan semillas automáticas.
+- Si estas fallan, vuelven las de `initial` que cumplen el radio.
+
+Campaña con el commit `9514880` (válidos sobre todos los POI):
+
+| Imágenes | D-050 | D-057 | Sin `initial` |
+| --- | --- | --- | --- |
+| 1 / 2 | 0 % / 0 % | 53,3 % / 52,8 % | 53,3 % / 52,8 % |
+| 3 a 13 | 52,3 → 37,8 % | igual | igual |
+| 14 / 15 / 16 | 33,4 / 28,8 / 21,0 % | 33,2 / 27,2 / 15,5 % | 33,2 / 27,2 / 15,5 % |
+| 17 a 20 | 15,8 → 7,0 % | 12,7 → 5,7 % | 9,5 → 0 % |
+| 21 a 26 | 4,4 → 1,5 % | 2,8 → 0,9 % (respaldo) | 0 % |
+| 27 a 50 | 0 % | 0 % | 0 % |
+
+- **Imágenes 1 a 16:** en el prototipo, con la misma regla, los POI válidos son los mismos que sin `initial`, con
+  Δ(u, v) ≤ 5,8e-4 px.
+- **Imágenes 14 a 16:** lo que se pierde frente a D-050 es una mezcla de POI falsos y de POI plausibles con ZNCC
+  ≈ 0,83 (en la zona de la soldadura). Ahí las semillas automáticas sí encuentran semilla en la componente, así
+  que el respaldo no actúa.
+- **Imágenes 17 a 26:** `initial` sigue la soldadura donde las semillas automáticas ya no pueden.
+- **Desde la imagen 27:** no queda nada con la referencia fija. La correlación incremental (actualizar la
+  referencia) es de la etapa 6.
 - **Mapas:** los de `salida/e7/Sample13_referencia*` son de la última imagen con algún POI válido.
+- **Tiempo:** la serie tarda 635 s, frente a 583 s con D-050, porque se buscan semillas automáticas en más
+  imágenes.
 
 ### 7.7 Muestras 14 y 15: cortes (para T-24)
 

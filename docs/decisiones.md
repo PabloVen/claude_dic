@@ -77,13 +77,14 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-047 | Rejilla, propagación y semillas automáticas: detalles de A.6 (T-12) | 2 | Vigente (`max_tries` provisional; completa A.6, A.7 y D-038) |
 | D-048 | Deformación cuadrática, `max_stretch(domain)` y `SpecklePattern.from_dict` (T-13) | 2 | Vigente (completa D-032 y D-034) |
 | D-049 | Formato 0.2: resultados 2D, patrón, huella y atomicidad (T-14) | 2 | Vigente (completa D-034) |
-| D-050 | API `dic2d.correlate`: semillas, series con `initial`, `parameters` y criterio de error (T-15) | 2 | Vigente (valores por defecto confirmados por D-053) |
+| D-050 | API `dic2d.correlate`: semillas, series con `initial`, `parameters` y criterio de error (T-15) | 2 | Vigente (valores por defecto confirmados por D-053; semillas de `initial` corregidas por D-057) |
 | D-051 | Gradiente por ajuste de plano: ventana centrada, `NaN` por estado y bordes, VSG en el resultado (T-16) | 2 | Vigente |
 | D-052 | MIG con diferencias centrales y umbral provisional de R-S5 (T-17, E-9) | 2 | Vigente; umbral provisional hasta T-26 |
 | D-053 | Interpolante y subset por defecto: B-spline cúbica y 25 px, confirmados por E-1 y E-2 (T-19) | 2 | Vigente |
 | D-054 | El criterio de ruido de deformación de C-5 usa el cizallamiento tensorial εxy, no el ingenieril γ (T-20) | 2 | Vigente |
 | D-055 | Resolución espacial con sinusoides: sin ruido, desplazamiento transversal y regla de D-035 sobre la razón (T-21, E-6) | 2 | Vigente |
 | D-056 | DIC Challenge 1.0 (C-7): ROI fija y método del artículo en la Sample16, regla de D-035 adaptada, muestras 2 y 4 como defecto propio (T-22, E-7) | 2 | Vigente |
+| D-057 | `correlate` con `initial`: radio de convergencia, mayoría por componente y respaldo (corrige D-050; hallazgo de T-22) | 2 | Vigente |
 
 ---
 
@@ -925,6 +926,68 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   Todas tienen el 100 % de POI válidos.
 - **Verificación:** `validacion/challenge_1.py` y `src/tests/test_challenge_1.py` (22 tests); resultados en
   `validacion_etapa2.md` §7.
+
+---
+
+## D-057 · `correlate` con `initial`: radio de convergencia, mayoría por componente y respaldo (corrige D-050)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** en la T-22 (E-7), la serie de la muestra 13 con `initial` = resultado anterior dejaba imágenes con
+  0 % de POI válidos (`validacion_etapa2.md` §7.6).
+  - Con saltos entre estados de más del radio de convergencia (4,5 px con subset 25 y orden 1, D-045), el IC-GN
+    desde el `p` anterior falla casi siempre, pero alguno converge en falso con ZNCC ≥ `zncc_min`. En la imagen 1,
+    1 de 11 267 convergió, en (−12,4; 4,1) px con ZNCC 0,959, cuando el valor es (−14,4; −9,4) con ZNCC 0,998.
+  - Con D-050 esa semilla bastaba para que su componente no recibiera semilla automática: la propagación moría en
+    sus vecinos.
+  - En otras imágenes quedaban POI falsos con estado 0: 2 a 10 por imagen, con ZNCC 0,82–0,95, a 0,5–19 px del
+    valor correcto y a 2,6–7,4 px de sus vecinos (0,4–1,0 px en el resto).
+  - Se reproduce en sintético: 192 px, patrón `rng = 12` y salto de 12 px dan 0,3 % de válidos con `initial`,
+    frente a 84,8 % sin él; con 6 px queda un POI falso a 8 px.
+- **Decisión** (solo con `initial`; firma, `parameters`, formato y núcleo C++ sin cambios):
+  1. **Radio:** un candidato (POI con estado 0 en `initial`) es semilla si el IC-GN converge con ZNCC ≥ `zncc_min`
+     **y** ‖Δ(u, v)‖ entre el valor convergido y el de `initial` es ≤ R(subset, orden). R es el radio de D-045
+     (3,5 / 4,0 / 4,5 / 5,0 px con orden 1 y 2,0 / 3,0 / 3,5 / 4,0 px con orden 2, para subsets de 15 / 21 / 25 /
+     31 px), interpolado en el subset y fijo fuera de ese rango. Más allá del radio, una convergencia es sospechosa
+     de falsa (D-045).
+  2. **Mayoría:** en cada componente conexa de la rejilla, si los aceptados son menos de la mitad de sus
+     candidatos, se descartan todos y `auto_seeds` busca semilla en esa componente.
+  3. **Respaldo** (decisión del usuario tras la campaña): si `auto_seeds` tampoco encuentra semilla en esa
+     componente, vuelven los aceptados por el radio.
+- **Justificación:**
+  - Prototipo en la serie de la muestra 13, frente a correlar cada imagen sin `initial`:
+
+    | Regla | Resultado |
+    | --- | --- |
+    | Solo el radio | Quedan POI falsos (imágenes 3, 5 y 6) |
+    | Solo la mayoría | Quedan POI falsos (imagen 9) |
+    | Radio y mayoría | Igual que sin `initial` en las 51 imágenes (mismos válidos, Δ ≤ 5,8e-4 px) |
+
+  - Con radio y mayoría, sin respaldo, se perdían POI correctos. En la soldadura, que se deforma mucho, las
+    semillas automáticas fallan y solo `initial` la seguía: en las imágenes 21 a 26 el código de D-050 tenía
+    1,5–4,4 % de válidos (ZNCC ≈ 0,83 y la misma coherencia con los vecinos que los demás POI), y esa regla daba
+    0 %.
+  - El respaldo los recupera en parte (2,8–0,9 %) sin traer de vuelta ningún POI falso de las imágenes 1 a 16:
+    allí hay semilla automática.
+  - **Riesgo aceptado:** una semilla falsa solo puede volver si las automáticas también fallan en su componente.
+    Ese caso nunca es peor que con D-050.
+- **Efecto en la muestra 13** (válidos sobre todos los POI; campaña E-7 con el commit `9514880`):
+
+  | Imágenes | D-050 | D-057 |
+  | --- | --- | --- |
+  | 1 y 2 | 0 % | 53 % |
+  | 3 a 13 | igual | igual |
+  | 14 a 26 | 33 → 1,5 % | 33 → 0,9 % |
+  | 27 a 50 | 0 % | 0 % |
+
+  - Sin `initial` (cada imagen frente a la referencia) hay 0 % desde la imagen 19. Desde la 21, la referencia fija
+    ya no sirve; eso es de la etapa 6 (correlación incremental).
+  - El resto del Challenge 1.0 no cambia, ni C-7. La campaña tarda 638 s en lugar de 586.
+- **Verificación:**
+  - `src/tests/test_dic2d_api.py`: 16 tests nuevos (tabla de radios, selección con arrays construidos, saltos
+    sintéticos de 6 y 12 px y respaldo sin semillas automáticas). Todos fallan, o fallarían, con D-050.
+  - Errores a propósito, todos detectados: sin radio, sin mayoría, umbral al revés, mitad exacta excluida, sin
+    respaldo y respaldo siempre.
+  - Campaña E-7 completa (`validacion_etapa2.md` §7.6).
 
 ---
 
