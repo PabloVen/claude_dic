@@ -82,6 +82,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-052 | MIG con diferencias centrales y umbral provisional de R-S5 (T-17, E-9) | 2 | Vigente; umbral provisional hasta T-26 |
 | D-053 | Interpolante y subset por defecto: B-spline cúbica y 25 px, confirmados por E-1 y E-2 (T-19) | 2 | Vigente |
 | D-054 | El criterio de ruido de deformación de C-5 usa el cizallamiento tensorial εxy, no el ingenieril γ (T-20) | 2 | Vigente |
+| D-055 | Resolución espacial con sinusoides: sin ruido, desplazamiento transversal y regla de D-035 sobre la razón (T-21, E-6) | 2 | Vigente |
 
 ---
 
@@ -815,6 +816,45 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Límites:** si un usuario o un informe compara con otro código que publique γ, hay que convertir (factor 2).
 - **Verificación:** `validacion/deformacion.py` (`componentes`, `resumen_e3`) y `src/tests/test_deformacion.py`
   (un test comprueba que el criterio usa εxy y no γ).
+
+---
+
+## D-055 · Cómo se mide y se juzga la resolución espacial con sinusoides (E-6, T-21)
+
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente · **Decidida por:** el usuario, al aprobar el plan
+  de T-21 (criterios escritos antes del código).
+- **Contexto:** C-8 pide que la razón de amplitudes medida con sinusoides coincida con la proyección teórica
+  (±0,03 para λ ≥ 1,5·L, provisional), pero no fija las imágenes, la dirección del desplazamiento, cómo se mide la
+  amplitud ni cómo entra la incertidumbre.
+- **Decisión:**
+  - imágenes **sin ruido** (`digitize(noise=False)`), porque A.10 formula la teoría «con imagen sin ruido»; el ruido
+    solo añade dispersión y se informa aparte con la configuración de referencia;
+  - desplazamiento **transversal** `Sinusoidal(component="y", along="x")`, como la estrella del DIC Challenge 2.0,
+    para que T-23 sea comparable; el longitudinal se informa;
+  - la teoría es la proyección por mínimos cuadrados, con pesos uniformes, de `cos(2π ξ/λ)` sobre la base de la
+    forma en los N × N píxeles del subset (coeficiente constante); con orden 1, `sin(πN/λ)/(N·sin(π/λ))`;
+  - la amplitud medida es el coeficiente `a` del ajuste de `v` en los POI válidos a
+    `a·sin(ωx+φ) + b·cos(ωx+φ) + c`, con ω y φ conocidos; `b` (desfase) se informa;
+  - la regla de D-035 se aplica a `r − r_teo`: `|r̂ − r_teo| + 2·u(r̂) ≤ 0,03` en cada (subset, orden, λ) con
+    λ ≥ 1,5·L, con `u` de la dispersión entre 10 patrones independientes, y ≥ 99 % de los POI **observables**
+    válidos: aquellos cuyo subset deformado (con el desplazamiento verdadero) queda dentro del margen de D-041 con
+    0,1 px de holgura (`movimiento_rigido.observables(…, holgura=0.1)`), como en E-4 y E-13.
+- **Desviación del plan aprobado (aprobada por el usuario tras la primera campaña):** el plan decía «≥ 99 % de POI
+  válidos» sobre todos los POI. Con subset 21 y paso 4, la rejilla anclada deja la primera fila y la primera columna
+  de POI justo en el margen (holgura nula), y cualquier desplazamiento hacia el borde las saca (estado 3), incluso al
+  correlar una imagen consigo misma; daba 96 % de válidos y «no cumple» con |Δ| + 2u = 0,009. La holgura de 0,1 px
+  (el error con el que E-5 y E-13 cuentan un POI como válido) excluye también la columna con `u` verdadero nulo, que
+  sin holgura es observable pero falla por errores de 1e-4 px.
+- **Justificación:** separa el error del modelo (lo que C-8 quiere comprobar) del ruido, y usa la misma regla de
+  decisión que C-4 y C-5.
+- **Límites:**
+  - pesos uniformes: el IC-GN pondera en realidad con el gradiente de la imagen al cuadrado, y la igualdad con la
+    teoría es solo en promedio sobre patrones;
+  - sin comprobar con imágenes reales;
+  - la holgura nula de la rejilla en el margen sigue en `correlate` (punto abierto: cambiarla afecta a la API).
+- **Resultado:** C-8 (primera parte) cumplida en las 10 configuraciones, |Δ| + 2u ≤ 0,017.
+- **Verificación:** `validacion/resolucion.py` y `src/tests/test_resolucion.py` (30 tests); resultados en
+  `validacion_etapa2.md` §6.
 
 ---
 

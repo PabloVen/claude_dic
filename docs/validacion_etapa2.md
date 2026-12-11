@@ -615,7 +615,130 @@ reales es de T-26 y de las etapas 4 y 10.
 
 ## 6. Resolución espacial con sinusoides (T-21, E-6)
 
-Pendiente.
+Script: `validacion/resolucion.py`; tests: `src/tests/test_resolucion.py` (30). Campaña completa con el commit
+`caa237b` sin cambios, 8 procesos, 408 s. Resultados en `salida/e6/resultados.json` (fuera de git). Decisión: D-055.
+
+### 6.1 Método
+
+- **Teoría (Anexo A.10):** proyección por mínimos cuadrados, con pesos uniformes, de `cos(2π ξ/λ)` sobre la base de
+  la función de forma en los N × N píxeles del subset; la razón teórica es el coeficiente constante (valor en el
+  centro). Con orden 1 es la media de la ventana, `sin(πN/λ)/(N·sin(π/λ))`; con orden 2, el filtro de
+  Savitzky-Golay cuadrático (los dos comprobados en los tests a 1e-12).
+- **Imágenes:** sin ruido (`digitize(noise=False)`, cuantizadas a 12 bit), cámara por defecto, speckle de 4 px,
+  512 × 160 px (ancho × alto), 10 patrones independientes (semillas `[2019, 6, 60, i]`), fase aleatoria por patrón.
+- **Campo:** `Sinusoidal(amplitude=0.1, component="y", along="x")`: desplazamiento transversal que varía en x, como la
+  estrella del DIC Challenge 2.0.
+- **Barrido:** subsets 15, 21, 25, 31 y 41; órdenes 1 y 2; λ = 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100 y 150 px;
+  `correlate` con paso 4 (sin alias con ningún λ) y los demás valores por defecto.
+- **Medida:** ajuste de `v` en los POI con estado 0 a `a·sin(ωx+φ) + b·cos(ωx+φ) + c`; razón = `a/0,1`; desfase =
+  `b/0,1`.
+- **Criterio (D-055):** para λ ≥ 1,5·L, `|r̂ − r_teo| + 2·u(r̂) ≤ 0,03`, con `u` entre los 10 patrones (D-035), y
+  ≥ 99 % de los POI observables válidos (el subset deformado queda dentro del margen de D-041 con 0,1 px de holgura,
+  como en E-4 y E-13).
+- **Información:** con ruido de cámara y con desplazamiento longitudinal (`component="x"`), en la configuración de
+  referencia (subset 25, órdenes 1 y 2); ℓ₁₀% teórico (λ con razón 0,9).
+
+### 6.2 Curvas de transferencia
+
+Razón medida (teórica) en la media de los 10 patrones. ✓: caso con criterio (λ ≥ 1,5·L), cumplido; sin marca:
+λ < 1,5·L, informativo.
+
+**Orden 1**
+
+| λ (px) | L = 15 | L = 21 | L = 25 | L = 31 | L = 41 |
+| --- | --- | --- | --- | --- | --- |
+| 10 | −0,165 (−0,216) | +0,049 (+0,048) | +0,116 (+0,129) | −0,032 (−0,032) | +0,024 (+0,024) |
+| 12 | −0,136 (−0,182) | −0,110 (−0,130) | +0,040 (+0,040) | +0,111 (+0,120) | −0,086 (−0,091) |
+| 15 | +0,032 (+0,000) | −0,190 (−0,218) | −0,150 (−0,167) | +0,032 (+0,032) | +0,082 (+0,087) |
+| 20 | +0,320 (+0,301) | −0,025 (−0,048) | −0,161 (−0,181) | −0,192 (−0,204) | +0,023 (+0,024) |
+| 25 | +0,519 (+0,506) ✓ | +0,200 (+0,183) | +0,017 (+0,000) | −0,163 (−0,176) | −0,171 (−0,176) |
+| 30 | +0,644 (+0,638) ✓ | +0,378 (+0,369) | +0,202 (+0,191) | −0,021 (−0,032) | −0,204 (−0,213) |
+| 40 | +0,790 (+0,785) ✓ | +0,612 (+0,605) ✓ | +0,479 (+0,471) ✓ | +0,275 (+0,267) | −0,017 (−0,024) |
+| 50 | +0,863 (+0,859) ✓ | +0,740 (+0,735) ✓ | +0,642 (+0,637) ✓ | +0,482 (+0,478) ✓ | +0,212 (+0,208) |
+| 60 | +0,905 (+0,901) ✓ | +0,815 (+0,811) ✓ | +0,743 (+0,738) ✓ | +0,620 (+0,616) ✓ | +0,396 (+0,391) |
+| 75 | +0,939 (+0,936) ✓ | +0,880 (+0,876) ✓ | +0,832 (+0,827) ✓ | +0,747 (+0,742) ✓ | +0,582 (+0,576) ✓ |
+| 100 | +0,967 (+0,964) ✓ | +0,932 (+0,929) ✓ | +0,904 (+0,900) ✓ | +0,853 (+0,849) ✓ | +0,749 (+0,746) ✓ |
+| 150 | +0,987 (+0,984) ✓ | +0,971 (+0,968) ✓ | +0,958 (+0,955) ✓ | +0,934 (+0,931) ✓ | +0,884 (+0,882) ✓ |
+
+**Orden 2**
+
+| λ (px) | L = 15 | L = 21 | L = 25 | L = 31 | L = 41 |
+| --- | --- | --- | --- | --- | --- |
+| 10 | +0,203 (+0,262) | −0,217 (−0,227) | −0,165 (−0,181) | +0,111 (+0,120) | −0,073 (−0,078) |
+| 12 | +0,483 (+0,539) | −0,019 (−0,009) | −0,213 (−0,222) | −0,130 (−0,139) | +0,138 (+0,148) |
+| 15 | +0,725 (+0,768) | +0,346 (+0,368) | +0,065 (+0,071) | −0,209 (−0,217) | −0,055 (−0,055) |
+| 20 | +0,889 (+0,914) | +0,707 (+0,724) | +0,520 (+0,531) | +0,192 (+0,194) | −0,205 (−0,211) |
+| 25 | +0,947 (+0,962) ✓ | +0,858 (+0,869) | +0,755 (+0,763) | +0,536 (+0,540) | +0,098 (+0,095) |
+| 30 | +0,970 (+0,981) ✓ | +0,923 (+0,932) | +0,864 (+0,872) | +0,729 (+0,735) | +0,396 (+0,400) |
+| 40 | +0,989 (+0,994) ✓ | +0,973 (+0,977) ✓ | +0,952 (+0,955) ✓ | +0,898 (+0,900) | +0,740 (+0,741) |
+| 50 | +0,995 (+0,997) ✓ | +0,989 (+0,990) ✓ | +0,979 (+0,980) ✓ | +0,955 (+0,956) ✓ | +0,877 (+0,878) |
+| 60 | +0,998 (+0,999) ✓ | +0,995 (+0,995) ✓ | +0,991 (+0,990) ✓ | +0,978 (+0,978) ✓ | +0,937 (+0,936) |
+| 75 | +1,000 (+0,999) ✓ | +0,999 (+0,998) ✓ | +0,997 (+0,996) ✓ | +0,992 (+0,991) ✓ | +0,974 (+0,972) ✓ |
+| 100 | +1,001 (+1,000) ✓ | +1,001 (+0,999) ✓ | +1,000 (+0,999) ✓ | +0,999 (+0,997) ✓ | +0,993 (+0,991) ✓ |
+| 150 | +1,002 (+1,000) ✓ | +1,002 (+1,000) ✓ | +1,002 (+1,000) ✓ | +1,002 (+0,999) ✓ | +1,000 (+0,998) ✓ |
+
+### 6.3 Resultado por configuración
+
+Casos con λ ≥ 1,5·L. Δ = r̂ − r_teo en el peor caso; ℓ₁₀% teórico: λ con razón 0,9.
+
+| Configuración | Casos | Peor λ | Δ (u) | máx. \|Δ\| + 2u | máx. desfase | ℓ₁₀% (px) | ℓ₁₀%/L | Válidos obs. (todos) | Cumple |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| L 15, orden 1 | 8 | 25 | +0,0129 (0,0019) | 0,0168 | 0,0016 | 59,8 | 3,98 | 100 % (100 %) | sí |
+| L 21, orden 1 | 6 | 40 | +0,0072 (0,0010) | 0,0092 | 0,0025 | 83,8 | 3,99 | 100 % (96,2 %) | sí |
+| L 25, orden 1 | 6 | 40 | +0,0075 (0,0012) | 0,0099 | 0,0034 | 99,8 | 3,99 | 100 % (100 %) | sí |
+| L 31, orden 1 | 5 | 60 | +0,0050 (0,0016) | 0,0081 | 0,0012 | 123,7 | 3,99 | 100 % (100 %) | sí |
+| L 41, orden 1 | 3 | 75 | +0,0056 (0,0007) | 0,0070 | 0,0008 | 163,7 | 3,99 | 100 % (100 %) | sí |
+| L 15, orden 2 | 8 | 25 | −0,0153 (0,0007) | 0,0167 | 0,0006 | 19,2 | 1,28 | 99,97 % (99,97 %) | sí |
+| L 21, orden 2 | 6 | 40 | −0,0032 (0,0003) | 0,0039 | 0,0008 | 27,0 | 1,29 | 100 % (96,1 %) | sí |
+| L 25, orden 2 | 6 | 40 | −0,0027 (0,0004) | 0,0035 | 0,0011 | 32,2 | 1,29 | 100 % (100 %) | sí |
+| L 31, orden 2 | 5 | 150 | +0,0022 (0,0000) | 0,0022 | 0,0005 | 40,0 | 1,29 | 100 % (100 %) | sí |
+| L 41, orden 2 | 3 | 75 | +0,0018 (0,0002) | 0,0023 | 0,0002 | 52,9 | 1,29 | 100 % (100 %) | sí |
+
+Información (subset 25):
+
+| Variante | Orden | máx. \|Δ\| + 2u | Δ en λ = 150 | Válidos obs. |
+| --- | --- | --- | --- | --- |
+| Transversal con ruido | 1 | 0,0115 | +0,0008 | 100 % |
+| Transversal con ruido | 2 | 0,0082 | −0,0002 | 100 % |
+| Longitudinal sin ruido | 1 | 0,0185 | +0,0035 | 100 % |
+| Longitudinal sin ruido | 2 | 0,0034 | +0,0021 | 100 % |
+
+### 6.4 Observaciones
+
+- **La teoría de A.10 describe el IC-GN:** en los 56 casos con criterio, |Δ| ≤ 0,0153 y |Δ| + 2u ≤ 0,0168 (límite
+  0,03); el desfase es ≤ 0,0034 (la respuesta es simétrica, sin desplazamiento de fase). Por debajo de 1,5·L la
+  teoría sigue reproduciendo los lóbulos negativos (inversión de signo), con desvíos de hasta 0,058 (L = 15, λ ≤ 15).
+- **Desvío sistemático pequeño:** el orden 1 mide un poco más que la teoría (+0,003 a +0,013) y el orden 2, un poco
+  menos cerca de su corte (−0,003 a −0,015). La teoría supone pesos uniformes y el IC-GN pondera con el gradiente de
+  la imagen al cuadrado; el resto puede ser no linealidad o interpolación. No se ha investigado más.
+- **Ganancia algo mayor que 1 en λ largas sin ruido:** en λ = 150, Δ = +0,002 a +0,003 en todas las configuraciones
+  sin ruido (≈ 0,0003 px sobre 0,1). Con ruido baja a +0,0008 y −0,0002. Origen sin investigar; una posibilidad es la
+  cuantización de las imágenes sin ruido. Es 10 veces menor que el criterio.
+- **ℓ₁₀% ≈ 4·L con orden 1 y ≈ 1,29·L con orden 2:** a igual subset, el orden 2 resuelve unas 3 veces más fino, a
+  costa del doble de ruido (E-1, §4.2). Son las cifras que T-23 compara con la estrella del Challenge 2.0.
+- **Longitudinal:** misma teoría y mismo criterio cumplido (0,0185 con orden 1, el valor más alto de la campaña;
+  Δ = +0,0158 en λ = 40).
+- **POI con holgura nula en el margen:** con subset 21 y paso 4, la primera fila y la primera columna de la rejilla
+  quedan justo en el margen de D-041. Cualquier desplazamiento hacia el borde las saca (estado 3), incluso al correlar
+  una imagen consigo misma (42 de 3840 POI). Por eso el 96 % de válidos sobre todos los POI; sobre los observables,
+  100 %. Es una propiedad de la rejilla anclada (`make_grid`), no de la resolución. Queda como punto abierto: la
+  rejilla podría exigir una holgura mínima (cambiaría `correlate`, que es API).
+
+### 6.5 Línea base y conclusión
+
+**Línea base de R-T3:** E-6 se añade a `validacion/linea_base_etapa2.json` (commit `caa237b`, semilla 2019) con la
+razón medida de las 10 configuraciones en cada λ, sin tocar E-1 a E-5 (comprobado).
+
+**Conclusión: C-8, primera parte, se cumple** en sintéticas: la atenuación medida coincide con la proyección teórica
+sobre la función de forma, con |Δ| + 2u ≤ 0,017 frente a 0,03 en las 10 configuraciones (subsets 15–41, órdenes 1 y
+2). La segunda parte de C-8 (resolución espacial y MEI del DIC Challenge 2.0) es de T-23 y T-24.
+
+### 6.6 Qué no se ha medido aquí
+
+- Imágenes reales y otros tamaños de mota (solo 4 px); la cúbica es el único interpolante.
+- Amplitudes distintas de 0,1 px y sinusoides oblicuas o en y.
+- La resolución espacial de la deformación (gradiente por ajuste de plano): solo la del desplazamiento.
+- ℓ₁₀% medido: se da el teórico; con la teoría validada, el medido difiere en menos de 0,017 en la razón.
 
 ## 7. DIC Challenge 1.0 (T-22, E-7)
 

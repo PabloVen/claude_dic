@@ -1,46 +1,48 @@
 # Cómo retomar la etapa 2 en una conversación nueva
 
-Estado al 11-12-2026, tras la T-20 (último commit `c4049c9`, subido a `origin/main`, CI #39 en verde). Este
+Estado al 11-12-2026, tras la T-21 (último commit en `origin/main`; CI en verde, ver §3). Este
 documento complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y
 los detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 
 ## 0. Cómo empezar en una conversación nueva
 
-Basta con escribir: «Lee docs/retomar.md y sigue con la T-21». Claude debe:
+Basta con escribir: «Lee docs/retomar.md y sigue con la T-22». Claude debe:
 1. leer este documento entero y, de `plan_etapa2.md`, la tarea, sus anexos y las decisiones que cite;
 2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
 3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
 
-Tareas hechas: T-01 a T-20 y T-29. Pendientes de la etapa 2: T-21 a T-28 (orden en `plan_etapa2.md` §7).
+Tareas hechas: T-01 a T-21 y T-29. Pendientes de la etapa 2: T-22 a T-28 (orden en `plan_etapa2.md` §7).
 
 ## 1. Dónde está cada cosa
 
 | Qué | Dónde |
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
-| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §11 E-13, §12 E-9) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-054. **Siguiente libre: D-055** |
+| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §11 E-13, §12 E-9) |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-055. **Siguiente libre: D-056** |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 | Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-5, con semilla 2019 y commit |
-| Criterios de salida cumplidos | C-4 (T-19) y C-5 (T-20); C-8 empieza en T-21 |
+| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20) y C-8, primera parte (T-21); la segunda parte de C-8 es de T-23 y T-24 |
 
-## 2. Siguiente tarea: T-21 (resolución espacial con sinusoides sintéticas, E-6)
+## 2. Siguiente tarea: T-22 (DIC Challenge 1.0, E-7)
 
-- Especificación en `plan_etapa2.md` (T-21) y en el Anexo B (E-6); cubre la primera parte de C-8:
-  - `Sinusoidal` de 0,1 px de amplitud, longitudes de onda de 10 a 150 px, órdenes 1 y 2, subsets de 15 a 41 px;
-  - teoría: proyección del desplazamiento verdadero sobre la función de forma en el subset (Anexo A.10); con forma
-    afín y pesos uniformes, la razón de amplitudes en el centro es la media de la sinusoide en la ventana;
-  - aceptación: |razón medida − razón teórica| ≤ 0,03 para λ ≥ 1,5·L (provisional); curva de transferencia de cada
-    configuración registrada.
-- `validacion/resolucion.py` (nuevo); `docs/validacion_etapa2.md` §6. Las métricas van también a
-  `validacion/linea_base_etapa2.json` con claves nuevas (`ruido_sesgo.escribir_linea_base` conserva las demás).
-- Datos de T-19 y T-20 útiles:
-  - con subset 15 y motas de 5 px, la σ del desplazamiento llega a 0,04 px, y el orden 2 la duplica: con
-    amplitud 0,1 px hará falta promediar patrones o filas de POI;
-  - el sesgo del orden 1 ante un campo cuadrático sigue la teoría de la media en el subset a un 5–7 % (E-5), la
-    misma idea que la teoría de E-6.
-- También dependen solo de T-15: T-25. T-22 y T-23 (DIC Challenge) dependen de T-19, ya hecha.
+- Especificación en `plan_etapa2.md` (T-22) y en el Anexo B (E-7); cubre C-7 (con T-24):
+  - todos los conjuntos del Challenge 1.0 con verdad de referencia, con la configuración de referencia y, si las
+    pautas del Challenge fijan otra, también con esa; las muestras 12 y 13 (experimentales, sin verdad) se procesan
+    y se registran cortes y mapas sin criterio;
+  - aceptación: ningún conjunto necesita intervención manual; R-U1 y R-U3 se cumplen en la lista cerrada de T-02
+    (muestras 3, 6 y 16, D-031); si un conjunto falla por un defecto propio (motas submuestreadas, por ejemplo), se
+    documenta y **no se relaja** el requisito sin D-NNN; tabla de resultados por conjunto.
+- Datos: `validacion/datos.py` (`catalogo_challenge_1`, `conjuntos_ru`, `leer_imagen`, clases de verdad
+  `Traslacion`, `Rotacion`, `Escalon`, `Campo1D`, `SinVerdad`), con signos, centros, escalón en y, recorte de la
+  muestra 14 y conversión euleriana → lagrangiana ya resueltos (`validacion_etapa2.md` §1). Todas las imágenes son de
+  8 bit. Los tests que usan los datos llevan el marcador `data`.
+- `validacion/challenge_1.py` (nuevo); `docs/validacion_etapa2.md` §7.
+- Datos de T-21 útiles: la rejilla anclada deja POI con holgura nula en el margen con algunas combinaciones de subset
+  y paso (subset 21 y paso 4): cuentan como estado 3 con desplazamientos hacia el borde; usar
+  `movimiento_rigido.observables(…, holgura=0.1)` o tenerlo en cuenta en la fracción válida (D-055).
+- T-23 (DIC Challenge 2.0) ya está desbloqueada (depende de T-21); T-25 depende solo de T-15.
 
 ## 3. Estado del código relevante
 
@@ -61,7 +63,9 @@ Tareas hechas: T-01 a T-20 y T-29. Pendientes de la etapa 2: T-21 a T-28 (orden 
   - `deformacion.py` (E-3 a E-5, T-20) es el modelo más reciente: tareas por realización con semillas explícitas,
     `RAPIDA`/`COMPLETA`, `campana`, `linea_base`, `tabla` y `main` con `--rapido`, `--procesos`, `--out` y
     `--linea-base`;
-  - `movimiento_rigido.observables` (POI cuyo subset deformado queda dentro del margen);
+  - `resolucion.py` (E-6, T-21): teoría de la resolución (`razon_teorica`, `lambda_10`) y ajuste de sinusoides; misma
+    estructura que `deformacion.py`;
+  - `movimiento_rigido.observables` (POI cuyo subset deformado queda dentro del margen; `holgura` opcional, D-055);
   - importación entre scripts: `try: from validacion import x` / `except ImportError: import x`.
 - `src/richelieu_dic/synthetic/`: `Quadratic` (coeficientes de DE-3 alrededor de `center`) y
   `SpecklePattern.from_dict` (T-13, D-048); `max_stretch(domain)`.
@@ -80,14 +84,16 @@ Tareas hechas: T-01 a T-20 y T-29. Pendientes de la etapa 2: T-21 a T-28 (orden 
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 658 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 141 s);
+  - 688 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 155 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
-  - CI vista en el navegador integrado: runs #14 a #39 en verde (OpenCV se instala en Linux y Windows); el #38
-    (T-20) da 638 pasados, 19 omitidos (datos) y 1 deseleccionado por job, con ≈ 3,5 min de tests en Windows.
+  - CI vista en el navegador integrado: runs #14 a #42 en verde (OpenCV se instala en Linux y Windows); el #42
+    (T-21) da 668 pasados, 19 omitidos (datos) y 1 deseleccionado por job.
+  - El navegador integrado puede perder la sesión de GitHub (el repositorio privado da 404): pedir al usuario que
+    inicie sesión en el panel.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-20 y T-29)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-21 y T-29)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.
