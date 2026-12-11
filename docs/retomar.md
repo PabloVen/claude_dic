@@ -14,19 +14,21 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 
-## 2. Siguiente tarea: T-18 (regresión rápida en pytest y en la CI)
+## 2. Siguiente tarea: T-29 (el generador como patrón de referencia, A-8)
 
-- Especificación en `plan_etapa2.md` §6, bloque E: `src/tests/test_dic2d_regression.py` (nuevo) con casos de 128 a
-  192 px y semilla fija, usando `dic2d.correlate`:
-  - traslación subpíxel sin ruido (error medio ≤ 0,01 px);
-  - afín con rotación de 3° (orden 1) y cuadrática (orden 2, `synthetic.Quadratic`);
-  - ruido estático (σ ≤ 0,03 px) y propagación con agujero.
-- `pyproject.toml`: marcadores `slow` y `data` ya registrados con `--strict-markers`. `.github/workflows/ci.yml`:
-  `ruff check src examples validacion` y OpenCV con las dependencias (comprobar que ya está).
-- Aceptación: CI en verde en las 8 combinaciones (no se puede ver sin `gh`: pedírselo al usuario), ≤ 2 min añadidos
-  por job (si no, `slow`); comprobación manual una vez: invertir el signo de `Δp` en el C++ hace fallar la suite.
-- Independiente y posible en cualquier momento: T-29 (error del generador, antes de las campañas E-1 a E-5).
-  También dependen solo de T-15: T-21 y T-25.
+- Especificación en `plan_etapa2.md` §6, bloque F. Va antes de T-19 y T-20, porque sus campañas usan el
+  generador como verdad: hay que saber cuánto error pone él.
+- `validacion/error_generador.py` (nuevo); `src/tests/test_render.py` solo si aparece un defecto;
+  `docs/validacion_etapa2.md` §4. Contenido:
+  - sesgo frente a traslación `s = 0…1` px (pasos de 0,05) y una afín de E-4, sin ruido ni cuantización, con
+    `supersample` 5, 9 y 15;
+  - la misma curva cuantizando a 12 bit sin ruido;
+  - que el test de D-014 sigue pasando;
+  - tiempos de `render_image` con 512 y 4504 px.
+- Aceptación: diferencia 5 frente a 15 ≤ 0,001 px y ≤ 10 µε en todo el barrido; si no, subir `supersample` solo
+  en las campañas (D-NNN; el valor por defecto de `Camera` es API).
+- Después: T-19 (E-1 y E-2, ruido y sesgo; fija el interpolante y el subset por defecto). También dependen solo
+  de T-15: T-21 y T-25.
 
 ## 3. Estado del código relevante
 
@@ -57,14 +59,14 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 613 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 118 s);
+  - 620 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 119 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
-  - La CI de los commits de T-09 a T-17 no se ha podido ver (no hay `gh`). La T-11 añade OpenCV a las
-    dependencias: comprobar que la CI la instala en Linux y Windows.
+  - CI vista en el navegador integrado: runs #14 a #31 en verde (OpenCV se instala en Linux y Windows); el #31
+    (T-18) da 600 pasados, 19 omitidos (datos) y 1 deseleccionado por job, con ≈ 3 min de tests en Windows.
 - La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-17)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-18)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.
@@ -114,7 +116,8 @@ detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa
   PowerShell (cambia la codificación).
 - **Commits:** mensaje con heredoc (`git commit -F -`), terminado en
   `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
-- **Sin `gh`:** el resultado de la CI hay que mirarlo en GitHub Actions o pedírselo al usuario.
+- **Sin `gh`:** el resultado de la CI se mira en el navegador integrado (el usuario tiene la sesión de GitHub
+  abierta): `https://github.com/PabloVen/claude_dic/actions`; los tiempos por job, en `…/runs/<id>/usage`.
 - **Tolerancias C++ frente a referencia:**
   - parámetros en unidades escaladas de A.5 (‖s·Δp‖ en px en el borde del subset);
   - ZNSSD casi nula según D-044.
