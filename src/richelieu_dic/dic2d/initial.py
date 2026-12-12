@@ -40,6 +40,8 @@ MIN_PEAK_RATIO = 1.2  # razón mínima entre el primer y el segundo máximo de l
 LOWE_RATIO = 0.75  # prueba de razón de Lowe (provisional, D-046)
 RANSAC_THRESHOLD = 2.0  # px, error de reproyección de RANSAC (provisional, D-046)
 MIN_INLIERS = 10  # mínimo de parejas coherentes con la afín (provisional, D-046)
+SIFT_HALF_REF = 128  # px, semilado máximo del recorte de la referencia para SIFT (D-062)
+SIFT_BLOCK = 100_000  # descriptores de cur por bloque; ``knnMatch`` admite menos de 2¹⁸ (D-062)
 _VAR_REL = 1e-12  # varianza local relativa por debajo de la cual una posición de la ventana es constante
 
 
@@ -210,6 +212,28 @@ def _crop(shape: tuple[int, int], x: int, y: int, half: int) -> tuple[int, int, 
     return max(0, y - half), min(h, y + half + 1), max(0, x - half), min(w, x + half + 1)
 
 
+def _two_nearest(da, db, block: int | None = None) -> tuple[np.ndarray, np.ndarray]:
+    """Los dos descriptores de ``db`` más cercanos a cada uno de ``da``: índices y distancias ``(len(da), 2)``.
+
+    Recorre ``db`` por bloques de ``block`` (``SIFT_BLOCK``), porque ``knnMatch`` falla con 2¹⁸ descriptores o
+    más, y da lo mismo que hacerlo de una vez. Donde falta un vecino: índice −1 y distancia infinita.
+    """
+    block = SIFT_BLOCK if block is None else block
+    idx = np.full((len(da), 2), -1, dtype=np.int64)
+    dist = np.full((len(da), 2), np.inf)
+    matcher = cv2.BFMatcher(cv2.NORM_L2)
+    for k in range(0, len(db), block):
+        bi = np.full((len(da), 2), -1, dtype=np.int64)
+        bd = np.full((len(da), 2), np.inf)
+        for q, pair in enumerate(matcher.knnMatch(da, db[k : k + block], k=2)):
+            for j, m in enumerate(pair):
+                bi[q, j], bd[q, j] = m.trainIdx + k, m.distance
+        idx, dist = np.hstack([idx, bi]), np.hstack([dist, bd])
+        mejores = np.argsort(dist, axis=1, kind="stable")[:, :2]  # empate: el bloque anterior
+        idx, dist = np.take_along_axis(idx, mejores, axis=1), np.take_along_axis(dist, mejores, axis=1)
+    return idx, dist
+
+
 def estimate_affine_features(
     ref,
     cur,
@@ -222,8 +246,9 @@ def estimate_affine_features(
 ):
     """Afín ``x_cur = A·(X, Y, 1)`` alrededor del POI entero ``(x, y)`` por SIFT y RANSAC.
 
-    Recortes locales para que el coste no dependa del tamaño de la imagen: en ``ref``, semilado ``R`` alrededor
-    del POI; en ``cur``, semilado ``2R`` (``R = search``, por defecto ¼ del lado mayor). Las parejas se ordenan de
+    Recortes alrededor del POI: en ``ref``, semilado ``min(R, SIFT_HALF_REF)``, para que el coste no crezca con la
+    cuarta potencia del lado; en ``cur``, semilado ``2R`` (``R = search``, por defecto ¼ del lado mayor). Los
+    descriptores de ``cur`` se emparejan por bloques (``_two_nearest``, D-062). Las parejas se ordenan de
     forma determinista antes de RANSAC, cuyo generador se fija con ``cv2.setRNGSeed(ransac_seed)``. Devuelve
     ``(A, inliers)`` con ``A`` de 2 × 3 en px (convención del centro del píxel de D-016, la de OpenCV). Con menos
     de ``MIN_INLIERS`` parejas coherentes: :class:`SeedError`.
@@ -235,7 +260,7 @@ def estimate_affine_features(
     if not 0.0 < ratio < 1.0:
         raise ValueError(f"ratio debe estar en (0, 1); es {ratio!r}")
     R = _search_radius(search, ref.shape)
-    ra0, ra1, ca0, ca1 = _crop(ref.shape, xi, yi, R)
+    ra0, ra1, ca0, ca1 = _crop(ref.shape, xi, yi, min(R, SIFT_HALF_REF))
     rb0, rb1, cb0, cb1 = _crop(cur.shape, xi, yi, 2 * R)
     a8 = _to_uint8(ref[ra0:ra1, ca0:ca1])
     b8 = _to_uint8(cur[rb0:rb1, cb0:cb1])
@@ -244,12 +269,12 @@ def estimate_affine_features(
     kb, db = sift.detectAndCompute(b8, None)
     if da is None or db is None or len(ka) < MIN_INLIERS or len(kb) < 2:
         raise SeedError("características: muy pocos puntos SIFT")
-    pairs = cv2.BFMatcher(cv2.NORM_L2).knnMatch(da, db, k=2)
-    good = [m[0] for m in pairs if len(m) == 2 and m[0].distance < ratio * m[1].distance]
+    idx, dist = _two_nearest(da, db)
+    good = np.flatnonzero(np.isfinite(dist[:, 1]) & (dist[:, 0] < ratio * dist[:, 1])).tolist()
     if len(good) < MIN_INLIERS:
         raise SeedError(f"características: {len(good)} parejas tras la prueba de razón (< {MIN_INLIERS})")
-    pa = np.array([ka[g.queryIdx].pt for g in good], dtype=np.float64) + (ca0, ra0)
-    pb = np.array([kb[g.trainIdx].pt for g in good], dtype=np.float64) + (cb0, rb0)
+    pa = np.array([ka[q].pt for q in good], dtype=np.float64) + (ca0, ra0)
+    pb = np.array([kb[idx[q, 0]].pt for q in good], dtype=np.float64) + (cb0, rb0)
     order = np.lexsort((pb[:, 1], pb[:, 0], pa[:, 1], pa[:, 0]))  # orden determinista
     pa, pb = pa[order], pb[order]
     cv2.setRNGSeed(int(ransac_seed))

@@ -186,6 +186,49 @@ def test_eleccion_automatica_recurre_a_caracteristicas(scene):
     assert _uv_err(r.p0, truth) <= P0_TOL[1] and _uv_err(r.p, truth) <= TRUTH_TOL
 
 
+# --- 3b. Imágenes grandes: recorte de la referencia y emparejado por bloques (D-062) ----------
+
+
+def test_dos_vecinos_por_bloques_igual_que_de_una_vez():
+    rng = np.random.default_rng(8)
+    da = rng.integers(0, 256, (60, 128)).astype(np.float32)
+    db = rng.integers(0, 256, (1000, 128)).astype(np.float32)
+    db[[5, 700]] = da[0] + 1  # empate entre bloques: gana el índice menor
+    idx, dist = ini._two_nearest(da, db, block=10**6)
+    assert idx[0].tolist() == [5, 700] and dist[0, 0] == dist[0, 1]
+    d = np.sqrt(((da[:, None].astype(float) - db[None].astype(float)) ** 2).sum(axis=2))  # exhaustivo
+    np.testing.assert_array_equal(idx, np.argsort(d, axis=1, kind="stable")[:, :2])
+    for block in (1, 7, 333, 999, 1000):
+        i, e = ini._two_nearest(da, db, block=block)
+        np.testing.assert_array_equal(i, idx)
+        np.testing.assert_array_equal(e, dist)
+    i, e = ini._two_nearest(da, db[:1])  # un solo candidato: no hay segundo vecino
+    assert np.all(i[:, 1] == -1) and np.all(np.isinf(e[:, 1]))
+
+
+def test_caracteristicas_iguales_con_cualquier_bloque(scene, monkeypatch):
+    ref, cur = scene
+    img = cur(Affine.from_strain(rotation=math.radians(15.0), center=CENTER))
+    A, n = ini.estimate_affine_features(ref, img, 250, 262)
+    monkeypatch.setattr(ini, "SIFT_BLOCK", 500)
+    B, m = ini.estimate_affine_features(ref, img, 250, 262)
+    assert np.array_equal(A, B) and n == m
+
+
+def test_recorte_de_la_referencia(scene, monkeypatch):
+    """Semilado ``min(R, 128)`` en ``ref`` y ``2R`` en ``cur``: con lado ≤ 512 px no cambia nada."""
+    ref, _ = scene
+    grande = np.pad(ref, 256, mode="reflect")
+    formas = []
+    real = ini._to_uint8
+    monkeypatch.setattr(ini, "_to_uint8", lambda a: formas.append(a.shape) or real(a))
+    ini.estimate_affine_features(ref, ref, 256, 256)  # R = 128
+    ini.estimate_affine_features(ref, ref, 256, 256, search=60)
+    ini.estimate_affine_features(grande, grande, 512, 512)  # R = 256
+    r60, r128 = 2 * 60 + 1, 2 * 128 + 1
+    assert formas == [(r128, r128), (512, 512), (r60, r60), (241, 241), (r128, r128), (1024, 1024)]
+
+
 # --- 4. 50 realizaciones ---------------------------------------------------------------------
 
 N_REAL = 50
