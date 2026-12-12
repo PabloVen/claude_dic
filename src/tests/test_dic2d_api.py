@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 
 import numpy as np
 import pytest
@@ -83,6 +84,7 @@ def test_parameters_completos(escena):
         "seeds": None,
         "auto_seeds": None,
         "initial": False,
+        "initial_sha256": None,
         "seed_max_tries": 20,
         "roi": False,
     }
@@ -310,6 +312,30 @@ def test_to_project_y_from_project(escena, tmp_path, con_roi):
     # un resultado leído sirve de initial
     again = correlate(ref, img, _roi_dos_bandas() if con_roi else None, order=2, initial=back)
     assert np.array_equal(again.status, r.status)
+
+
+# --- Huella del resultado y de initial (T-25, D-060) --------------------------------------------
+
+
+def test_huella_de_initial(escena):
+    ref, cur = escena
+    a = correlate(ref, cur("traslacion", TRASLACION))
+    b = correlate(ref, cur("afin", AFIN), initial=a)
+    assert b.parameters["initial"] is True and b.parameters["initial_sha256"] == a.sha256()
+    assert a.parameters["initial_sha256"] is None
+
+
+@pytest.mark.parametrize("campo", ["x", "y", "p", "status"])
+def test_huella_distingue_lo_que_usa_initial(escena, campo):
+    ref, cur = escena
+    r = correlate(ref, cur("traslacion", TRASLACION))
+    h = r.sha256()
+    assert len(h) == 64 and h == r.sha256()
+    a = getattr(r, campo)
+    otra = a.copy()
+    otra.flat[3] = 1 if campo == "status" else np.nextafter(otra.flat[3], np.inf)  # un solo bit
+    assert replace(r, **{campo: otra}).sha256() != h
+    assert replace(r, iterations=r.iterations + 1).sha256() == h  # initial no usa las iteraciones
 
 
 # --- Criterio 7: reproducibilidad y referencia NumPy ------------------------------------------

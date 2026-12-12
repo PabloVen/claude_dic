@@ -7,6 +7,7 @@ Une la rejilla y la propagación guiada por fiabilidad (T-12, D-047), la estimac
 
 from __future__ import annotations
 
+import hashlib
 from dataclasses import dataclass, field
 
 import numpy as np
@@ -58,6 +59,17 @@ class Dic2DResult:
     @property
     def order(self) -> int:
         return 1 if self.p.shape[1] == 6 else 2
+
+    def sha256(self) -> str:
+        """Huella SHA-256 (hexadecimal) de lo que ``correlate`` usa de un ``initial``: ``x``, ``y``, ``p`` y
+        ``status``, con su tipo, forma y bytes en orden C (D-060). No cambia al guardar y leer el resultado.
+        """
+        h = hashlib.sha256()
+        for k, dtype in (("x", "<f8"), ("y", "<f8"), ("p", "<f8"), ("status", "|u1")):
+            a = np.ascontiguousarray(getattr(self, k), dtype=dtype)
+            h.update(f"{k}{a.dtype.str}{a.shape}".encode())
+            h.update(a.tobytes())
+        return h.hexdigest()
 
     def to_project(self, project, inputs: dict) -> str:
         """Guarda el resultado en ``project`` (``Project.add_dic2d_result``, D-049). Devuelve el nombre."""
@@ -299,6 +311,7 @@ def correlate(
             for k, r in zip(auto.tolist(), auto_res, strict=True)
         ],
         "initial": initial is not None,
+        "initial_sha256": None if initial is None else initial.sha256(),
         "seed_max_tries": MAX_SEED_TRIES,
         "roi": roi is not None,
     }

@@ -19,7 +19,7 @@ from pathlib import Path
 
 import numpy as np
 
-from .. import __version__
+from .. import __version__, core
 from ..synthetic.speckle import SpecklePattern
 from .images import image_sha256
 
@@ -46,11 +46,18 @@ def _require_h5py():
 
 
 def _provenance() -> dict:
+    """Procedencia: versiones del proceso que guarda y si tiene el núcleo C++ o la referencia NumPy (D-060)."""
+    import cv2
+    import scipy
+
     return {
         "software": FORMAT_NAME,
         "software_version": __version__,
         "python": platform.python_version(),
         "numpy": np.__version__,
+        "scipy": scipy.__version__,
+        "opencv": cv2.__version__,
+        "core": f"cpp {core._core.version()}" if core.HAVE_CORE else "numpy",
         "created_utc": _now(),
     }
 

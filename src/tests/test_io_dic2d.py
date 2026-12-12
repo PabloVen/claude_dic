@@ -10,6 +10,7 @@ import pytest
 pytest.importorskip("h5py")
 
 import richelieu_dic.io.project as project_mod
+from richelieu_dic import core
 from richelieu_dic.io import Project, image_sha256
 from richelieu_dic.synthetic import Camera, SpecklePattern, generate_speckle, render_image
 
@@ -107,6 +108,40 @@ def test_ida_y_vuelta_exacta(proj, order, con_roi):
         assert back["roi"].dtype == np.bool_ and np.array_equal(back["roi"], roi)
     else:
         assert back["roi"] is None
+
+
+@pytest.mark.parametrize("con_core", [True, False])
+def test_procedencia_con_versiones_y_nucleo(proj, monkeypatch, con_core):
+    """T-25 (D-060): versiones de lo que calcula y si el núcleo es C++ o la referencia NumPy."""
+    import cv2
+    import scipy
+
+    if con_core and not core.HAVE_CORE:
+        pytest.skip("núcleo C++ no compilado")
+    monkeypatch.setattr(core, "HAVE_CORE", con_core)
+    name = proj.add_dic2d_result(**_result(), parameters=PARAMS, inputs=proj.inputs)
+    prov = proj.dic2d_result(name)["provenance"]
+    assert set(prov) == {
+        "software", "software_version", "python", "numpy", "scipy", "opencv", "core", "created_utc",
+    }  # fmt: skip
+    assert (prov["numpy"], prov["scipy"], prov["opencv"]) == (
+        np.__version__,
+        scipy.__version__,
+        cv2.__version__,
+    )
+    assert prov["core"] == (f"cpp {core._core.version()}" if con_core else "numpy")
+
+
+def test_lee_un_resultado_sin_los_campos_de_d060(proj):
+    """Un fichero 0.2 anterior a la D-060 (sin ``core``, ``opencv`` ni ``scipy``) se lee igual."""
+    name = proj.add_dic2d_result(**_result(), parameters=PARAMS, inputs=proj.inputs)
+    g = proj.f["results"][name]
+    prov = json.loads(g.attrs["provenance"])
+    vieja = {k: v for k, v in prov.items() if k not in ("core", "opencv", "scipy")}
+    g.attrs["provenance"] = json.dumps(vieja)
+    back = proj.dic2d_result(name)
+    assert back["provenance"] == vieja and "initial_sha256" not in back["parameters"]
+    assert np.array_equal(back["p"], _result()["p"], equal_nan=True)
 
 
 def test_datasets_comprimidos(proj):
