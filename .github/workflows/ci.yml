@@ -4,6 +4,9 @@ on:
   push:
   pull_request:
 
+permissions:
+  contents: read  # token de solo lectura en todos los jobs (D-061)
+
 jobs:
   cpp:
     name: Núcleo C++ (ctest)

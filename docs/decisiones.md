@@ -1122,9 +1122,11 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   El correo del autor figura en los commits y se acepta que sea público.
 - **Decisión** (del usuario): licencia MIT (`LICENSE`, titular Pablo Venegas), declarada en `pyproject.toml`
   (`license = { file = "LICENSE" }`, antes «Propietaria») y en el README. El repositorio pasa a público.
+  La CI declara `permissions: contents: read` en `.github/workflows/ci.yml`: el `GITHUB_TOKEN` es de solo lectura
+  también en los push propios (con `pull_request` desde forks ya lo era). Ningún job necesita escribir.
 - **Límites:** los datos del DIC Challenge siguen fuera de git y con sus condiciones; OpenCorr y DICe no se incluyen.
 - **Verificación:** `python -m pip install -e ".[dev]"` y `pip show richelieu-dic` (campo `License`); CI en verde tras
-  publicar el repositorio.
+  publicar el repositorio, con `GITHUB_TOKEN Permissions: Contents: read` en el paso «Set up job» de cada job.
 
 ---
 
