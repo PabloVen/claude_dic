@@ -43,11 +43,13 @@ Los datasets de `results/dic2d_<nnn>` y de `ground_truth/pattern` van con gzip (
   cambio que rompa la lectura sube la versión mayor. Los ficheros nuevos se crean con la 0.2; un
   fichero 0.1 se abre, admite resultados 2D y patrón, y conserva `format_version = "0.1"`.
 - **Trazabilidad (R-D4).** Todo resultado lleva `parameters`, `inputs` y `provenance`
-  (versión del software, Python, NumPy, fecha UTC).
+  (versión del software, Python, NumPy, SciPy, OpenCV, `core` = `cpp <versión>` o `numpy`, y fecha UTC;
+  `core`, `scipy` y `opencv` desde la D-060). Describe el proceso que guarda.
 - **Resultados 2D (C-9, D-049).** `parameters` tiene **todas** las opciones con su valor efectivo,
   también las que se dejaron por defecto: como mínimo `subset`, `step`, `order`, `degree`, `tol`,
   `max_iter`, `zncc_min` y `grid_origin` (el primer POI, `(x₀, y₀)`), sin `null`. `x` e `y` son la
-  rejilla `x₀ + j·step`, `y₀ + i·step` de forma `grid_shape`. `inputs` tiene `camera`, `frames` =
+  rejilla `x₀ + j·step`, `y₀ + i·step` de forma `grid_shape`. Si se partió de otro resultado,
+  `initial_sha256` es su huella (`Dic2DResult.sha256`, D-060). `inputs` tiene `camera`, `frames` =
   `[referencia, actual]` y `sha256` = las huellas de las dos imágenes. Si las imágenes están en
   `/images/<camera>`, las huellas coinciden con las guardadas.
 - **Huella de una imagen.** SHA-256 de `dtype.str` (p. ej. `<u2`), de la forma escrita como tupla de

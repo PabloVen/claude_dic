@@ -87,6 +87,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-057 | `correlate` con `initial`: radio de convergencia, mayoría por componente y respaldo (corrige D-050; hallazgo de T-22) | 2 | Vigente |
 | D-058 | DIC Challenge 2.0 (C-8): verdad de las Star, método del artículo y criterio de coherencia del 5 % (T-23, E-8) | 2 | Vigente (5 % provisional) |
 | D-059 | Comparación con los códigos publicados: subset 31 en el Challenge 1.0 y qué códigos cuentan (T-24; modifica D-030) | 2 | Vigente |
+| D-060 | Trazabilidad de `initial` y del núcleo usado en un resultado 2D (T-25) | 2 | Vigente |
 
 ---
 
@@ -1078,6 +1079,37 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Con orden 2, el MEI de deformación queda fuera del intervalo de los cuadráticos con subsets 21 y 29.
 - **Verificación:** `src/tests/test_comparacion_codigos.py` y `test_region_de_los_cortes_es_la_del_articulo`; resultados
   en `validacion_etapa2.md` §9.
+
+---
+
+## D-060 · Trazabilidad de `initial` y del núcleo usado en un resultado 2D (T-25, C-9)
+
+- **Fecha:** 2026-12-12 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** C-9 pide parámetros completos y procedencia. Al preparar la T-25 se vio que no bastaba con el fichero para
+  rehacer un resultado bit a bit:
+  - `parameters["initial"]` guardaba si había resultado inicial, pero no cuál. Sin él, `u` cambia hasta 1,2·10⁻⁶ px.
+  - `provenance` no decía si había calculado el núcleo C++ o la referencia NumPy (iguales a 10⁻¹⁴, no bit a bit), ni las
+    versiones de OpenCV y SciPy, que intervienen en las semillas automáticas.
+- **Decisión** (del usuario, al aprobar el plan; amplía los ficheros previstos en la T-25):
+  1. `Dic2DResult.sha256()`: huella de `x`, `y`, `p` y `status`, lo que `correlate` usa de un `initial`. No incluye
+     `iterations`, que cambia de tipo al guardarse (`int16`).
+  2. `parameters["initial_sha256"]`: esa huella, o `None` sin `initial`. `initial` sigue siendo booleano.
+  3. `provenance` añade `core` (`"cpp <versión>"` o `"numpy"`), `opencv` y `scipy`.
+  4. Son campos añadidos: el formato sigue en 0.2 y los ficheros anteriores se leen igual. Los arrays no cambian.
+- **Límites:**
+  - `provenance` describe el proceso que **guarda**. Si un resultado se calcula en un proceso y se guarda en otro, no
+    describe el cálculo.
+  - La huella identifica el resultado inicial, pero no lo guarda: para rehacer la serie tiene que estar en el fichero.
+  - Con otras semillas, el resultado de un POI cambia por debajo de la tolerancia del IC-GN, no bit a bit: la
+    propagación parte de otro vecino. La independencia del orden y del lote es la del IC-GN por lotes (T-09) y la del
+    orden de las semillas dadas.
+- **Hallazgo:** `cv2.estimateAffine2D` no usa el generador que fija `cv2.setRNGSeed`. Con OpenCV 5.1.0, 40 semillas y datos
+  sin afín verdadera dan un solo resultado (RANSAC, LMEDS y USAC). Es determinista por sí mismo y `ransac_seed` no tiene
+  efecto; se deja como está.
+- **Alternativas descartadas:** solo el test, con las dos carencias como punto abierto; guardar el nombre del resultado
+  inicial (`correlate` no sabe si está en un proyecto).
+- **Verificación:** `test_reproducibility.py` (`test_dic2d_*`), `test_dic2d_api.py` (`test_huella_*`) y `test_io_dic2d.py`
+  (`test_procedencia_*`, `test_lee_un_resultado_sin_los_campos_de_d060`).
 
 ---
 

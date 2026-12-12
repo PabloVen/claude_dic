@@ -6,34 +6,36 @@ los detalles prácticos del entorno. Las reglas generales están en `docs/plan_e
 
 ## 0. Cómo empezar en una conversación nueva
 
-Basta con escribir: «Lee docs/retomar.md y sigue con la T-25». Claude debe:
+Basta con escribir: «Lee docs/retomar.md y sigue con la T-27». Claude debe:
 1. leer este documento entero y, de `plan_etapa2.md`, la tarea, sus anexos y las decisiones que cite;
 2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
 3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
 
-Tareas hechas: T-01 a T-24 y T-29. Pendientes de la etapa 2: T-25 a T-28 (orden en `plan_etapa2.md` §7).
+Tareas hechas: T-01 a T-25 y T-29. Pendientes de la etapa 2: T-26 a T-28 (orden en `plan_etapa2.md` §7).
 
 ## 1. Dónde está cada cosa
 
 | Qué | Dónde |
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
-| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §11 E-13, §12 E-9) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-059. **Siguiente libre: D-060** |
+| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §8 E-8, §9 códigos publicados, §11 E-13, §12 E-9) |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-060. **Siguiente libre: D-061** |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
-| Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-7, con semilla (las sintéticas) y commit |
-| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-7 (T-22 y T-24; las muestras 14 y 15, con subset 31, D-059) y C-8 (T-21, T-23 y T-24) |
+| Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-8 y T-24, con semilla (las sintéticas) y commit |
+| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-7 (T-22 y T-24; las muestras 14 y 15, con subset 31, D-059), C-8 (T-21, T-23 y T-24) y C-9 (T-25) |
 
-## 2. Siguiente tarea: T-25 (reproducibilidad y trazabilidad de una correlación completa)
+## 2. Siguiente tarea: T-27 (tiempos de referencia, E-12)
 
-- **Especificación:** `plan_etapa2.md` (T-25). Cubre C-9 y depende de T-14 y T-15, ya hechas.
-  - Dos procesos de Python distintos generan un par, correlacionan con propagación, guardan en `.rdic.h5` y releen.
-  - Aceptación: SHA-256 iguales de todos los arrays de resultado; resultado independiente del orden de los POI (T-09);
-    procedencia y parámetros presentes. En local (Windows) y en la CI, cada máquina contra sí misma.
-- **Fichero:** `src/tests/test_reproducibility.py`.
-- **Comparación con los códigos publicados (T-24), por si hace falta:** `validacion/comparacion_codigos.py`, D-059 y
-  `validacion_etapa2.md` §9. Las decisiones DE-1 a DE-8 están todas tomadas (D-030 a D-037).
+- **Especificación:** `plan_etapa2.md` (T-27). Es informativa (para la etapa 7), no una condición de salida.
+  - Tiempo por POI (subset 25; órdenes 1 y 2; cúbica y quíntica; un hilo), prefiltro de 4504 × 4504 px, propagación de
+    ≈ 160 000 POI y memoria máxima.
+  - Cifras en `validacion_etapa2.md` §10 y en §10 del plan, con el equipo de cada una. R-T1 se juzga en el PC de
+    producción (D-011); las del PC de desarrollo son orientativas.
+  - Ya hay `validacion/tiempos_bspline.py` (T-05). Una imagen sintética de 4504 px necesita ≈ 7,7 GiB (§4.1).
+- **T-26 (opcional, recomendada):** necesita ≥ 20 imágenes estáticas de una DMK 38UX541 hechas por el usuario. Preguntar
+  si las tiene antes de la T-28, porque fija el umbral definitivo de R-S5 y el ruido real de la cámara.
+- **T-28:** cierre de la etapa (documentación y versión 0.3.0), al final.
 
 ## 3. Estado del código relevante
 
@@ -77,7 +79,7 @@ Tareas hechas: T-01 a T-24 y T-29. Pendientes de la etapa 2: T-25 a T-28 (orden 
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 773 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 350 s);
+  - 785 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 350 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
   - CI vista en el navegador integrado: runs #14 a #47 en verde (OpenCV se instala en Linux y Windows); el #47
