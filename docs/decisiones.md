@@ -57,7 +57,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-027 | Definición de la API pública | 1 | Vigente |
 | D-028 | Repositorio remoto en GitHub, privado, rama `main` | 1 | Vigente |
 | D-029 | Versión 0.2.0 al cerrar la etapa 1 | 1 | Vigente |
-| D-030 | Criterio «a nivel de códigos publicados» del DIC Challenge | 2 | Vigente |
+| D-030 | Criterio «a nivel de códigos publicados» del DIC Challenge | 2 | Vigente, modificada por D-059 |
 | D-031 | Datos de validación del DIC Challenge e imágenes de 8 bit | 2 | Vigente |
 | D-032 | Funciones de forma y orden de los parámetros | 2 | Vigente (resuelve P-4) |
 | D-033 | Dependencias de la etapa 2 | 2 | Vigente |
@@ -86,6 +86,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-056 | DIC Challenge 1.0 (C-7): ROI fija y método del artículo en la Sample16, regla de D-035 adaptada, muestras 2 y 4 como defecto propio (T-22, E-7) | 2 | Vigente |
 | D-057 | `correlate` con `initial`: radio de convergencia, mayoría por componente y respaldo (corrige D-050; hallazgo de T-22) | 2 | Vigente |
 | D-058 | DIC Challenge 2.0 (C-8): verdad de las Star, método del artículo y criterio de coherencia del 5 % (T-23, E-8) | 2 | Vigente (5 % provisional) |
+| D-059 | Comparación con los códigos publicados: subset 31 en el Challenge 1.0 y qué códigos cuentan (T-24; modifica D-030) | 2 | Vigente |
 
 ---
 
@@ -424,7 +425,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-030 · Criterio «a nivel de códigos publicados» del DIC Challenge (DE-1)
 
-- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
+- **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente, modificada por D-059
 - **Contexto:** el criterio de salida de la etapa 2 en el Plan es «DIC Challenge 2D a nivel de códigos publicados», que no es medible tal cual (aviso A-1 de `plan_etapa2.md`).
 - **Decisión:**
   - En las muestras 14 y 15 del Challenge 1.0 y en el Challenge 2.0, el ruido y el sesgo (y el MEI en el 2.0) del código propio deben quedar **dentro del intervalo** de los códigos locales (por subsets) publicados. El **objetivo** es no ser peor que su mediana.
@@ -1042,6 +1043,41 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Errores a propósito, todos detectados: orden del polinomio, sentido del cruce, origen de λ, ruido de la imagen
     deformada, exponente del MEI, εxx en lugar de εyy y tolerancia del 10 %.
   - Resultados en `validacion_etapa2.md` §8.
+
+---
+
+## D-059 · Comparación con los códigos publicados: configuración del 1.0 y qué códigos cuentan (T-24, modifica D-030)
+
+- **Fecha:** 2026-12-12 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:**
+  - D-030 pide ruido y sesgo (y MEI en el 2.0) dentro del intervalo de los códigos locales publicados.
+  - Con la configuración por defecto (subset 25), el ruido de Sample14 da 0,0162 px y el máximo publicado es 0,015.
+  - El artículo de 2018 no dice qué configuración usó cada participante ni qué códigos son locales.
+- **Decisión** (la 1 y la 5 son del usuario, **conociendo ya las cifras**):
+  1. El Challenge 1.0 se juzga con **subset 31, paso 5, orden 1**, igual en las muestras 14 y 15. El incumplimiento con
+     subset 25 se publica siempre al lado.
+  2. El intervalo del 1.0 es el de los 11 códigos (A a K).
+  3. «Dentro del intervalo» es un límite superior: ser mejor que el mejor no incumple.
+  4. En el 2.0, el orden 1 se compara con los locales afines.
+     - No cuentan los repetidos: `Local.B` (= `Local.Affine.C`) ni la deformación de `Local.Affine.D`
+       (= `Local.Quad.C` en %).
+     - `Local.Affine.G` no amplía el máximo de Star 5, por atípico, pero cuenta en la mediana.
+     - El orden 2, los globales y los `Misc` son información.
+  5. El análisis se valida con el ruido y el sesgo del código A. El RMSE es informativo: en Sample15 da 0,0444 px
+     frente a 0,045, 0,00002 px más de lo que admitía el plan.
+- **Justificación:**
+  - El ruido depende sobre todo del subset. El medido coincide con el teórico de un subset sin ponderar a ±4 % (0,0162
+    frente a 0,0160 px con 25; 0,0124 frente a 0,0129 px con 31).
+  - Ese valor teórico es una estimación, no una cota: un código que filtre puede quedar por debajo.
+- **Alternativas descartadas:** mantener el subset 25 y dar C-7 por no cumplida; comparar con OpenCorr y DICe a igual
+  subset (la comparación más justa, pero hay que compilarlos fuera del repositorio).
+- **Resultado** (campaña con `f1593e4`): C-7 y C-8 cumplidas. La mediana se alcanza en 3 de las 8 métricas.
+- **Corrección asociada:** la región de los cortes de T-22 empezaba en 55 px en lugar de 50 (`challenge_1.CORTES`).
+- **Consecuencias:**
+  - La configuración por defecto no cambia (subset 25, D-053).
+  - Con orden 2, el MEI de deformación queda fuera del intervalo de los cuadráticos con subsets 21 y 29.
+- **Verificación:** `src/tests/test_comparacion_codigos.py` y `test_region_de_los_cortes_es_la_del_articulo`; resultados
+  en `validacion_etapa2.md` §9.
 
 ---
 

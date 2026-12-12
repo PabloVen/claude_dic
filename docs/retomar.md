@@ -6,12 +6,12 @@ los detalles prácticos del entorno. Las reglas generales están en `docs/plan_e
 
 ## 0. Cómo empezar en una conversación nueva
 
-Basta con escribir: «Lee docs/retomar.md y sigue con la T-24». Claude debe:
+Basta con escribir: «Lee docs/retomar.md y sigue con la T-25». Claude debe:
 1. leer este documento entero y, de `plan_etapa2.md`, la tarea, sus anexos y las decisiones que cite;
 2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
 3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
 
-Tareas hechas: T-01 a T-23 y T-29. Pendientes de la etapa 2: T-24 a T-28 (orden en `plan_etapa2.md` §7).
+Tareas hechas: T-01 a T-24 y T-29. Pendientes de la etapa 2: T-25 a T-28 (orden en `plan_etapa2.md` §7).
 
 ## 1. Dónde está cada cosa
 
@@ -19,31 +19,21 @@ Tareas hechas: T-01 a T-23 y T-29. Pendientes de la etapa 2: T-24 a T-28 (orden 
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
 | Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §11 E-13, §12 E-9) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-058. **Siguiente libre: D-059** |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-059. **Siguiente libre: D-060** |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 | Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-7, con semilla (las sintéticas) y commit |
-| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-8, primera parte (T-21), C-7, parte de T-22 (T-22) y C-8, parte de T-23 (T-23); quedan C-7 y C-8 en T-24 |
+| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-7 (T-22 y T-24; las muestras 14 y 15, con subset 31, D-059) y C-8 (T-21, T-23 y T-24) |
 
-## 2. Siguiente tarea: T-24 (comparación con los códigos publicados)
+## 2. Siguiente tarea: T-25 (reproducibilidad y trazabilidad de una correlación completa)
 
-- **Especificación:** `plan_etapa2.md` (T-24). Cubre C-7 y C-8 (la parte de DE-1) y depende del criterio de DE-1,
-  que es una decisión del usuario: hay que preguntárselo antes del plan.
-  - **2.0:** recalcular ruido, ℓ₁₀% y MEI de cada código de `Results/` con el mismo análisis que el propio y
-    comprobarlo reproduciendo alguna cifra de las figuras 8 a 10 del artículo.
-  - **1.0:** tablas 4 a 8 del artículo (imágenes en el PDF) para las muestras 14 y 15; validar el análisis de cortes
-    con `Sample14_ExampleInput_CodeA.dat`.
-  - Si una cifra no se puede obtener, la alternativa de D-030 (OpenCorr y DICe fuera del repositorio).
-- **Lo útil de T-22 y T-23:**
-  - `challenge_2.py`: `l10`, `mei`, `mei_codigo`, `ruido_corte`, `razon_teorica_corte` y `coherente` trabajan sobre
-    arrays (x, λ, medida), así que se aplican tal cual a los CSV de `Results/` (`datos.resultados_challenge_2`;
-    las carpetas Star5 y Star6 están intercambiadas). `Estrella.periodo` usa ya las fórmulas del artículo (D-058).
-  - El barrido propio (subsets 9–49, órdenes 1 y 2, Star 2 y 5) está en `salida/e8/resultados.json` y en la línea
-    base (`E-8`, `mei_codigo`); `validacion_etapa2.md` §8.4.
-  - Los cortes de las muestras 14 y 15 con la configuración de las pautas están en `salida/e7/` (T-22).
-  - El MEI del propio ajuste de orden 12 tiene sesgo (99,3 frente a 99,8 px exactos): comparar siempre con el mismo
-    método.
-- T-25 depende solo de T-15; T-24 depende de T-22 y T-23.
+- **Especificación:** `plan_etapa2.md` (T-25). Cubre C-9 y depende de T-14 y T-15, ya hechas.
+  - Dos procesos de Python distintos generan un par, correlacionan con propagación, guardan en `.rdic.h5` y releen.
+  - Aceptación: SHA-256 iguales de todos los arrays de resultado; resultado independiente del orden de los POI (T-09);
+    procedencia y parámetros presentes. En local (Windows) y en la CI, cada máquina contra sí misma.
+- **Fichero:** `src/tests/test_reproducibility.py`.
+- **Comparación con los códigos publicados (T-24), por si hace falta:** `validacion/comparacion_codigos.py`, D-059 y
+  `validacion_etapa2.md` §9. Las decisiones DE-1 a DE-8 están todas tomadas (D-030 a D-037).
 
 ## 3. Estado del código relevante
 
@@ -87,7 +77,7 @@ Tareas hechas: T-01 a T-23 y T-29. Pendientes de la etapa 2: T-24 a T-28 (orden 
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 752 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 220 s);
+  - 773 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 350 s);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
   - CI vista en el navegador integrado: runs #14 a #47 en verde (OpenCV se instala en Linux y Windows); el #47

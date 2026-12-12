@@ -534,5 +534,214 @@
    "Star1": true,
    "Star3": true
   }
+ },
+ "T-24": {
+  "c7": true,
+  "c8": true,
+  "commit": "f1593e4b6b940bb632edd82d8a98c9658dc9fd7c",
+  "criterio": {
+   "Sample14/L31/ruido": {
+    "cumple": true,
+    "max": 0.015,
+    "mediana": 0.011,
+    "min": 0.005,
+    "n": 11,
+    "objetivo": false,
+    "propio": 0.012425051619911752
+   },
+   "Sample14/L31/sesgo_max": {
+    "cumple": true,
+    "max": 0.056,
+    "mediana": 0.018,
+    "min": 0.012,
+    "n": 11,
+    "objetivo": false,
+    "propio": 0.020699852906164343
+   },
+   "Sample15/L31/ruido": {
+    "cumple": true,
+    "max": 0.0256,
+    "mediana": 0.0143,
+    "min": 0.0096,
+    "n": 11,
+    "objetivo": true,
+    "propio": 0.010871490386031902
+   },
+   "Sample15/L31/sesgo_max": {
+    "cumple": true,
+    "max": 0.363,
+    "mediana": 0.185,
+    "min": 0.089,
+    "n": 11,
+    "objetivo": false,
+    "propio": 0.21557257963748178
+   },
+   "Star5/o1/l10_L25": {
+    "cumple": true,
+    "max": 100.9687633335684,
+    "mediana": 98.03295446284471,
+    "min": 70.48079954166232,
+    "n": 7,
+    "objetivo": true,
+    "propio": 94.1321821518995
+   },
+   "Star5/o1/mei": {
+    "cumple": true,
+    "max": 0.6536338476188979,
+    "mediana": 0.5973884193259396,
+    "min": 0.36104386161411,
+    "n": 7,
+    "objetivo": true,
+    "propio": 0.5699029598223745
+   },
+   "Star5/o1/sigma_L25": {
+    "cumple": true,
+    "max": 0.007206161827516423,
+    "mediana": 0.006400538795675082,
+    "min": 0.005038923726462134,
+    "n": 7,
+    "objetivo": false,
+    "propio": 0.006413136637606913
+   },
+   "Star6/o1/L25/mei": {
+    "cumple": true,
+    "max": 11.891875902345193,
+    "mediana": 4.557711056439718,
+    "min": 3.612122873998271,
+    "n": 5,
+    "objetivo": false,
+    "propio": 4.817509992086237
+   }
+  },
+  "cumple": true,
+  "fecha": "2026-12-12",
+  "informacion": {
+   "Sample14/L25/rmse": {
+    "cumple": true,
+    "max": 0.022,
+    "mediana": 0.013,
+    "min": 0.01,
+    "n": 11,
+    "objetivo": false,
+    "propio": 0.017130205911610387
+   },
+   "Sample14/L25/ruido": {
+    "cumple": false,
+    "max": 0.015,
+    "mediana": 0.011,
+    "min": 0.005,
+    "n": 11,
+    "objetivo": false,
+    "propio": 0.016177938913501867
+   },
+   "Sample14/L25/sesgo_max": {
+    "cumple": true,
+    "max": 0.056,
+    "mediana": 0.018,
+    "min": 0.012,
+    "n": 11,
+    "objetivo": true,
+    "propio": 0.01772892020793547
+   },
+   "Sample14/L31/rmse": {
+    "cumple": true,
+    "max": 0.022,
+    "mediana": 0.013,
+    "min": 0.01,
+    "n": 11,
+    "objetivo": false,
+    "propio": 0.01375711457150528
+   },
+   "Sample15/L25/rmse": {
+    "cumple": true,
+    "max": 0.1,
+    "mediana": 0.028,
+    "min": 0.023,
+    "n": 11,
+    "objetivo": true,
+    "propio": 0.027327280480255157
+   },
+   "Sample15/L25/ruido": {
+    "cumple": true,
+    "max": 0.0256,
+    "mediana": 0.0143,
+    "min": 0.0096,
+    "n": 11,
+    "objetivo": true,
+    "propio": 0.01348258805457184
+   },
+   "Sample15/L25/sesgo_max": {
+    "cumple": true,
+    "max": 0.363,
+    "mediana": 0.185,
+    "min": 0.089,
+    "n": 11,
+    "objetivo": true,
+    "propio": 0.17682321510476323
+   },
+   "Sample15/L31/rmse": {
+    "cumple": true,
+    "max": 0.1,
+    "mediana": 0.028,
+    "min": 0.023,
+    "n": 11,
+    "objetivo": false,
+    "propio": 0.03476474758937869
+   },
+   "Star5/o2/l10_L25": {
+    "cumple": true,
+    "max": 31.38537516228,
+    "mediana": 30.399667328979127,
+    "min": 28.37157000501831,
+    "n": 4,
+    "objetivo": false,
+    "propio": 31.12245895210016
+   },
+   "Star5/o2/mei": {
+    "cumple": true,
+    "max": 0.36818708839533265,
+    "mediana": 0.36402330947755757,
+    "min": 0.3555877377815236,
+    "n": 4,
+    "objetivo": true,
+    "propio": 0.3516969696281495
+   },
+   "Star5/o2/sigma_L25": {
+    "cumple": true,
+    "max": 0.014105951006150242,
+    "mediana": 0.01314308345853292,
+    "min": 0.01220671934174168,
+    "n": 4,
+    "objetivo": true,
+    "propio": 0.012181918894330826
+   },
+   "Star6/o2/L21/mei": {
+    "cumple": false,
+    "max": 2.9796912383936447,
+    "mediana": 2.2500945507984467,
+    "min": 1.5390831735450607,
+    "n": 4,
+    "objetivo": false,
+    "propio": 3.5507123499004174
+   },
+   "Star6/o2/L29/mei": {
+    "cumple": false,
+    "max": 2.9796912383936447,
+    "mediana": 2.2500945507984467,
+    "min": 1.5390831735450607,
+    "n": 4,
+    "objetivo": false,
+    "propio": 3.0921793095751124
+   },
+   "Star6/o2/L41/mei": {
+    "cumple": true,
+    "max": 2.9796912383936447,
+    "mediana": 2.2500945507984467,
+    "min": 1.5390831735450607,
+    "n": 4,
+    "objetivo": false,
+    "propio": 2.597682102778452
+   }
+  }
  }
 }

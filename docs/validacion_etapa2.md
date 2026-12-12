@@ -1,6 +1,6 @@
 # Validación de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §3, §11 y §12 completos (T-02, T-06, T-10, T-12, T-17); §4 a §10 pendientes · **Plan:** `docs/plan_etapa2.md`
+**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §9, §11 y §12 completos (T-02, T-06, T-10, T-12, T-17 a T-24); §10 pendiente (T-27) · **Plan:** `docs/plan_etapa2.md`
 
 Resumen de las campañas de validación de la etapa 2: datos, cifras, semillas y commit de cada resultado. Los
 scripts están en `validacion/`, las salidas completas en `salida/` (fuera de git) y la línea base para R-T3 en
@@ -148,7 +148,7 @@ menor que el de un par real. Se informa por separado.
   (amplitud ≈ 0,5 px) y la deformación de Star 6 (≈ 0,05). Con estos ficheros, la resolución espacial, el ruido
   y el MEI de los códigos publicados se pueden **recalcular** con el mismo método que para el código propio, sin
   digitalizar figuras.
-- **Challenge 1.0:** las tablas 4 a 8 del artículo (ruido, sesgo, RMSE y resolución de 12 códigos en las
+- **Challenge 1.0:** las tablas 4 a 8 del artículo (ruido, sesgo, RMSE y resolución de 11 códigos en las
   muestras 14 y 15) son **imágenes** en el PDF: hay que leerlas a mano en T-24. Se dispone además de los scripts
   de MATLAB de los autores y del resultado de ejemplo del código A (`Sample14_ExampleInput_CodeA.dat`,
   `Sample15_ExampleInput_CodeA.dat`). El formato de envío fue: columnas `x, y, u, v, Exx, Eyy, Exy, coeficiente
@@ -775,11 +775,11 @@ Campaña `validacion/challenge_1.py`. Se ejecutó con el commit `881306e` sin ca
   - ≥ 99 % de válidos.
 - **Cortes de las muestras 14 y 15:** como los scripts de MATLAB de los autores (`Sample14_LineCut.m`,
   `Sample14_rsme.m`, `Sample15_LineCut.m`, `Sample15_rmse.m`).
-  - **Muestra 14:** media y std de u en las filas y = 55…545 (cada 10 px con paso 5), con std de N − 1.
-  - **Muestra 15:** media y std de v en las columnas x = 55…1935, con std de N.
+  - **Muestra 14:** media y std de u en las filas y = 50…540 (cada 10 px con paso 5), con std de N − 1.
+  - **Muestra 15:** media y std de v en las columnas x = 50…1930, con std de N.
   - **En las dos:** ruido = media de la std; sesgo = media − verdad. El RMSE en la región interior divide entre
     todos sus puntos.
-  - **Pendiente:** T-24 valida este análisis con el ejemplo del código A.
+  - T-24 ha validado este análisis con el ejemplo del código A y ha corregido su región (§9.1).
 
 ### 7.2 C-7 en la lista cerrada
 
@@ -926,15 +926,16 @@ Campaña con el commit `9514880` (válidos sobre todos los POI):
 
 | Conjunto | Configuración | Imagen | Ruido (px) | máx. \|sesgo\| (px) | RMSE (px) |
 | --- | --- | --- | --- | --- | --- |
-| Sample14 | referencia (paso 8) | L1 / L3 / L5 | 0,0161 / 0,0161 / 0,0160 | 0,0124 / 0,0123 / 0,0168 | 0,0168 / 0,0167 / 0,0170 |
-| Sample14 | pautas (paso 5) | L1 / L3 / L5 | 0,0163 / 0,0162 / 0,0163 | 0,0119 / 0,0118 / 0,0189 | 0,0170 / 0,0168 / 0,0171 |
+| Sample14 | referencia (paso 8) | L1 / L3 / L5 | 0,0161 / 0,0160 / 0,0160 | 0,0120 / 0,0120 / 0,0168 | 0,0167 / 0,0166 / 0,0169 |
+| Sample14 | pautas (paso 5) | L1 / L3 / L5 | 0,0164 / 0,0162 / 0,0162 | 0,0130 / 0,0134 / 0,0177 | 0,0169 / 0,0167 / 0,0171 |
 | Sample15 | referencia (paso 8) | K250 (las 8: K50–K400) | 0,0135 (0,0134–0,0138) | 0,167 (0,131–0,178) | 0,029 (0,026–0,030) |
-| Sample15 | pautas (paso 5) | K250 (las 8) | 0,0135 (0,0133–0,0137) | 0,178 (0,171–0,178) | 0,027 (0,027–0,028) |
+| Sample15 | pautas (paso 5) | K250 (las 8) | 0,0135 (0,0133–0,0137) | 0,177 (0,171–0,178) | 0,027 (0,027–0,028) |
 
 - **Sample14:** el sesgo máximo está en el extremo derecho, donde el periodo del seno es más corto. Es la
   atenuación por la función de forma (T-21).
 - **Sample15:** el sesgo máximo está en la discontinuidad.
-- **Pendiente:** la comparación con los 12 códigos publicados (tablas 4 a 8 del artículo) es de T-24.
+- **Región corregida en T-24** (desde 50 px, no 55; D-059): las cifras de la tabla son las corregidas, con el mismo
+  código de correlación. La comparación con los 11 códigos publicados está en §9.2.
 
 ### 7.8 Línea base y conclusión
 
@@ -942,7 +943,7 @@ Campaña con el commit `9514880` (válidos sobre todos los POI):
   el valor de R-U1, el de R-U3, los válidos y si cumple, más los válidos mínimos y el RMSE máximo de cada conjunto
   (commit `881306e`).
 - **Conclusión:** C-7, parte de T-22, cumplida. La parte de T-24 (comparación con los códigos publicados en las
-  muestras 14 y 15) sigue pendiente.
+  muestras 14 y 15) está en §9.2.
 
 ### 7.9 Qué no se ha medido aquí
 
@@ -1064,13 +1065,13 @@ Desplazamiento, paso 4, subsets de 9 a 49 de 4 en 4 (como los `Results/` de Loca
   más pequeños.
   - Orden 1: de 0,77 a 0,52 px² entre los subsets 9 y 33 en Star 2. A partir del 37, ℓ₁₀% queda fuera del rango.
   - Orden 2: de 0,83 a 0,33 px²; se estabiliza desde el subset 33, en 0,33–0,34 px².
-- La comparación con los 12 códigos es de T-24.
+- La comparación con los códigos publicados está en §9.3.
 
 ### 8.5 Línea base, conclusión y lo que no se ha medido
 
 - **Línea base:** la clave `E-8` de `validacion/linea_base_etapa2.json` guarda, por conjunto y configuración, ℓ₁₀%
   medido, el teórico y la desviación, más σ, ℓ₁₀% y MEI, el MEI de cada «código» del barrido y la verdad.
-- **Conclusión:** C-8, parte de T-23, cumplida. Queda la comparación según DE-1 (T-24).
+- **Conclusión:** C-8, parte de T-23, cumplida. La comparación según DE-1 (T-24) está en §9.
 - **No se ha medido:**
   - el MEI de deformación con el barrido (VSG variables), que es lo de la figura 12 del artículo;
   - el efecto del paso en el corte (los códigos publicados dan un valor por píxel);
@@ -1079,7 +1080,94 @@ Desplazamiento, paso 4, subsets de 9 a 49 de 4 en 4 (como los `Results/` de Loca
 
 ## 9. Comparación con los códigos publicados (T-24)
 
-Pendiente.
+`validacion/comparacion_codigos.py`, commit `f1593e4` sin cambios, 8 procesos, 314 s. Criterio: D-030, modificado por
+D-059. «Dentro del intervalo» es un límite superior; no ser peor que la mediana es un objetivo, no una condición.
+
+### 9.1 Validación del análisis
+
+- **Challenge 1.0**, con el fichero de ejemplo del código A (calculado; tabla del artículo):
+
+| Muestra | Ruido (px) | Sesgo máx. (px) | RMSE (px), informativo |
+| --- | --- | --- | --- |
+| Sample14 | 0,0048; 0,005 | 0,0562; 0,056 | 0,0225; 0,022 |
+| Sample15 | 0,0111; 0,0111 | 0,2723; 0,273 | 0,0444; 0,045 |
+
+  - El RMSE de Sample15 se sale de la tolerancia que fijaba el plan (±0,0006 px) por 0,00002 px. El usuario decidió,
+    visto el resultado, dejar el RMSE como información (D-059). El artículo avisa (nota 3) de que sus tablas, hechas
+    con LabVIEW, difieren algo de los scripts de MATLAB, que son los que se han seguido.
+- **Challenge 2.0**, MEI respecto a Local.Affine.B (calculado; rótulo de la figura 11): A +6,4 (+6), D +15,5 (+14),
+  E +5,6 (+6), F −4,4 (−4), G +80,9 (+83) y H +5,6 % (+5). Todos a ±3 puntos.
+- **Corrección de T-22:** la región de los cortes empezaba en 55 px y debe empezar en 50. `*_ReadData.m` completa
+  la matriz desde 0, así que el índice 11 es 50 px; el artículo da (50, 50) a (545, 1995) y a (940, 1925). Las cifras
+  propias cambian ≤ 0,0016 px (el sesgo de Sample14 L3 con paso 5) y ningún veredicto cambia. §7.7 ya lleva las corregidas.
+
+### 9.2 Challenge 1.0 (C-7)
+
+Desplazamiento, paso 5, orden 1, frente a los 11 códigos (A a K). El artículo no dice cuáles son locales, así que el
+intervalo es el de todos.
+
+| Métrica (px) | Publicado: mín.–máx.; mediana | Propio, subset 31 (criterio) | Propio, subset 25 (por defecto) |
+| --- | --- | --- | --- |
+| Sample14 L5, ruido | 0,005–0,015; 0,011 | 0,0124: dentro, peor que la mediana | **0,0162: fuera** |
+| Sample14 L5, sesgo máx. | 0,012–0,056; 0,018 | 0,0207: dentro, peor que la mediana | 0,0177: mejor que la mediana |
+| Sample14 L5, RMSE (inf.) | 0,010–0,022; 0,013 | 0,0138 | 0,0171 |
+| Sample15 K250, ruido | 0,0096–0,0256; 0,0143 | 0,0109: mejor que la mediana | 0,0135: mejor que la mediana |
+| Sample15 K250, sesgo máx. | 0,089–0,363; 0,185 | 0,216: dentro, peor que la mediana | 0,177: mejor que la mediana |
+| Sample15 K250, RMSE (inf.) | 0,023–0,100; 0,028 | 0,0348 | 0,0273 |
+
+**C-7: cumplida con subset 31.** Con la configuración por defecto **no** se cumpliría, por el ruido de Sample14.
+- El subset 31 se eligió después de conocer ese resultado (decisión del usuario, D-059). Cada participante eligió su
+  configuración y el artículo no la publica.
+- El ruido teórico de un subset sin ponderar, `√2·σ_n/√(N·⟨g²⟩)`, es 0,0160 px con 25 y 0,0129 px con 31. El medido es
+  0,0162 y 0,0124: está al nivel de la teoría, así que la diferencia viene del tamaño del subset.
+- Es una estimación y no una cota: con 31 la medida queda un 4 % por debajo, y un código que filtre sus resultados
+  puede bajar más.
+
+### 9.3 Challenge 2.0 (C-8)
+
+Mismas funciones para los CSV de `Results/` que para el código propio. Orden 1 frente a los locales afines:
+
+| Métrica | Publicado: mín.–máx.; mediana | n | Propio | Resultado |
+| --- | --- | --- | --- | --- |
+| Star 5, MEI (px²) | 0,361–0,654; 0,597 | 7 | 0,570 | Mejor que la mediana |
+| Star 5, σ con subset 25 (px) | 0,00504–0,00721; 0,00640 | 7 | 0,00641 | Dentro; 0,2 % peor que la mediana |
+| Star 5, ℓ₁₀% con subset 25 (px) | 70,5–101,0; 98,0 | 7 | 94,1 | Mejor que la mediana |
+| Star 6, MEI de deformación (px²) | 3,61–11,9; 4,56 | 5 | 4,82 | Dentro; 6 % peor que la mediana |
+
+**C-8, parte de T-24: cumplida.**
+- **Star 5:** el máximo excluye Local.Affine.G (1,02), atípico también para el artículo; la mediana lo incluye. A
+  subset 25 se interpola en log-log.
+- **Star 6:** subset 25, paso 8, ventanas de 3 a 11 POI.
+- **Objetivo (mediana):** se alcanza en 3 de las 8 métricas del criterio: ruido de Sample15, y MEI y ℓ₁₀% de Star 5.
+
+**Orden 2 frente a los `Local.Quad` (información):**
+
+| Métrica | Publicado: mín.–máx.; mediana | Propio |
+| --- | --- | --- |
+| Star 5, MEI (px²) | 0,356–0,368; 0,364 | 0,352, mejor que todos |
+| Star 6, MEI de deformación (px²) | 1,54–2,98; 2,25 | 3,55 (subset 21), 3,09 (29) y 2,60 (41) |
+
+- En deformación, el orden 2 **queda fuera del intervalo** con los subsets 21 y 29. La deformación sale del ajuste de
+  plano (D-051), no del gradiente de la función de forma. Si se quiere usar el orden 2 para deformación, conviene
+  revisarlo.
+
+### 9.4 Los ficheros de `Results/`
+
+- Se leen los 54; dos están vacíos (`*_None.csv`).
+- **Repetidos:**
+  - `Local.B` es idéntico a `Local.Affine.C` en desplazamiento.
+  - La deformación de `Local.Affine.D` es la de `Local.Quad.C`, en %. No cuenta como afín: no se sabe de cuál de los
+    dos códigos es.
+- **Sin ℓ₁₀%:** la deformación de `Local.Affine.G` (el artículo tampoco la incluye).
+- **Local.Affine.H**, deformación: cae en los bordes de la imagen y solo 3 de sus 12 ventanas dan ℓ₁₀%. Sale 5,25, y
+  ≈ 4,9 en la figura 13. No cambia ni el máximo ni la mediana.
+
+### 9.5 Lo que no se ha comparado
+
+- La deformación de las muestras 14 y 15: se calcula (VSG 51: ruido de 605 y 563 µε), pero los artículos no dan el VSG
+  de cada código.
+- Las frecuencias de corte de la tabla 6 (1.0).
+- OpenCorr y DICe (alternativa de D-030): no han hecho falta.
 
 ## 10. Tiempos (T-27, E-12)
 
