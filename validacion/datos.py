@@ -438,30 +438,84 @@ def catalogo_challenge_2() -> list[Conjunto]:
     return S
 
 
+def _numero(x: str) -> float:
+    try:
+        return float(x)
+    except ValueError:
+        return float("nan")
+
+
+def _sin_ceros_de_borde(v: np.ndarray) -> np.ndarray:
+    """NaN en las rachas de ceros exactos de los extremos: algunos códigos los escriben donde no hay dato."""
+    v = v.copy()
+    con_dato = np.flatnonzero(np.isfinite(v) & (v != 0.0))
+    if con_dato.size:
+        v[: con_dato[0]] = np.nan
+        v[con_dato[-1] + 1 :] = np.nan
+    return v
+
+
+def _longitudes(cabeceras: list[list[str]], cols: list[int]) -> list[str]:
+    """Primer número de la cabecera de cada columna, en la primera fila que lo tiene en todas; si no, ``#k``."""
+    for fila in cabeceras:
+        nums = [re.search(r"\d+(?:\.\d+)?", fila[c]) for c in cols]
+        if all(nums):
+            claves = [f"{float(m.group()):g}" for m in nums]
+            return [f"{k}#{n + 1}" if claves.count(k) > 1 else k for n, k in enumerate(claves)]
+    return [f"#{n + 1}" for n in range(len(cols))]
+
+
 def resultados_challenge_2(ruta: str | Path) -> dict:
     """Lee un CSV de ``Results/`` del Challenge 2.0 (línea central, cada píxel).
 
     Devuelve ``{"pixel": (N,), "ruido": {L: (N,)}, "deformada": {L: (N,)}}`` con ``L`` el parámetro de longitud
-    (subset o elemento) de la cabecera. Formato: fila 1 ``Subset, L…, , L…``; fila 2 ``Pixel, Noise…, ,
-    Deformed…``; después una fila por píxel (columnas desde 1, como en el artículo).
+    (subset, VSG o elemento) de la cabecera y los píxeles como los numera el fichero (normalmente desde 1). Un
+    fichero vacío (``*_None.csv``) da los tres vacíos. Cada participante usó su formato (T-24):
+
+    - La cabecera acaba en la fila que empieza por ``Pixel``; las longitudes están en la última ``Subset`` anterior
+      o, si ahí no hay números, en las filas siguientes. Si se repiten, la clave lleva ``#k``.
+    - Las columnas con «noise» en la cabecera son de ruido y las demás con datos, deformadas, en el mismo orden. Si
+      ninguna lo dice, van alternadas (ruido, deformada).
+    - La deformación en % (mediana de ``|deformada|`` > 1) se pasa a fracción; el desplazamiento llega a 0,5 px.
+    - Los ceros de los bordes pasan a NaN, y el píxel se reconstruye desde el primero (hay ficheros redondeados a
+      tres cifras).
 
     Aviso: las carpetas se llaman ``DisplacementResults_Star6`` y ``StrainResults_Star5``, pero por su contenido
     (amplitud ≈ 0,5 px en la primera y ≈ 0,05 en la segunda) son el desplazamiento de Star 5 y la deformación
     de Star 6, como en el artículo.
     """
-    with open(ruta, newline="", encoding="utf-8-sig") as f:
+    with open(ruta, newline="", encoding="utf-8-sig", errors="replace") as f:
         filas = list(csv.reader(f))
-    long_, tipo = filas[0], filas[1]
-    datos = np.array([[float(x) if x.strip() not in ("", "NaN", "nan") else np.nan for x in fila]
-                      for fila in filas[2:] if fila and fila[0].strip()], dtype=np.float64)
-    out = {"pixel": datos[:, 0], "ruido": {}, "deformada": {}}
-    for j in range(1, len(tipo)):
-        t = tipo[j].strip().lower()
-        if t.startswith("noise"):
-            out["ruido"][long_[j].strip()] = datos[:, j]
-        elif t.startswith("deform"):
-            out["deformada"][long_[j].strip()] = datos[:, j]
-    return out
+    if not filas:
+        return {"pixel": np.empty(0), "ruido": {}, "deformada": {}}
+    inicio = [fila[0].strip().lower() if fila else "" for fila in filas]
+    i = next((k for k, t in enumerate(inicio) if t.startswith("pixel")), None)
+    if i is None:
+        raise ValueError(f"{ruta}: no hay fila «Pixel»")
+    j = max((k for k in range(i) if inicio[k].startswith("subset")), default=i)
+    cuerpo = [fila for fila in filas[i + 1 :] if fila and fila[0].strip()]
+    ancho = max(len(fila) for fila in filas[j:])
+
+    def completa(fila):
+        return [x.strip() for x in fila] + [""] * (ancho - len(fila))
+
+    cab = [completa(fila) for fila in filas[j : i + 1]]
+    tabla = np.array([[_numero(x) for x in completa(fila)] for fila in cuerpo], dtype=np.float64)
+    cols = [c for c in range(1, ancho) if np.any(np.isfinite(tabla[:, c]))]
+    ruido = [c for c in cols if any("noise" in fila[c].lower() for fila in cab)]
+    if ruido:
+        deformada = [c for c in cols if c not in ruido]
+    else:
+        ruido, deformada = cols[::2], cols[1::2]
+    if len(ruido) != len(deformada):
+        raise ValueError(f"{ruta}: {len(ruido)} columnas de ruido y {len(deformada)} deformadas")
+    claves = _longitudes(cab, ruido)
+    n = {k: _sin_ceros_de_borde(tabla[:, c]) for k, c in zip(claves, ruido)}
+    d = {k: _sin_ceros_de_borde(tabla[:, c]) for k, c in zip(claves, deformada)}
+    if np.nanmedian(np.abs(np.concatenate(list(d.values())))) > 1.0:
+        n = {k: v / 100.0 for k, v in n.items()}
+        d = {k: v / 100.0 for k, v in d.items()}
+    return {"pixel": tabla[0, 0] + np.arange(len(tabla), dtype=np.float64), "ruido": n, "deformada": d}
 
 
 def conjuntos_ru() -> list[str]:

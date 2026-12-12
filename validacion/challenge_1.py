@@ -190,24 +190,25 @@ def medir(r, verdad, forma, roi=None, u_verdad: float = 0.0) -> dict:
 
 # --- Cortes de las muestras 14 y 15 (scripts de MATLAB de los autores) ------------------------------------
 
-# Muestra 14: u(x); se promedian las filas y = 55…545 (cada 10 px con paso 5, «11:2:110»), std con N − 1, RMSE en
-# x ∈ [55, 2000], y ∈ [55, 550]. Muestra 15: v(y); se promedian las columnas x = 55…1935 («11:2:387»), std con N
-# (``nanstd(…, 1, 2)``), RMSE en y ∈ [55, 945], x ∈ [55, 1930]. El RMSE divide entre todos los puntos de la
-# región, también los que faltan, como ``Sample14_rsme.m`` y ``Sample15_rmse.m``.
+# Muestra 14: u(x); se promedian las filas y = 50…540 (cada 10 px con paso 5, «11:2:110»), std con N − 1, RMSE en
+# x ∈ [50, 1995], y ∈ [50, 545]. Muestra 15: v(y); se promedian las columnas x = 50…1930 («11:2:387»), std con N
+# (``nanstd(…, 1, 2)``), RMSE en y ∈ [50, 940], x ∈ [50, 1925]. El RMSE divide entre todos los puntos de la
+# región, también los que faltan, como ``Sample14_rsme.m`` y ``Sample15_rmse.m``. El índice 11 es 50 px porque
+# ``*_ReadData.m`` completa la matriz desde 0 (corregido en T-24, D-059: en T-22 se tomó 55).
 CORTES = {
     "Sample14": {
         "eje": "x",
-        "promedio": (55, 545),
+        "promedio": (50, 540),
         "ddof": 1,
-        "rmse_var": (55, 2000),
-        "rmse_prom": (55, 550),
+        "rmse_var": (50, 1995),
+        "rmse_prom": (50, 545),
     },
     "Sample15": {
         "eje": "y",
-        "promedio": (55, 1935),
+        "promedio": (50, 1930),
         "ddof": 0,
-        "rmse_var": (55, 945),
-        "rmse_prom": (55, 1930),
+        "rmse_var": (50, 940),
+        "rmse_prom": (50, 1925),
     },
 }
 

@@ -161,6 +161,19 @@ def test_corte_std_con_n_en_la_15_y_con_n_menos_1_en_la_14():
     assert c1.CORTES["Sample14"]["ddof"] == 1 and c1.CORTES["Sample15"]["ddof"] == 0
 
 
+def test_region_de_los_cortes_es_la_del_articulo():
+    """Artículo de 2018: RMSE de (50, 50) a (545, 1995), 39 000 puntos, y a (940, 1925), 67 304 (D-059)."""
+    for sid, var, prom, n in (
+        ("Sample14", (50, 1995), (50, 545), 39000),
+        ("Sample15", (50, 940), (50, 1925), 67304),
+    ):
+        c = c1.CORTES[sid]
+        assert (c["rmse_var"], c["rmse_prom"]) == (var, prom)
+        assert len(range(var[0], var[1] + 1, 5)) * len(range(prom[0], prom[1] + 1, 5)) == n
+    assert c1.CORTES["Sample14"]["promedio"] == (50, 540)  # 11:2:110, 50 filas
+    assert c1.CORTES["Sample15"]["promedio"] == (50, 1930)  # 11:2:387, 189 columnas
+
+
 def test_corte_rmse_divide_entre_todos_los_puntos():
     t, s, campo, verdad, _, reg = _campo("Sample14", 0.002, 0.0, 5)
     total = campo[reg].size
