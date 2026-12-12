@@ -97,3 +97,8 @@ python examples\generar_serie_traccion.py salida --size 512 --seed 42
 - Compilación sin `-ffast-math` ni `-march=native`; MSVC con `/fp:precise`.
 - Semillas explícitas en todo el generador; cada imagen de una serie tiene su propia semilla
   derivada (`SeedSequence.spawn`), así que la imagen k no cambia si cambia la serie.
+
+## Licencia
+
+MIT; ver [`LICENSE`](LICENSE). Los datos del DIC Challenge (`datasets/`) no forman parte del
+repositorio y tienen sus propias condiciones.

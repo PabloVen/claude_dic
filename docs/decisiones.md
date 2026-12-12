@@ -1113,6 +1113,21 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ---
 
+## D-061 · Licencia MIT y repositorio público
+
+- **Fecha:** 2026-12-12 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** el repositorio de GitHub era privado y se agotaron los minutos gratuitos de Actions. Los repositorios
+  públicos usan los runners estándar sin consumir minutos. Antes de publicarlo se revisó todo el historial (76 commits,
+  todas las ramas y etiquetas): sin credenciales, tokens, claves, entornos virtuales, binarios, datos ni rutas locales.
+  El correo del autor figura en los commits y se acepta que sea público.
+- **Decisión** (del usuario): licencia MIT (`LICENSE`, titular Pablo Venegas), declarada en `pyproject.toml`
+  (`license = { file = "LICENSE" }`, antes «Propietaria») y en el README. El repositorio pasa a público.
+- **Límites:** los datos del DIC Challenge siguen fuera de git y con sus condiciones; OpenCorr y DICe no se incluyen.
+- **Verificación:** `python -m pip install -e ".[dev]"` y `pip show richelieu-dic` (campo `License`); CI en verde tras
+  publicar el repositorio.
+
+---
+
 ## Pendientes de decisión
 
 | # | Cuestión | Necesaria para | Documento |
