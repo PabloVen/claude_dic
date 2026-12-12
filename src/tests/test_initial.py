@@ -215,18 +215,70 @@ def test_caracteristicas_iguales_con_cualquier_bloque(scene, monkeypatch):
     assert np.array_equal(A, B) and n == m
 
 
-def test_recorte_de_la_referencia(scene, monkeypatch):
-    """Semilado ``min(R, 128)`` en ``ref`` y ``2R`` en ``cur``: con lado ≤ 512 px no cambia nada."""
-    ref, _ = scene
-    grande = np.pad(ref, 256, mode="reflect")
+def _espia_recortes(monkeypatch) -> list:
     formas = []
     real = ini._to_uint8
     monkeypatch.setattr(ini, "_to_uint8", lambda a: formas.append(a.shape) or real(a))
+    return formas
+
+
+def test_recorte_de_la_referencia(scene, monkeypatch):
+    """Semilado ``R`` (o ``half_ref`` si es menor) en ``ref`` y ``2R`` en ``cur``."""
+    ref, _ = scene
+    grande = np.pad(ref, 256, mode="reflect")
+    formas = _espia_recortes(monkeypatch)
     ini.estimate_affine_features(ref, ref, 256, 256)  # R = 128
-    ini.estimate_affine_features(ref, ref, 256, 256, search=60)
+    ini.estimate_affine_features(ref, ref, 256, 256, search=60, half_ref=128)
     ini.estimate_affine_features(grande, grande, 512, 512)  # R = 256
-    r60, r128 = 2 * 60 + 1, 2 * 128 + 1
-    assert formas == [(r128, r128), (512, 512), (r60, r60), (241, 241), (r128, r128), (1024, 1024)]
+    ini.estimate_affine_features(grande, grande, 512, 512, half_ref=128)
+    lado = [(2 * h + 1,) * 2 for h in (128, 60, 120, 256)]
+    assert formas == [lado[0], (512, 512), lado[1], lado[2], lado[3], (1024, 1024), lado[0], (1024, 1024)]
+
+
+def test_recorte_pequeno_y_despues_el_completo(scene, monkeypatch):
+    """``estimate_seed``: si 128 px no bastan, recorte completo; con lado ≤ 512 px, un solo intento (D-062)."""
+    ref, _ = scene
+    grande = np.pad(ref, 256, mode="reflect")
+    llamadas = []
+    real = ini.estimate_affine_features
+
+    def falla_el_pequeno(*a, half_ref=None, **k):
+        llamadas.append(half_ref)
+        if half_ref == 128:
+            raise SeedError("el recorte pequeño no basta")
+        return real(*a, half_ref=half_ref, **k)
+
+    def sin_fft(*a, **k):
+        raise SeedError("sin FFT")
+
+    monkeypatch.setattr(ini, "estimate_translation_fft", sin_fft)
+    monkeypatch.setattr(ini, "estimate_affine_features", falla_el_pequeno)
+    r = estimate_seed(grande, grande, 512, 512)
+    assert llamadas == [128, 256] and r.method == "features" and _uv_err(r.p, np.zeros(6)) <= TRUTH_TOL
+    llamadas.clear()
+    with pytest.raises(SeedError, match="no basta"):
+        estimate_seed(ref, ref, 256, 256)  # R = 128: no se repite
+    assert llamadas == [128]
+
+
+def test_tope_de_puntos_de_la_referencia(scene, monkeypatch):
+    """Con más de ``SIFT_MAX_REF`` puntos se usan los más cercanos al POI, y la afín sigue siendo buena."""
+    ref, cur = scene
+    d = Affine.from_strain(rotation=math.radians(15.0), center=CENTER)
+    x, y = 250, 262
+    usados = []
+    real = ini._two_nearest
+    monkeypatch.setattr(ini, "_two_nearest", lambda da, db: usados.append(da) or real(da, db))
+    ini.estimate_affine_features(ref, cur(d), x, y)
+    monkeypatch.setattr(ini, "SIFT_MAX_REF", 200)
+    A, n = ini.estimate_affine_features(ref, cur(d), x, y)
+    todos, cerca = usados
+    assert len(todos) > 1000 and len(cerca) == 200 and n <= 200
+    puntos = cv2.SIFT_create().detect(ini._to_uint8(ref[y - 128 : y + 129, x - 128 : x + 129]), None)
+    r2 = np.array([(k.pt[0] - 128) ** 2 + (k.pt[1] - 128) ** 2 for k in puntos])
+    esperados = np.sort(np.argsort(r2, kind="stable")[:200])
+    assert np.array_equal(cerca, todos[esperados])
+    assert _uv_err(ini.affine_to_params(A, x, y), _truth(d, x, y)) <= P0_TOL[1]
 
 
 # --- 4. 50 realizaciones ---------------------------------------------------------------------

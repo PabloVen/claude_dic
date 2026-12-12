@@ -40,7 +40,8 @@ MIN_PEAK_RATIO = 1.2  # razón mínima entre el primer y el segundo máximo de l
 LOWE_RATIO = 0.75  # prueba de razón de Lowe (provisional, D-046)
 RANSAC_THRESHOLD = 2.0  # px, error de reproyección de RANSAC (provisional, D-046)
 MIN_INLIERS = 10  # mínimo de parejas coherentes con la afín (provisional, D-046)
-SIFT_HALF_REF = 128  # px, semilado máximo del recorte de la referencia para SIFT (D-062)
+SIFT_HALF_REF = 128  # px, semilado del primer recorte de la referencia para SIFT (D-062)
+SIFT_MAX_REF = 15_000  # puntos SIFT de la referencia, los más cercanos al POI (acota el coste; D-062)
 SIFT_BLOCK = 100_000  # descriptores de cur por bloque; ``knnMatch`` admite menos de 2¹⁸ (D-062)
 _VAR_REL = 1e-12  # varianza local relativa por debajo de la cual una posición de la ventana es constante
 
@@ -243,12 +244,13 @@ def estimate_affine_features(
     search: int | None = None,
     ratio: float = LOWE_RATIO,
     ransac_seed: int = 0,
+    half_ref: int | None = None,
 ):
     """Afín ``x_cur = A·(X, Y, 1)`` alrededor del POI entero ``(x, y)`` por SIFT y RANSAC.
 
-    Recortes alrededor del POI: en ``ref``, semilado ``min(R, SIFT_HALF_REF)``, para que el coste no crezca con la
-    cuarta potencia del lado; en ``cur``, semilado ``2R`` (``R = search``, por defecto ¼ del lado mayor). Los
-    descriptores de ``cur`` se emparejan por bloques (``_two_nearest``, D-062). Las parejas se ordenan de
+    Recortes alrededor del POI: en ``ref``, semilado ``R`` (``half_ref`` si se da y es menor), con los
+    ``SIFT_MAX_REF`` puntos más cercanos al POI como mucho; en ``cur``, semilado ``2R`` (``R = search``, por
+    defecto ¼ del lado mayor), con los descriptores emparejados por bloques (D-062). Las parejas se ordenan de
     forma determinista antes de RANSAC, cuyo generador se fija con ``cv2.setRNGSeed(ransac_seed)``. Devuelve
     ``(A, inliers)`` con ``A`` de 2 × 3 en px (convención del centro del píxel de D-016, la de OpenCV). Con menos
     de ``MIN_INLIERS`` parejas coherentes: :class:`SeedError`.
@@ -260,7 +262,7 @@ def estimate_affine_features(
     if not 0.0 < ratio < 1.0:
         raise ValueError(f"ratio debe estar en (0, 1); es {ratio!r}")
     R = _search_radius(search, ref.shape)
-    ra0, ra1, ca0, ca1 = _crop(ref.shape, xi, yi, min(R, SIFT_HALF_REF))
+    ra0, ra1, ca0, ca1 = _crop(ref.shape, xi, yi, R if half_ref is None else min(R, half_ref))
     rb0, rb1, cb0, cb1 = _crop(cur.shape, xi, yi, 2 * R)
     a8 = _to_uint8(ref[ra0:ra1, ca0:ca1])
     b8 = _to_uint8(cur[rb0:rb1, cb0:cb1])
@@ -269,6 +271,10 @@ def estimate_affine_features(
     kb, db = sift.detectAndCompute(b8, None)
     if da is None or db is None or len(ka) < MIN_INLIERS or len(kb) < 2:
         raise SeedError("características: muy pocos puntos SIFT")
+    if len(ka) > SIFT_MAX_REF:
+        pt = np.array([k.pt for k in ka], dtype=np.float64) - (xi - ca0, yi - ra0)
+        cerca = np.sort(np.argsort((pt**2).sum(axis=1), kind="stable")[:SIFT_MAX_REF])
+        ka, da = [ka[q] for q in cerca.tolist()], da[cerca]
     idx, dist = _two_nearest(da, db)
     good = np.flatnonzero(np.isfinite(dist[:, 1]) & (dist[:, 0] < ratio * dist[:, 1])).tolist()
     if len(good) < MIN_INLIERS:
@@ -414,11 +420,14 @@ def estimate_seed(
             motivos.append(f"fft: razón de máximos {ratio:.3f} < {MIN_PEAK_RATIO}")
     except SeedError as e:
         motivos.append(str(e))
-    try:
-        A, inliers = estimate_affine_features(ref, cur, xi, yi, search=R, ransac_seed=ransac_seed)
-        res = check(affine_to_params(A, xi, yi, order), "features", inliers)
-        if res is not None:
-            return res
-    except SeedError as e:
-        motivos.append(str(e))
+    for half in sorted({min(R, SIFT_HALF_REF), R}):  # primero un recorte pequeño, barato; si no basta, R (D-062)
+        try:
+            A, inliers = estimate_affine_features(
+                ref, cur, xi, yi, search=R, ransac_seed=ransac_seed, half_ref=half
+            )
+            res = check(affine_to_params(A, xi, yi, order), "features", inliers)
+            if res is not None:
+                return res
+        except SeedError as e:
+            motivos.append(str(e))
     raise SeedError(f"sin estimación inicial válida en ({xi}, {yi}): " + "; ".join(motivos))
