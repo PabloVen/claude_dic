@@ -56,7 +56,10 @@ Los datasets de `results/dic2d_<nnn>` y de `ground_truth/pattern` van con gzip (
   Python (p. ej. `(2048, 2448)`) y de los bytes en orden C, en ese orden (`io.image_sha256`).
 - **Atomicidad.** Una escritura que falla deja el fichero como estaba (imágenes, D-024; resultados 2D
   y patrón, D-049).
-- **Imágenes (R-D1).** Solo uint16. Las de 12 bit ocupan los valores 0–4095.
+- **Imágenes (R-D1, D-063).** Solo uint16. Las de 12 bit ocupan los valores 0–4095. Las imágenes de
+  adquisición son ficheros TIFF Mono16 externos, que el `.rdic.h5` referenciará por ruta y SHA-256 sin
+  duplicarlas; el esquema de esa referencia está pendiente (P-5). Al leerlos, los 12 bit, que llegan en los bits
+  altos de Mono16, se pasan a 0–4095 (D-064). En la 0.2, `/images/<camera>` guarda las imágenes dentro del fichero (sintéticas y tests).
 - **Verdad de referencia.** Solo en proyectos sintéticos. `deformation` es la salida de
   `Deformation.describe()` y se reconstruye con `deformation_from_dict`. `generator` guarda la
   semilla y los parámetros del speckle y de la cámara. El patrón completo, uno por proyecto, va en

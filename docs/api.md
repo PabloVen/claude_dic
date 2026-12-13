@@ -399,6 +399,7 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
 - `save_tiff(path, image, metadata=None)`: solo `uint16` (`TypeError` en otro caso). Compresión zlib sin pérdidas. Metadatos como JSON ASCII en `ImageDescription`.
 - `load_tiff(path)` devuelve `(imagen, metadatos)`; si la descripción no es JSON, `{"description": texto}`.
 - `image_sha256(image)` (T-14, D-049): huella SHA-256 hexadecimal de `dtype.str`, la forma y los bytes en orden C. No necesita h5py.
+- Las imágenes de la cámara son TIFF Mono16, LZW y big-endian, con los 12 bit en los bits altos (D-063, D-064). `load_tiff` aún no puede leerlas: falta `imagecodecs`. La T-30 añade la lectura normalizada a 0–4095 y la huella independiente del orden de bytes. La compresión zlib es solo la de `save_tiff`.
 
 ### 4.2 `Project` (formato `.rdic.h5` 0.2, abre también la 0.1; ver `docs/formato_proyecto.md`)
 
@@ -473,6 +474,7 @@ Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests e
 2. Guardar el patrón de speckle completo con la verdad de referencia y resultados 2D en `.rdic.h5` 0.2 (D-034; T-13 y T-14).
 3. Lector del `.npz` de la calibración (con `format_version`) y, cuando exista, de su covarianza (sección 5; etapa 3).
 4. Funciones de las etapas 4 y siguientes (estéreo, deformaciones): sin implementar.
+5. Lectura de los TIFF Mono16 de la cámara, normalizada a 0–4095, y huella independiente del orden de bytes (D-064, T-30). Imágenes externas referenciadas desde el `.rdic.h5` (D-063, P-5).
 
 ## 8. Registro de cambios de API
 

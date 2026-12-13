@@ -14,10 +14,10 @@ La geometría 3D hereda las convenciones de la calibración. Si allí cambian, a
 | Coordenadas de imagen, desplazamientos de correlación, tamaños de subset | píxeles | Fijada |
 | Ángulos | radianes en el núcleo; grados solo en la GUI | Heredada. También en el generador sintético (`rotation`, `angle`) desde D-026 |
 | Deformación | Adimensional en el código (0,005 = 5000 µε); µε en requisitos e informes | Fijada |
-| Intensidad | Niveles digitales `uint16` (12 bit: 0–4095). La irradiancia ideal es fracción del pozo lleno, 0–1 | Fijada |
+| Intensidad | Niveles digitales `uint16`. Adquisición en Mono16 (12 bit útiles) y ficheros TIFF de 16 bit sin pérdidas (D-063). Las sintéticas y el formato `.rdic.h5` usan 0–4095. La irradiancia ideal es fracción del pozo lleno, 0–1 | Fijada. En Mono16 los 12 bit van en los bits altos (0–65 520, en saltos de 16); al leer se pasa a `<u2` y se desplazan 4 bits (D-064, T-30). **Abierta:** el nivel de saturación (P-14) |
 | Distorsión, `E`, `F`, `R` | sin unidades | Heredada |
 
-Tipos: arrays del núcleo en `float64`; imágenes en `uint16` sin pérdidas, nunca 8 bit (R-D1).
+Tipos: arrays del núcleo en `float64`; imágenes en `uint16` sin pérdidas, nunca 8 bit (R-D1). Las de la cámara, en TIFF Mono16, una por fichero (D-063); esos TIFF usan LZW, sin pérdidas, y son big-endian (D-064).
 
 ## 2. Marcos de referencia
 
@@ -116,3 +116,4 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 5. ~~Orden de los parámetros de las funciones de forma~~: resuelto (D-032, §6).
 6. Esquema final de `.rdic.h5` (hoy 0.2) y cómo se intercambia la covarianza de la calibración (D7 de la calibración: decidida, no implementada).
 7. Escala absoluta y referencias de longitud frente a R-C2 (D-020, P-11).
+8. ~~Alineación de los 12 bit dentro de Mono16 y compresión de los TIFF de la cámara~~: resuelto (D-064). Queda el nivel de saturación (P-14).

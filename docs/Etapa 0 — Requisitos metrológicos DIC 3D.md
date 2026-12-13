@@ -29,7 +29,7 @@ Configuración decidida: óptica de 35 mm a unos 1 m, con un **campo de 340 × 3
 | --- | --- | --- |
 | Cámara | [DMK 38UX541](https://www.theimagingsource.com/en-us/product/industrial/38u/dmk38ux541), monocroma, obturador global, USB 3.1, trigger | Fabricante |
 | Sensor | Sony IMX541, 1.1", 4504 × 4504 px (20,3 MP), píxel 2,74 µm, 12,3 × 12,3 mm | Fabricante |
-| Profundidad de bits | 12 bit (Mono12Packed o Mono16) | Familia 38U |
+| Profundidad de bits | 12 bit; se adquiere en Mono16 (D-063) | Familia 38U |
 | Velocidad máxima | 18 fps a resolución completa | Fabricante |
 | Óptica | [Computar F3526-MPT](https://www.1stvision.com/lens/spec/CBC/F3526MPT), 35 mm, C-mount, formato 1.4" | Distribuidor |
 | Diafragma | f/2,6 a f/16 | [Pyramid Imaging](https://pyramidimaging.com/Lenses/Computar/Megapixel-Monofocal/F3526-MPT__p-7584-8170-9607-75788.aspx) |
@@ -214,7 +214,7 @@ No hay límite de tiempo, pero se fija un objetivo orientativo: procesar un ensa
 | R-T1 | Tiempo por estado, configuración estándar (≈ 160 000 puntos) | Sin límite; objetivo ≤ 60 s |
 | R-T2 | Ensayo completo de 500 estados | Objetivo ≤ 8 h |
 | R-T3 | Precisión frente a velocidad | Ninguna optimización de velocidad puede empeorar R-U1 a R-E3 |
-| R-D1 | Formato de imagen | 12 bit sin pérdidas (TIFF o HDF5); nunca 8 bit ni compresión con pérdida |
+| R-D1 | Formato de imagen | 12 bit en Mono16, ficheros TIFF de 16 bit sin pérdidas (D-063); nunca 8 bit ni compresión con pérdida |
 | R-D2 | Volumen de datos | ≈ 81 MB por par a 16 bit; ≈ 40 GB por ensayo de 500 estados |
 | R-D3 | Sincronización | Ambas cámaras por trigger hardware; marca de tiempo y señal de carga por imagen |
 | R-D4 | Trazabilidad | Cada resultado guarda calibración, parámetros, versión del software e imágenes de origen |

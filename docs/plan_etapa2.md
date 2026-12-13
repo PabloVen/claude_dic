@@ -383,8 +383,48 @@ D-038.
   - Un proceso nuevo rehace cada resultado bit a bit solo con el `.rdic.h5`.
   - Ampliación aprobada por el usuario: `initial_sha256` y núcleo y versiones en la procedencia (D-060). Los arrays no cambian.
 
+#### [ ] T-30 · Lectura de los TIFF Mono16 de la cámara (D-063, D-064)
+- **Cubre:** requisito previo de la T-26; R-D1 y R-D4 · **Depende de:** T-14 (`image_sha256`) **[Windows]**.
+- **Ficheros:** `pyproject.toml` (dependencia `imagecodecs`), `src/richelieu_dic/io/{images,__init__}.py`,
+  `src/tests/test_io_camera.py` (nuevo), `docs/api.md` §4.1 y §8, `docs/convenciones.md` §1, README (dependencia).
+- **Contenido:**
+  1. `load_camera_tiff(path, bit_shift=4) -> (imagen, meta)`:
+     - lee con tifffile (más `imagecodecs`);
+     - exige una página, imagen 2D, `uint16` y una muestra por píxel;
+     - pasa a `<u2` contiguo;
+     - comprueba que los `bit_shift` bits bajos valen 0 en todos los píxeles (si no, `ValueError` con el número de
+       píxeles afectados);
+     - desplaza `bit_shift` bits a la derecha.
+     `meta` incluye `compression`, `byteorder` del fichero, `pixel_format = "Mono16"`, `bit_shift`, `bit_depth = 12`
+     y `file_sha256` (SHA-256 de los bytes del fichero). `bit_shift` admite de 0 a 4.
+  2. `image_sha256`: pasa a little-endian antes de calcular la huella. Las huellas de arrays `<u2` no cambian.
+  3. `imagecodecs` en `dependencies` de `pyproject.toml`; CI y README al día.
+  4. Fuera de esta tarea: el nivel de saturación (P-14) y las imágenes externas en el `.rdic.h5` (P-5).
+- **Aceptación** (criterios escritos antes del código):
+  1. **Fichero real** (`datasets/camara/example_mo16.tiff`, marcador `data`):
+     - forma 4504 × 4504, `dtype` `<u2`, mínimo 416, máximo 4094, 3593 niveles y media 2219,0436311890912 (±1e-9);
+     - igual bit a bit a la lectura independiente con Pillow (que llega con matplotlib, del extra `dev`), desplazada
+       4 bits;
+     - `meta["compression"]` = LZW, `meta["byteorder"]` = big-endian y `meta["file_sha256"]` =
+       `c3aa3a806b94477ea986fd8fb7292de8c60ceaa99caf7aacd8d5ad3c7bfd154d`.
+  2. **Sintéticos** (corren en la CI): TIFF escritos con tifffile en las cuatro combinaciones de big y little-endian y
+     de LZW y sin compresión, con valores `v << 4`. Los cuatro se leen como `v` exactamente y dan la misma
+     `image_sha256`.
+  3. **Errores:**
+     - `ValueError` con: un píxel con bits bajos distintos de 0, varias páginas, imagen RGB o con 2 muestras, y
+       `bit_shift` fuera de 0–4;
+     - `TypeError` con imágenes de 8 bit o `float32`.
+  4. **Huellas:**
+     - `image_sha256(a.astype(">u2")) == image_sha256(a)`;
+     - las huellas ya registradas siguen iguales (`test_io_dic2d.py` y `test_reproducibility.py` pasan sin cambios).
+  5. **Errores introducidos a propósito:** sin desplazar, sin pasar a little-endian y sin comprobar los bits bajos.
+     Cada uno debe hacer fallar al menos un test.
+  6. **Suite y estilo:** suite completa en Windows con `RDIC_REQUIRE_CORE=1`, 0 omitidos con los datos; CI en verde con
+     `imagecodecs` en Ubuntu y Windows y Python 3.10–3.13; `ruff` sin avisos.
+
 #### [ ] T-26 · Imágenes reales de una DMK 38UX541 (opcional, recomendada) **[usuario: DE-8]**
-- **Cubre:** C-6 (umbral definitivo); información para C-4 · **Depende de:** T-15, T-17.
+- **Cubre:** C-6 (umbral definitivo); información para C-4 · **Depende de:** T-15, T-17, T-30 (lectura de los TIFF de
+  la cámara).
 - **Contenido:**
   1. ≥ 20 imágenes estáticas a 12 bit de una probeta pintada, en la configuración de referencia (≈ 1 m, f/5,6–f/8, LED en continua), guardadas como TIFF de 16 bit con el software del fabricante (la adquisición propia es de la etapa 8).
   2. Pares de imágenes de una superficie uniforme a varias exposiciones para estimar ganancia, pozo lleno y ruido de lectura (curva de transferencia simplificada; la caracterización EMVA 1288 completa queda fuera).
@@ -428,7 +468,7 @@ T-15 → T-16, T-17, T-18, T-21, T-25
 T-09 → T-29 (error del generador; antes de cualquier campaña de E-1 a E-5)
 T-10, T-15, T-29 → T-19 → T-20 (con T-13, T-16)
 T-02, T-19 → T-22 ; T-21 → T-23 ; T-22, T-23 → T-24
-T-26, T-27 (opcional e informativa, cuando haya T-15 y T-12)
+T-14 → T-30 → T-26 ; T-27 (opcional e informativa, cuando haya T-15 y T-12)
 T-28 (al final)
 ```
 

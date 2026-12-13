@@ -1,6 +1,6 @@
 # Registro de decisiones de richelieu_dic
 
-**Fecha:** 2026-12-09 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Fecha:** 2026-12-13 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 Este documento recoge **por qué** el proyecto es como es. El **qué** está en otros documentos:
 
@@ -90,6 +90,8 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-060 | Trazabilidad de `initial` y del núcleo usado en un resultado 2D (T-25) | 2 | Vigente |
 | D-061 | Licencia MIT y repositorio público | 2 | Vigente |
 | D-062 | Semilla por características en imágenes grandes (T-27; corrige D-046) | 2 | Vigente |
+| D-063 | Formato de píxel Mono16 e imágenes en TIFF | 0 | Vigente (P-12 y P-13 resueltos por D-064) |
+| D-064 | Lectura de los TIFF Mono16 de la cámara: bits altos, LZW y big-endian | 2 | Vigente (se implementa en T-30; P-14 abierto) |
 
 ---
 
@@ -1161,6 +1163,88 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Verificación:** `test_initial.py` (bloques, recortes, segundo intento y tope de puntos), `test_tiempos.py` (4504 px,
   `slow`) y E-7 y E-8 repetidas con `070dc25`.
 
+## D-063 · Formato de píxel Mono16 e imágenes en TIFF
+
+- **Fecha:** 2026-12-13 · **Etapa:** 0 (afecta a la 8 y al formato `.rdic.h5`) · **Estado:** vigente; P-12 y P-13
+  resueltos por D-064
+- **Contexto:** faltaba concretar el formato de píxel de las DMK 38UX541 (la Etapa 0 admitía Mono12Packed o Mono16) y el
+  formato de fichero de las imágenes (R-D1 admitía TIFF o HDF5).
+- **Decisión** (del usuario):
+  1. Formato de píxel de adquisición: **Mono16**, es decir, los 12 bit útiles del IMX541 en palabras de 16 bit.
+  2. Formato de imagen: **TIFF** de 16 bit, en escala de grises, una imagen por fichero y sin pérdidas.
+  3. Las imágenes de un ensayo son esos TIFF. El `.rdic.h5` no las duplica: guarda la ruta de cada TIFF y su huella
+     SHA-256 (`io.image_sha256`), que permite comprobar que la imagen no ha cambiado.
+- **Alternativas descartadas:**
+  - Mono12Packed: ahorra un 25 % de disco, pero hay que desempaquetarlo y pocos programas lo leen.
+  - Imágenes solo dentro del `.rdic.h5`, como hace el formato 0.2.
+  - Imágenes en TIFF y además copiadas en el `.rdic.h5`: el doble de disco, unos 80 GB por ensayo de 500 estados (R-D2).
+- **Consecuencias:**
+  - En memoria, las imágenes siguen siendo `uint16`. R-D1 se cumple: 16 bit sin pérdidas, nunca 8 bit.
+  - Volumen sin comprimir: unos 40,6 MB por imagen y 81 MB por par (R-D2, sin cambios).
+  - El `.rdic.h5` tiene que admitir imágenes externas referenciadas. Es un cambio de esquema que se definirá e
+    implementará, con su propia entrada, cuando se aborde (como muy tarde en la etapa 8; ver P-5). Mientras tanto,
+    `append_frames` (imágenes dentro del HDF5) sigue sirviendo para las sintéticas y los tests.
+  - La trazabilidad (R-D4) pasa a depender de ficheros externos. Si un TIFF se mueve, la huella permite localizarlo y
+    comprobarlo; si su contenido cambia, el resultado deja de ser trazable.
+- **Aviso: alineación de los bits (P-12).** En Mono16, muchas cámaras de 12 bit entregan el valor desplazado a los 4 bits
+  altos, con valores de 0 a 65 520 en saltos de 16. El código y el formato asumen hoy valores de 0 a 4095
+  (`convenciones.md` §1, `formato_proyecto.md`, `Camera.max_dn`, `mig_12bit`).
+  - La correlación no se ve afectada, porque la ZNSSD es invariante a la escala.
+  - Sí cambian las magnitudes en DN: el MIG y el umbral de R-S5, la saturación (R-S4), el contraste (R-S3) y el ruido.
+  - Hasta comprobarlo con una captura real no se fija si el lector desplaza 4 bits ni cómo se anota en los metadatos de
+    la cámara.
+- **Compresión (P-13).** El usuario cree que el software de la cámara guarda los TIFF con LZW, que es sin pérdidas. Hay
+  que comprobarlo con un TIFF real. Cualquier compresión con pérdidas está prohibida (R-D1). `save_tiff` usa zlib para
+  los TIFF que escribe el propio paquete; la compresión de los de adquisición se fijará al resolver P-13.
+- **Verificación**, con un TIFF de la cámara:
+  - `tifffile` debe dar `dtype` `uint16`, una muestra por píxel, `BitsPerSample = 16` y una compresión sin pérdidas
+    (etiqueta 259).
+  - Histograma: si todos los valores son múltiplos de 16 y el máximo es ≤ 65 520, los 12 bit están en los bits altos; si
+    el máximo es ≤ 4095, están en los bajos.
+  - Una zona saturada confirma el valor máximo.
+
+## D-064 · Lectura de los TIFF Mono16 de la cámara: bits altos, LZW y big-endian (resuelve P-12 y P-13)
+
+- **Fecha:** 2026-12-13 · **Etapa:** 2 (requisito previo de la T-26; afecta a la 8) · **Estado:** vigente; se implementa
+  en la T-30; el nivel de saturación queda pendiente (P-14)
+- **Contexto:** el usuario aportó un TIFF Mono16 de una DMK 38UX541 (`example_mo16.tiff`, SHA-256 del fichero
+  `c3aa3a80…bfd154d`; copia en `datasets/camara/`, fuera de git). Se analizó con tifffile 2026.9.20 (etiquetas) y
+  Pillow 12.3.0 (píxeles), porque tifffile no descomprime LZW sin el paquete `imagecodecs`.
+- **Hechos medidos:**
+
+| Comprobación | Resultado |
+| --- | --- |
+| Imagen | 4504 × 4504 px, una página, una muestra por píxel, `BitsPerSample = 16`, escala de grises (`Photometric = 1`), una sola tira |
+| Compresión (P-13) | LZW (etiqueta 259 = 5), sin pérdidas y sin predictor; 37,96 MB frente a 40,57 MB sin comprimir (−6 %) |
+| Alineación (P-12) | Bits altos: los 20 286 016 píxeles son múltiplos de 16 (los 4 bits bajos, siempre 0) |
+| Valores | 6656–65 504, es decir, 416–4094 en 12 bit; 3593 niveles distintos; media 2219,04 en 12 bit |
+| Orden de bytes | Big-endian (cabecera `MM`) |
+
+- **Decisión** (propuesta aceptada por el usuario):
+  1. Los TIFF de la cámara se conservan tal cual, como dato bruto, y nunca se reescriben.
+  2. Al leerlos:
+     - se pasa a orden de bytes little-endian (`<u2`);
+     - se comprueba que los 4 bits bajos valen 0 en todos los píxeles (si no, error: el fichero no es Mono16 de esta
+       cámara);
+     - se desplazan 4 bits a la derecha, con lo que los valores quedan en 0–4095. El desplazamiento es exacto y no pierde
+       información.
+  3. Metadatos de la cámara: `pixel_format = "Mono16"`, `bit_shift = 4` y `bit_depth = 12`.
+  4. Huellas:
+     - `image_sha256` se calcula sobre la imagen normalizada (0–4095, `<u2`) y deja de depender del orden de bytes;
+     - además se guarda la huella del fichero (SHA-256 de sus bytes), que permite comprobar que el TIFF no ha cambiado.
+  5. `imagecodecs` pasa a ser una dependencia del paquete, para leer LZW con tifffile.
+- **Alternativas descartadas:**
+  - Trabajar en 0–65 520: obligaría a cambiar `Camera.max_dn`, `mig_12bit`, el umbral de R-S5 y las convenciones.
+  - Reescribir los TIFF ya desplazados: se perdería el dato bruto.
+  - Leer con Pillow: añade otra dependencia y da peor control de las etiquetas.
+- **Consecuencias:**
+  - El resto del código sigue trabajando en 0–4095 y no cambia.
+  - LZW apenas comprime estas imágenes (−6 %), así que R-D2 no cambia.
+  - La huella de un array little-endian no cambia: las huellas ya registradas siguen valiendo.
+- **Pendiente (P-14):** el nivel de saturación (R-S4). El máximo visto es 4094, en 215 píxeles, y la imagen no tiene
+  ninguna zona saturada. Hace falta una captura con una zona saturada para ver si se llega a 4095.
+- **Verificación:** T-30 de `plan_etapa2.md`.
+
 ---
 
 ## Pendientes de decisión
@@ -1171,10 +1255,13 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | P-2 | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión | Etapa 3 | `convenciones.md` §2.4 |
 | P-3 | Ejes, origen y eje de carga del marco de la probeta | Etapa 5 | `convenciones.md` §2.5 |
 | ~~P-4~~ | Funciones de forma y orden de sus parámetros. **Resuelto por D-032** | Etapa 2 | `convenciones.md` §6 |
-| P-5 | Esquema definitivo de `.rdic.h5` y cómo se intercambia la covarianza de la calibración (el `.npz` ya está versionado) | Etapas 3 y 4 | `api.md` §5 |
+| P-5 | Esquema definitivo de `.rdic.h5`, con las imágenes TIFF externas referenciadas por ruta y SHA-256 (D-063), y cómo se intercambia la covarianza de la calibración (el `.npz` ya está versionado) | Etapas 3 y 4 | `api.md` §5 |
 | ~~P-6~~ | Qué cuenta como API pública. **Resuelto por D-027** | Antes de la 0.2.0 | `api.md` §1 |
 | ~~P-7~~ | Guardar el patrón de speckle completo con la verdad de referencia. **Resuelto por D-034** (se implementa en T-13 y T-14) | Etapa 2 | `api.md` §3.4 |
 | P-8 | Proveedor del patrón de calibración y de la barra | Compra antes de fin de mes | D-012 |
 | P-9 | Valores reales de ruido de las DMK 38UX541 (caracterización tipo EMVA 1288) | Etapa 2: T-26, que se hace (D-037) | D-014 |
 | ~~P-10~~ | Comportamiento de `append_frames` cuando `timestamps` no tiene la misma longitud que las imágenes. **Resuelto por D-024** | Antes de la etapa 8 | `api.md` §4.2 |
 | P-11 | Cómo cumplir R-C2 con la escala de la calibración (paso tecleado, referencias sin incertidumbre certificada) y confirmar D-020 | Etapa 3 | D-020, `api.md` §5 |
+| ~~P-12~~ | Alineación de los 12 bit dentro de Mono16 (bits altos o bajos) y cómo se normalizan al leer. **Resuelto por D-064** (bits altos; se desplazan 4 bits) | Antes de la T-26 y de la etapa 8 | D-063 |
+| ~~P-13~~ | Compresión de los TIFF de la cámara (se cree que LZW); comprobar con un fichero real. **Resuelto por D-064** (LZW, sin pérdidas) | Antes de la etapa 8 | D-063 |
+| P-14 | Nivel de saturación de la DMK 38UX541 en Mono16 (¿llega a 4095?), para R-S4; necesita una captura con una zona saturada | T-26 (umbral de saturación) y etapa 8 | D-064 |

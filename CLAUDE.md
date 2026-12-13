@@ -57,7 +57,7 @@ Detalle en `docs/convenciones.md`. Resumen:
 - Descripción lagrangiana: `x = X + u(X)`, `H = ∂u/∂X`, `F = I + H`. Tracción positiva.
 - Geometría 3D heredada de richelieu_calibration 2.4.1: marco global = cámara 1 = izquierda, `X2 = R·X1 + T` (se espera `T_x < 0`), Brown-Conrady `(k1, k2, p1, p2, k3)`.
 - ZNSSD = `2 (1 − ZNCC)`, en [0, 4].
-- Arrays del núcleo en `float64`; imágenes `uint16` sin pérdidas.
+- Arrays del núcleo en `float64`; imágenes `uint16` sin pérdidas. Adquisición en Mono16 y TIFF de 16 bit, referenciados desde el `.rdic.h5` por ruta y SHA-256 (D-063); son LZW y big-endian, con los 12 bit en los bits altos, y se leen normalizados a 0–4095 (D-064, T-30); pendiente el nivel de saturación (P-14).
 - Reproducibilidad: sin `-ffast-math` ni `-march=native`; `/fp:precise` en MSVC; `-ffp-contract=off` en GCC y Clang (D-040); semillas explícitas.
 - `ruff`, línea de 110 caracteres.
 
