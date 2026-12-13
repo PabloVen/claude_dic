@@ -15,6 +15,7 @@ dependencies = [
     "scipy>=1.10",
     "h5py>=3.8",
     "tifffile>=2023.1",
+    "imagecodecs>=2025.3.30",  # LZW de los TIFF de la cámara (D-064, T-30); última versión con Python 3.10
     "opencv-python-headless>=4.8",  # solo estimación inicial por características (D-033, T-11)
 ]
 
@@ -37,7 +38,7 @@ RDIC_BUILD_TESTS = "OFF"
 testpaths = ["src/tests"]
 addopts = "-ra --strict-markers"
 markers = [
-    "data: necesita los datos del DIC Challenge (datasets/ o RDIC_DATASETS); se omite si no están",
+    "data: necesita datos de datasets/ o RDIC_DATASETS (DIC Challenge, TIFF de la cámara); se omite si no están",
     "slow: campaña larga; fuera del job principal de la CI",
 ]
 

@@ -526,13 +526,21 @@ def conjuntos_ru() -> list[str]:
 # ---------------------------------------------------------------------------------------- inventario
 
 
+def imagenes_challenge() -> list[Path]:
+    """Los TIFF del DIC Challenge que hay en la carpeta de datos.
+
+    El resto de la carpeta, como las imágenes de la cámara (T-30), no está en el inventario.
+    """
+    carpetas = [carpeta_datos() / c.split("/")[0] for c in (C1, C2)]
+    ficheros = [p for c in carpetas for p in c.rglob("*") if p.suffix.lower() in (".tif", ".tiff") and p.is_file()]
+    return sorted(ficheros)
+
+
 def generar_inventario() -> dict:
-    """SHA-256, forma, ``dtype`` y rango de cada TIFF de la carpeta de datos (rutas relativas, con «/»)."""
+    """SHA-256, forma, ``dtype`` y rango de cada TIFF del DIC Challenge (rutas relativas, con «/»)."""
     base = carpeta_datos()
     inv = {}
-    for p in sorted(base.rglob("*")):
-        if p.suffix.lower() not in (".tif", ".tiff") or not p.is_file():
-            continue
+    for p in imagenes_challenge():
         img = leer_imagen(p)
         inv[p.relative_to(base).as_posix()] = {
             "sha256": sha256(p), "shape": list(img.shape), "dtype": str(img.dtype),

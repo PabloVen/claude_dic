@@ -55,8 +55,8 @@ def catalogo():
 def test_inventario_coincide_con_los_ficheros():
     inv = datos.cargar_inventario()
     base = datos.carpeta_datos()
-    en_disco = {p.relative_to(base).as_posix() for p in base.rglob("*") if p.suffix.lower() in (".tif", ".tiff")}
-    assert en_disco == set(inv), "el inventario no corresponde a los ficheros de datasets/"
+    en_disco = {p.relative_to(base).as_posix() for p in datos.imagenes_challenge()}
+    assert en_disco == set(inv), "el inventario no corresponde a los ficheros del DIC Challenge"
     for nombre, meta in inv.items():
         assert datos.sha256(base / nombre) == meta["sha256"], nombre
 
