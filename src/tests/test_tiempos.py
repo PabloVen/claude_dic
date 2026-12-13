@@ -48,7 +48,7 @@ def test_pico_de_memoria_crece():
     r = subprocess.run([sys.executable, "-c", script, str(RAIZ)], check=True, capture_output=True, text=True)
     a, b, c = (float(v) for v in r.stdout.split())
     assert 0.01 < a < 1.0 and 0.2 <= b - a <= 0.35  # 2²⁵ float64 = 0,25 GiB
-    assert c >= b  # es un pico: no baja al liberar
+    assert c >= b - 0.01  # es un pico: no baja al liberar (Linux lo cuenta con un error de ≈ 0,0002 GiB)
 
 
 def test_resumen_y_dispersion():
