@@ -88,6 +88,8 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-058 | DIC Challenge 2.0 (C-8): verdad de las Star, método del artículo y criterio de coherencia del 5 % (T-23, E-8) | 2 | Vigente (5 % provisional) |
 | D-059 | Comparación con los códigos publicados: subset 31 en el Challenge 1.0 y qué códigos cuentan (T-24; modifica D-030) | 2 | Vigente |
 | D-060 | Trazabilidad de `initial` y del núcleo usado en un resultado 2D (T-25) | 2 | Vigente |
+| D-061 | Licencia MIT y repositorio público | 2 | Vigente |
+| D-062 | Semilla por características en imágenes grandes (T-27; corrige D-046) | 2 | Vigente |
 
 ---
 
@@ -1127,6 +1129,37 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Límites:** los datos del DIC Challenge siguen fuera de git y con sus condiciones; OpenCorr y DICe no se incluyen.
 - **Verificación:** `python -m pip install -e ".[dev]"` y `pip show richelieu-dic` (campo `License`); CI en verde tras
   publicar el repositorio, con `GITHUB_TOKEN Permissions: Contents: read` en el paso «Set up job» de cada job.
+
+---
+
+## D-062 · Semilla por características en imágenes grandes (T-27; corrige D-046)
+
+- **Fecha:** 2026-12-13 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** al preparar los tiempos se correlacionaron por primera vez imágenes de 4504 × 4504 px. Si la FFT no da
+  semilla (comprobado con un giro de 15°), `estimate_affine_features` fallaba con `cv2.error`: `knnMatch` admite menos de
+  2¹⁸ = 262 144 descriptores y la imagen deformada da 539 350. No es un `SeedError`, así que `correlate` se interrumpía.
+- **Decisión** (del usuario: corregirlo dentro de la T-27):
+  1. Los descriptores de la deformada se emparejan por bloques de 100 000, quedándose con los dos mejores de cada uno.
+     Las parejas son exactamente las mismas que de una vez.
+  2. `estimate_seed` prueba primero un recorte de la referencia de semilado 128 px (`SIFT_HALF_REF`). Si no basta, el
+     recorte completo `R` (¼ del lado mayor), el de D-046. Con lado ≤ 512 px los dos coinciden y hay un solo intento.
+  3. La referencia aporta como mucho sus 15 000 puntos más cercanos al POI (`SIFT_MAX_REF`), para acotar el coste.
+- **Motivo del segundo intento:** la primera versión usaba solo 128 px. Con dos imágenes de la Sample13 (1392 × 1040 px)
+  se perdía la semilla, y 711 y 7 POI válidos pasaban a 0.
+- **Consecuencias:**
+  - Con lado ≤ 512 px, los resultados son iguales bit a bit.
+  - En las 238 imágenes del DIC Challenge, los mismos POI válidos que antes. 63 intentan la semilla por características;
+    solo cambian 4 de la Sample13, en ≤ 2,2·10⁻⁵ px. C-7 y C-8 no cambian.
+  - Con 4504 px y 15°, semilla a 0,004 px de la verdad en 9,0 s.
+- **Límites:**
+  - **Descartar una semilla imposible es caro** en 4504 px: 48 s (falla la FFT y fallan los dos recortes). `auto_seeds`
+    prueba hasta 20 candidatos por componente, así que un par sin relación tardaría ≈ 16 min (extrapolado).
+  - Detectar los puntos de una imagen de 4504 px necesita ≈ 5,2 GiB.
+  - Donde no hay semilla posible, fallan dos intentos en vez de uno: en la Sample13, ≈ 18,5 s por imagen en lugar de 14.
+- **Alternativas descartadas:** solo el recorte de 128 px (pierde semillas); solo el completo (42 s por semilla en 4504 px,
+  sin mejor error); un emparejador aproximado (FLANN), que cambiaría los resultados.
+- **Verificación:** `test_initial.py` (bloques, recortes, segundo intento y tope de puntos), `test_tiempos.py` (4504 px,
+  `slow`) y E-7 y E-8 repetidas con `070dc25`.
 
 ---
 

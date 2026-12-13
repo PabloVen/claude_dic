@@ -1,6 +1,6 @@
 # Validación de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §9, §11 y §12 completos (T-02, T-06, T-10, T-12, T-17 a T-24); §10 pendiente (T-27) · **Plan:** `docs/plan_etapa2.md`
+**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §12 completos (T-02, T-06, T-10, T-12, T-17 a T-24 y T-27) · **Plan:** `docs/plan_etapa2.md`
 
 Resumen de las campañas de validación de la etapa 2: datos, cifras, semillas y commit de cada resultado. Los
 scripts están en `validacion/`, las salidas completas en `salida/` (fuera de git) y la línea base para R-T3 en
@@ -417,7 +417,9 @@ por POI y de las derivadas son frente a la misma referencia. Iteraciones de los 
   - una imagen de 4504 × 4504 px necesita ≈ 7,7 GiB, porque el generador guarda la imagen subpíxel entera
     (25 subpíxeles por píxel) y el desenfoque la copia;
   - en el PC de desarrollo (15,6 GB, ≈ 6,7 GB libres) no se ha renderizado por decisión del usuario;
-  - si hace falta, se renderiza por bandas (cambio en `render.py`, con su test) o en el PC de producción.
+  - si hace falta, se renderiza por bandas (cambio en `render.py`, con su test) o en el PC de producción;
+  - **resuelto en la T-27** sin tocar `render.py`: por teselas, sumando a la deformación una traslación
+    (`validacion/tiempos.py`, `imagen`; diferencia ≤ 10⁻¹²).
   - Las campañas de E-1 a E-6 usan 256–512 px: ≈ 0,3–1,2 s por imagen, sin problema.
 
 ### 4.2 Ruido estático (T-19, E-1, R-U1)
@@ -1171,7 +1173,86 @@ Mismas funciones para los CSV de `Results/` que para el código propio. Orden 1 
 
 ## 10. Tiempos (T-27, E-12)
 
-Pendiente.
+Información para la etapa 7: no hay límite que cumplir. R-T1 (≤ 60 s por estado) se juzga en el PC de producción (D-011),
+que no se ha medido.
+
+### 10.1 Método
+
+- **Script:** `validacion/tiempos.py` (commit `070dc25`, árbol limpio); tests en `src/tests/test_tiempos.py`. Ejecución:
+  `python validacion/tiempos.py --procesos 4` (≈ 15 min); salida en `salida/e12/resultados.json`.
+- **Equipo:** i7-11800H (8 núcleos, 16 hilos), 16 GB, Windows 11, plan de energía «Recomendado por HP», Python 3.11.9,
+  NumPy 2.4.6, OpenCV 5.1.0, núcleo 0.2.0. Un hilo, salvo en el reparto en hilos y en la semilla por características
+  (OpenCV usa los suyos).
+- **Imágenes:** 4504 × 4504 px, motas de 4 px, con ruido, generadas por teselas (≤ 10⁻¹² de la imagen entera). Par de
+  tracción (εxx = 0,5 %, εyy = −0,15 % y traslación) y par con giro de 15°.
+- **Cifras:** mediana de 5 repeticiones (3 en `correlate` y sus partes), con mínimo y máximo. Cada parte, en un proceso nuevo
+  que solo carga las imágenes; la memoria es el pico residente de ese proceso.
+
+### 10.2 Resultados
+
+| Medida | Mediana | Mín.–máx. | Iteraciones |
+| --- | --- | --- | --- |
+| Prefiltro, cúbica | 0,193 s | 0,187–0,195 | — |
+| Prefiltro, quíntica | 0,314 s | 0,312–0,316 | — |
+| IC-GN, cúbica, orden 1 | 198 µs/POI | 196–199 | 3,11 |
+| IC-GN, cúbica, orden 2 | 295 µs/POI | 294–299 | 3,71 |
+| IC-GN, quíntica, orden 1 | 297 µs/POI | 292–299 | 3,27 |
+| IC-GN, quíntica, orden 2 | 406 µs/POI | 404–409 | 3,90 |
+
+IC-GN con 20 000 POI al azar y subset 25, desde la verdad más 0,1 px de ruido. La quíntica cuesta 1,5 veces más que la
+cúbica con orden 1 y 1,4 con orden 2.
+
+**`correlate` completo** (ROI central del 50 % del área, paso 8: 158 404 POI; cúbica):
+
+| Medida | Orden 1 | Orden 2 |
+| --- | --- | --- |
+| Total | 31,5 s (31,4–31,9) | 45,3 s (45,3–45,4) |
+| Semillas (FFT) | 2,40 s | 2,40 s |
+| Propagación con IC-GN | 29,0 s | 43,0 s |
+| Total por POI | 199 µs | 286 µs |
+| POI válidos | 100 % | 99,997 % (4 sin converger) |
+| RMS de `(u, v)` frente a la verdad | 0,0071 px | 0,0138 px |
+| Pico de memoria | 1,26 GiB | 1,26 GiB |
+
+**Reparto del IC-GN en hilos** (`icgn_batch` por trozos, 20 000 POI, cúbica, orden 1):
+
+| Hilos | 1 | 2 | 4 | 8 | 16 |
+| --- | --- | --- | --- | --- | --- |
+| Tiempo [s] | 3,93 | 1,98 | 1,04 | 0,61 | 0,53 |
+| Aceleración | 1 | 1,99 | 3,76 | 6,45 | 7,44 |
+
+La dispersión pasa del 10 % con 4 hilos (11 %) y con 8 (19 %); en las demás medidas, no.
+
+**Semilla por características con giro de 15°** (D-062): 8,95 s (8,88–9,15), 1296 parejas, a 0,004 px de la verdad y con
+un pico de 5,24 GiB.
+
+### 10.3 Sumas compensadas (D-015)
+
+Se comparó el núcleo con una copia, fuera del repositorio, con sumas simples en el IC-GN. Mismo lote, dos rondas alternadas:
+
+| | Compensadas [µs/POI] | Simples [µs/POI] | Parte del tiempo |
+| --- | --- | --- | --- |
+| Cúbica, orden 1 | 194 | 177 | 9 % |
+| Cúbica, orden 2 | 293 | 250 | 15 % |
+| Quíntica, orden 1 | 293 | 274 | 7 % |
+| Quíntica, orden 2 | 405 | 360 | 11 % |
+
+No son el cuello de botella. Sin ellas, `(u, v)` cambia ≤ 6·10⁻¹⁴ px y las iteraciones son las mismas. Se mantienen.
+
+### 10.4 Lectura para la etapa 7
+
+- Tres correlaciones por estado con un hilo serían ≈ 95 s (3 × 31,5 s), más que los 60 s de R-T1. Es una extrapolación con
+  imágenes 2D: la correlación entre cámaras puede costar otra cosa.
+- El 92 % del tiempo es la propagación con IC-GN, que hoy es secuencial (A-5). El IC-GN por lotes escala bien hasta los
+  8 núcleos físicos. Si la propagación escalara igual (×6,45), un estado costaría ≈ 21 s; es una estimación optimista, sin comprobar.
+- En esa cuenta, las semillas (2,4 s) y lo demás se dejan como están.
+
+### 10.5 Lo que no cubre
+
+- El PC de producción (i9): el script se ejecuta allí sin cambios.
+- Imágenes reales, ROI con huecos y deformaciones grandes.
+- Una semilla imposible en 4504 px tarda 48 s en descartarse (una sola medida) y se prueban hasta 20 por componente: ver
+  los límites de D-062.
 
 ## 11. Movimiento rígido con semillas automáticas y propagación (T-11, T-12; E-13)
 

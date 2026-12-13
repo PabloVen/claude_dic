@@ -1,6 +1,6 @@
 # Plan de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09; T-05 a T-12, el 2026-12-10; T-13 a T-22 y T-29, el 2026-12-11) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
+**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09; T-05 a T-12, el 2026-12-10; T-13 a T-22 y T-29, el 2026-12-11; T-23 a T-25, el 2026-12-12; T-27, el 2026-12-13) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta la fila de la etapa 2 del
 `Plan de desarrollo — Aplicación DIC 3D.md` (duración estimada: 8–10 semanas). Su criterio de salida, «DIC Challenge
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`. Esta etapa es la primera verificación de R-U1 y R-U3
   y la primera medida de R-E1, R-E2 y R-E6 (tabla de verificación de la Etapa 0). También fija el umbral de R-S5.
-- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-060 (la siguiente libre es **D-061**); P-4 y P-7
+- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-062 (la siguiente libre es **D-063**); P-4 y P-7
   resueltos por D-032 y D-034; P-9 se trata en T-26 (D-037).
 - Validación: `validacion_etapa2.md` (datos del DIC Challenge en §1; cifras de las campañas en §2 a §11).
 - API: `api.md` (§1 qué es API, §2 núcleo, §3 generador, §4.2 `Project`, §8 registro de cambios).
@@ -390,11 +390,13 @@ D-038.
   2. Pares de imágenes de una superficie uniforme a varias exposiciones para estimar ganancia, pozo lleno y ruido de lectura (curva de transferencia simplificada; la caracterización EMVA 1288 completa queda fuera).
 - **Aceptación:** ruido estático real 2D registrado; P-9 resuelto o con valores parciales en una entrada D-NNN; E-1 repetido con el ruido medido; umbral de R-S5 fijado.
 
-#### [ ] T-27 · Tiempos de referencia (E-12; informativa)
+#### [x] T-27 · Tiempos de referencia (E-12; informativa)
 - **Cubre:** información para la etapa 7 (no es condición) · **Depende de:** T-12 **[Windows]**.
 - **Contenido:** tiempo por POI (subset de 25 px; órdenes 1 y 2; cúbica y quíntica; un hilo), prefiltro de 4504 × 4504 px, propagación de ≈ 160 000 POI y memoria máxima. Contexto: con 3 correlaciones por estado estéreo y ≈ 160 000 POI, 60 s por estado son ≈ 125 µs por correlación con un hilo; con paralelismo, ese presupuesto se multiplica por el número de hilos útiles.
 - **Equipo:** se mide en el PC de desarrollo (i7-11800H) y, si está disponible, también en el de producción (i9); R-T1 se juzga con el de producción (D-011).
 - **Aceptación:** cifras registradas en §10 y en `docs/validacion_etapa2.md` §10, con el equipo de cada cifra. Si las sumas compensadas resultan ser el cuello de botella, se anota para la etapa 7: no se quitan aquí (D-015).
+- **Hecho:** `validacion/tiempos.py` (E-12) y `src/tests/test_tiempos.py` (9 tests). En el PC de desarrollo, con un hilo: 198 µs por POI (cúbica, orden 1), prefiltro en 0,19 s y `correlate` de 158 404 POI en 31,5 s con 1,26 GiB. Las sumas compensadas cuestan entre el 7 y el 15 %: no son el cuello de botella. Cifras en `validacion_etapa2.md` §10. El PC de producción, sin medir.
+  - Hallazgo corregido (D-062): la semilla por características fallaba en imágenes de 4504 px.
 
 ### Bloque G — Cierre
 
@@ -479,6 +481,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 13-12-2026 | T-27 | Información para la etapa 7 | Windows, Python 3.11.9, NumPy 2.4.6, OpenCV 5.1.0, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`; Intel Core i7-11800H (PC de desarrollo) | `validacion/tiempos.py` (E-12) y D-062, commits `0509847`, `3b5cee1` y `070dc25`; 14 tests nuevos. Campaña con `070dc25`, ≈ 15 min. IC-GN: 198 y 295 µs por POI (cúbica, órdenes 1 y 2), 297 y 406 (quíntica). `correlate` con 158 404 POI: 31,5 y 45,3 s, válidos ≥ 99,997 %, RMS ≤ 0,0138 px, pico de 1,26 GiB. IC-GN en 8 hilos, ×6,45. D-062: 4504 px con 15°, semilla a 0,004 px; ≤ 512 px, igual bit a bit; 238 imágenes del DIC Challenge con los mismos POI válidos; E-7 y E-8 repetidas, C-7 y C-8 iguales. Errores a propósito (índice del bloque, un solo vecino, recortes, segundo intento, puntos más lejanos o sin filtrar, signo de la tesela, pico leído antes): todos detectados. pytest: 799 pasados, 0 omitidos. CI: los runs #56 y #57 fallaron en Linux por el test del pico de memoria (el núcleo lo cuenta con un error de 0,0002 GiB); corregido en `5b70577`, run #58 en verde, con 762 pasados, 35 omitidos (datos) y 2 deseleccionados en Ubuntu con 3.11 | PC de producción (i9); coste de descartar semillas imposibles en imágenes grandes (D-062) |
 | 12-12-2026 | T-25 | C-9 | Windows, Python 3.11.9, NumPy 2.4.6, SciPy 1.17.1, OpenCV 5.1.0, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1` | `test_reproducibility.py` y D-060, commit `2b0b986`; 12 tests nuevos. Siete casos de `correlate` guardados y releídos: huellas de arrays, parámetros, entradas y procedencia (sin fecha) iguales en dos procesos y con un hilo; rehechos bit a bit desde el fichero. Huellas de los arrays iguales antes y después del cambio (6 casos). Errores a propósito detectados: `initial_sha256` siempre `None`, huella sin `status`, `core` fijo, ruido sin semilla, `grid_origin` y `tol` mal guardados, azar en la semilla por características. Quitar o cambiar `cv2.setRNGSeed` no se detecta porque no tiene efecto (D-060). pytest: 785 pasados, 0 omitidos. CI (run #53): en verde en los 8 jobs de Python (Ubuntu y Windows, 3.10–3.13), cada máquina contra sí misma; 749 pasados, 35 omitidos (datos) y 1 deseleccionado en Windows con 3.11 | Igualdad entre sistemas (R-D5 no la exige); imágenes grandes o reales |
 | 12-12-2026 | T-24 | C-7 y C-8 | Windows, Python 3.11.9, NumPy 2.4.6, OpenCV 5.1.0, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`; 8 procesos | `validacion/comparacion_codigos.py`, lector de `Results/`, 21 tests nuevos; D-059; `validacion_etapa2.md` §9. Campaña con `f1593e4`, 314 s. Análisis validado con el código A (ruido y sesgo) y la figura 11 (±3 puntos). Las 8 métricas del criterio, dentro del intervalo; 3 mejores que la mediana. Con subset 25, ruido de Sample14 fuera (0,0162 frente a 0,015 px). Errores a propósito (ruido y deformada cambiados, sin convertir el %, ceros de borde, mediana por máximo, repetido, sentido del límite, subset 25, región desplazada): todos detectados. pytest: 773 pasados, 0 omitidos | Deformación con orden 2 (fuera del intervalo con subsets 21 y 29) |
 | 11-12-2026 | T-23 | C-8 (parte de T-23) | Windows, Python 3.11.9, NumPy 2.4.6, OpenCV 5.1.0, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`; 8 procesos | `validacion/challenge_2.py` (E-8), `datos.Estrella` (λ del artículo), 26 tests nuevos en `test_challenge_2.py`; D-058; `validacion_etapa2.md` §8. Campaña con `7b1ecf7`, 677 s. Verdad confirmada con Star 1 y 3 (amplitud a ≤ 0,45 % de la teoría, máximo a ≤ 0,049 px de la fila 250, pendiente ≤ 2,0e-5). ℓ₁₀%: 12 de 12 coherentes con la teoría (≤ 2,3 %; Star 3 y 4 con la referencia, fuera del rango). σ_v 0,0056–0,0075 px; σ_ε 109–529 µε. Errores a propósito (orden del polinomio, sentido del cruce, origen de λ, ruido de la deformada, exponente del MEI, εxx, tolerancia del 10 %): todos detectados. pytest: 752 pasados, 0 omitidos | Comparación con los códigos publicados (T-24) |
