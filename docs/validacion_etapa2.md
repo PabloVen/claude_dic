@@ -21,6 +21,7 @@ de `plan_etapa2.md` §10.
     2022).
   - `datasets/stereo_dic_challenge_1/`: vacía; es para la etapa 4.
 - **Inventario:** `validacion/inventario_datasets.json` (en git): 267 TIFF con SHA-256, forma, `dtype` y rango.
+  Solo cubre el DIC Challenge; las imágenes de la cámara (`datasets/camara/`, `datasets/dmk38ux541/`) quedan fuera.
   Se regenera con `python validacion/datos.py inventario`. Se ha generado con tifffile y se ha contrastado con
   una lectura independiente con PIL en el PC del usuario: los 267 SHA-256, formas y rangos coinciden.
 - **Lector:** `validacion/datos.py` (no forma parte del paquete ni de la API):

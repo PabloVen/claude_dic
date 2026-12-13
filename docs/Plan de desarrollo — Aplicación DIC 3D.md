@@ -162,6 +162,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 13-12-2026 | 2 | **T-30 hecha:** el paquete lee los TIFF Mono16 de la cámara y los normaliza a 0–4095 (`io.load_camera_tiff`). Corregida D-064: la cámara satura en 4094 (P-14 resuelto, a confirmar en la T-26). Siguiente: T-26, con las series del usuario |
 | 13-12-2026 | 2 | **D-064:** analizado un TIFF Mono16 de la cámara. Es LZW, sin pérdidas, y big-endian, con los 12 bit en los bits altos. P-12 y P-13 resueltos; P-14 nuevo (nivel de saturación). Tarea de código T-30 planificada en `docs/plan_etapa2.md`, requisito previo de la T-26. Solo documentación |
 | 13-12-2026 | 0 (afecta a la 8) | **D-063:** formato de píxel Mono16 e imágenes TIFF de 16 bit sin pérdidas; el `.rdic.h5` las referenciará por ruta y SHA-256, sin duplicarlas. Pendientes P-12 (alineación de los bits en Mono16) y P-13 (compresión), que se comprobarán con un TIFF de la cámara. Solo documentación |
 | 10-12-2026 | 2 | **Casilla «Criterio ZNSSD» marcada.** T-04 a T-08 hechas: B-spline cúbica y quíntica en NumPy y C++ (D-039, D-040), error de interpolación medido (E-11) y margen al borde (D-041), funciones de forma (D-042) e IC-GN de referencia con ZNSSD (`icgn_ref`, D-043), cuya ZNSSD coincide con `core.znssd_ref` (1e-12). Detalle y evidencia en `docs/plan_etapa2.md` §10 |

@@ -22,7 +22,7 @@ CONVENCIONES (compatibles con la calibración)
 - Marco global = cámara 1 = izquierda; X2 = R·X1 + T (T en mm, se espera T_x < 0). Distorsión Brown-Conrady (k1, k2, p1, p2, k3).
 - Imagen: el centro del píxel (fila r, columna c) está en (x = c, y = r); pendiente de verificar con la calibración, que tampoco la tiene fijada para cornerSubPix (P4, D17).
 - Cinemática lagrangiana: x = X + u(X), H = ∂u/∂X, F = I + H; tensores Green-Lagrange, Hencky e ingenieril, tracción positiva. ZNSSD = 2(1 − ZNCC) en [0, 4].
-- Imágenes: formato de píxel Mono16 (12 bit útiles) y ficheros TIFF de 16 bit sin pérdidas; el .rdic.h5 las referencia por ruta y SHA-256 sin duplicarlas (D-063). uint16 en memoria; nunca 8 bit. Los TIFF de la cámara son LZW y big-endian, con los 12 bit en los bits altos: al leerlos se pasan a <u2 y se desplazan 4 bits, para quedar en 0–4095 (D-064, T-30). Pendiente: nivel de saturación (P-14).
+- Imágenes: formato de píxel Mono16 (12 bit útiles) y ficheros TIFF de 16 bit sin pérdidas; el .rdic.h5 las referencia por ruta y SHA-256 sin duplicarlas (D-063). uint16 en memoria; nunca 8 bit. Los TIFF de la cámara son LZW y big-endian, con los 12 bit en los bits altos: al leerlos se pasan a <u2 y se desplazan 4 bits, para quedar en 0–4095 (io.load_camera_tiff, D-064). La cámara satura en 4094 (P-14).
 - Reproducibilidad: sin -ffast-math ni -march=native (/fp:precise en MSVC, -fno-fast-math en el resto), semillas explícitas, sumas compensadas.
 
 CALIBRACIÓN (dependencia externa; copia del 2026-12-07)

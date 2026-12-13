@@ -51,6 +51,9 @@ Para ejecutar la suite completa y que falle si falta la extensión C++ o h5py (e
 omitir tests), activa el modo estricto: `set RDIC_REQUIRE_CORE=1` antes de `python -m pytest`
 (en PowerShell, `$env:RDIC_REQUIRE_CORE = "1"`).
 
+Las dependencias se instalan solas; entre ellas, OpenCV (estimación inicial) e `imagecodecs` (TIFF con LZW de la
+cámara).
+
 `pip install -e .` compila la extensión C++. Tras cambiar código C++, repite
 `python -m pip install -e .` (o usa `--no-build-isolation` con scikit-build-core y pybind11
 instalados en el entorno para recompilar más rápido).

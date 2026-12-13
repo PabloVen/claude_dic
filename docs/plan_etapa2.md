@@ -1,6 +1,6 @@
 # Plan de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09; T-05 a T-12, el 2026-12-10; T-13 a T-22 y T-29, el 2026-12-11; T-23 a T-25, el 2026-12-12; T-27, el 2026-12-13) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
+**Fecha:** 2026-12-09 (revisado el mismo día) · **Etapa:** 2 · **Estado:** en curso (T-01 a T-04 hechas el 2026-12-09; T-05 a T-12, el 2026-12-10; T-13 a T-22 y T-29, el 2026-12-11; T-23 a T-25, el 2026-12-12; T-27 y T-30, el 2026-12-13) · **Código de partida:** 0.2.0 (commit `8136ea8`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta la fila de la etapa 2 del
 `Plan de desarrollo — Aplicación DIC 3D.md` (duración estimada: 8–10 semanas). Su criterio de salida, «DIC Challenge
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 2 con Claude Code. Concreta
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`. Esta etapa es la primera verificación de R-U1 y R-U3
   y la primera medida de R-E1, R-E2 y R-E6 (tabla de verificación de la Etapa 0). También fija el umbral de R-S5.
-- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-062 (la siguiente libre es **D-063**); P-4 y P-7
+- Decisiones: `decisiones.md`. Las de esta etapa son D-030 a D-062 y D-064 (la siguiente libre es **D-065**); P-4 y P-7
   resueltos por D-032 y D-034; P-9 se trata en T-26 (D-037).
 - Validación: `validacion_etapa2.md` (datos del DIC Challenge en §1; cifras de las campañas en §2 a §11).
 - API: `api.md` (§1 qué es API, §2 núcleo, §3 generador, §4.2 `Project`, §8 registro de cambios).
@@ -383,7 +383,7 @@ D-038.
   - Un proceso nuevo rehace cada resultado bit a bit solo con el `.rdic.h5`.
   - Ampliación aprobada por el usuario: `initial_sha256` y núcleo y versiones en la procedencia (D-060). Los arrays no cambian.
 
-#### [ ] T-30 · Lectura de los TIFF Mono16 de la cámara (D-063, D-064)
+#### [x] T-30 · Lectura de los TIFF Mono16 de la cámara (D-063, D-064)
 - **Cubre:** requisito previo de la T-26; R-D1 y R-D4 · **Depende de:** T-14 (`image_sha256`) **[Windows]**.
 - **Ficheros:** `pyproject.toml` (dependencia `imagecodecs`), `src/richelieu_dic/io/{images,__init__}.py`,
   `src/tests/test_io_camera.py` (nuevo), `docs/api.md` §4.1 y §8, `docs/convenciones.md` §1, README (dependencia).
@@ -421,6 +421,9 @@ D-038.
      Cada uno debe hacer fallar al menos un test.
   6. **Suite y estilo:** suite completa en Windows con `RDIC_REQUIRE_CORE=1`, 0 omitidos con los datos; CI en verde con
      `imagecodecs` en Ubuntu y Windows y Python 3.10–3.13; `ruff` sin avisos.
+- **Hecho:** `io.load_camera_tiff`, `image_sha256` en little-endian e `imagecodecs>=2025.3.30`; `test_io_camera.py`, 29
+  tests. Se cumplen los seis criterios. Añadidos aprobados por el usuario: `ValueError` si un valor no cabe en 12 bit, y
+  corrección de D-064 (la cámara satura en 4094; P-14 resuelto, a confirmar en la T-26).
 
 #### [ ] T-26 · Imágenes reales de una DMK 38UX541 (opcional, recomendada) **[usuario: DE-8]**
 - **Cubre:** C-6 (umbral definitivo); información para C-4 · **Depende de:** T-15, T-17, T-30 (lectura de los TIFF de
@@ -521,6 +524,7 @@ Una fila por tarea terminada o por evidencia de una condición de salida, la má
 
 | Fecha | Tarea | Condición | Entorno | Resultado y evidencia | Pendiente |
 | --- | --- | --- | --- | --- | --- |
+| 13-12-2026 | T-30 | Requisito previo de la T-26; R-D1 y R-D4 | Windows, Python 3.11.9, NumPy 2.4.6, tifffile 2026.3.3, imagecodecs 2026.3.6, pytest con `RDIC_REQUIRE_CORE=1` | `load_camera_tiff` y huella independiente del orden de bytes, commit `ce7df6b`; 29 tests nuevos, 828 en total, 0 omitidos. Fichero real: igual bit a bit a Pillow desplazado 4 bits, con las cifras y la huella de D-064. Sintéticos: big y little-endian, con y sin LZW, exactos y con la misma huella. Huellas anteriores iguales. Errores a propósito (sin desplazar, sin little-endian al leer y en la huella, sin comprobar bits bajos, límite de 12 bit ni páginas): todos detectados. CI, run #61 en verde en los 11 jobs, con `imagecodecs` instalado en Ubuntu y Windows y Python 3.10–3.13 (número de tests sin leer: el registro pide sesión). El test del inventario fallaba con los TIFF de la cámara en `datasets/`: el inventario se limita ahora al DIC Challenge (267 imágenes, igual que antes) | Confirmar la saturación en 4094 con la serie A3 (T-26). Imágenes externas en el `.rdic.h5` (P-5) |
 | 13-12-2026 | T-27 | Información para la etapa 7 | Windows, Python 3.11.9, NumPy 2.4.6, OpenCV 5.1.0, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`; Intel Core i7-11800H (PC de desarrollo) | `validacion/tiempos.py` (E-12) y D-062, commits `0509847`, `3b5cee1` y `070dc25`; 14 tests nuevos. Campaña con `070dc25`, ≈ 15 min. IC-GN: 198 y 295 µs por POI (cúbica, órdenes 1 y 2), 297 y 406 (quíntica). `correlate` con 158 404 POI: 31,5 y 45,3 s, válidos ≥ 99,997 %, RMS ≤ 0,0138 px, pico de 1,26 GiB. IC-GN en 8 hilos, ×6,45. D-062: 4504 px con 15°, semilla a 0,004 px; ≤ 512 px, igual bit a bit; 238 imágenes del DIC Challenge con los mismos POI válidos; E-7 y E-8 repetidas, C-7 y C-8 iguales. Errores a propósito (índice del bloque, un solo vecino, recortes, segundo intento, puntos más lejanos o sin filtrar, signo de la tesela, pico leído antes): todos detectados. pytest: 799 pasados, 0 omitidos. CI: los runs #56 y #57 fallaron en Linux por el test del pico de memoria (el núcleo lo cuenta con un error de 0,0002 GiB); corregido en `5b70577`, run #58 en verde, con 762 pasados, 35 omitidos (datos) y 2 deseleccionados en Ubuntu con 3.11 | PC de producción (i9); coste de descartar semillas imposibles en imágenes grandes (D-062) |
 | 12-12-2026 | T-25 | C-9 | Windows, Python 3.11.9, NumPy 2.4.6, SciPy 1.17.1, OpenCV 5.1.0, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1` | `test_reproducibility.py` y D-060, commit `2b0b986`; 12 tests nuevos. Siete casos de `correlate` guardados y releídos: huellas de arrays, parámetros, entradas y procedencia (sin fecha) iguales en dos procesos y con un hilo; rehechos bit a bit desde el fichero. Huellas de los arrays iguales antes y después del cambio (6 casos). Errores a propósito detectados: `initial_sha256` siempre `None`, huella sin `status`, `core` fijo, ruido sin semilla, `grid_origin` y `tol` mal guardados, azar en la semilla por características. Quitar o cambiar `cv2.setRNGSeed` no se detecta porque no tiene efecto (D-060). pytest: 785 pasados, 0 omitidos. CI (run #53): en verde en los 8 jobs de Python (Ubuntu y Windows, 3.10–3.13), cada máquina contra sí misma; 749 pasados, 35 omitidos (datos) y 1 deseleccionado en Windows con 3.11 | Igualdad entre sistemas (R-D5 no la exige); imágenes grandes o reales |
 | 12-12-2026 | T-24 | C-7 y C-8 | Windows, Python 3.11.9, NumPy 2.4.6, OpenCV 5.1.0, núcleo C++ 0.2.0, pytest con `RDIC_REQUIRE_CORE=1`; 8 procesos | `validacion/comparacion_codigos.py`, lector de `Results/`, 21 tests nuevos; D-059; `validacion_etapa2.md` §9. Campaña con `f1593e4`, 314 s. Análisis validado con el código A (ruido y sesgo) y la figura 11 (±3 puntos). Las 8 métricas del criterio, dentro del intervalo; 3 mejores que la mediana. Con subset 25, ruido de Sample14 fuera (0,0162 frente a 0,015 px). Errores a propósito (ruido y deformada cambiados, sin convertir el %, ceros de borde, mediana por máximo, repetido, sentido del límite, subset 25, región desplazada): todos detectados. pytest: 773 pasados, 0 omitidos | Deformación con orden 2 (fuera del intervalo con subsets 21 y 29) |

@@ -91,7 +91,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-061 | Licencia MIT y repositorio público | 2 | Vigente |
 | D-062 | Semilla por características en imágenes grandes (T-27; corrige D-046) | 2 | Vigente |
 | D-063 | Formato de píxel Mono16 e imágenes en TIFF | 0 | Vigente (P-12 y P-13 resueltos por D-064) |
-| D-064 | Lectura de los TIFF Mono16 de la cámara: bits altos, LZW y big-endian | 2 | Vigente (se implementa en T-30; P-14 abierto) |
+| D-064 | Lectura de los TIFF Mono16 de la cámara: bits altos, LZW y big-endian | 2 | Vigente (implementada en T-30; corregida: la cámara satura en 4094, P-14) |
 
 ---
 
@@ -1205,8 +1205,8 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-064 · Lectura de los TIFF Mono16 de la cámara: bits altos, LZW y big-endian (resuelve P-12 y P-13)
 
-- **Fecha:** 2026-12-13 · **Etapa:** 2 (requisito previo de la T-26; afecta a la 8) · **Estado:** vigente; se implementa
-  en la T-30; el nivel de saturación queda pendiente (P-14)
+- **Fecha:** 2026-12-13 · **Etapa:** 2 (requisito previo de la T-26; afecta a la 8) · **Estado:** vigente;
+  implementada en la T-30; corregida en ella: el nivel de saturación es 4094 (P-14)
 - **Contexto:** el usuario aportó un TIFF Mono16 de una DMK 38UX541 (`example_mo16.tiff`, SHA-256 del fichero
   `c3aa3a80…bfd154d`; copia en `datasets/camara/`, fuera de git). Se analizó con tifffile 2026.9.20 (etiquetas) y
   Pillow 12.3.0 (píxeles), porque tifffile no descomprime LZW sin el paquete `imagecodecs`.
@@ -1241,9 +1241,16 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - El resto del código sigue trabajando en 0–4095 y no cambia.
   - LZW apenas comprime estas imágenes (−6 %), así que R-D2 no cambia.
   - La huella de un array little-endian no cambia: las huellas ya registradas siguen valiendo.
-- **Pendiente (P-14):** el nivel de saturación (R-S4). El máximo visto es 4094, en 215 píxeles, y la imagen no tiene
-  ninguna zona saturada. Hace falta una captura con una zona saturada para ver si se llega a 4095.
-- **Verificación:** T-30 de `plan_etapa2.md`.
+- **Nivel de saturación (P-14; corregido el 2026-12-13, en la T-30):** **4094**, no 4095. La primera versión de esta
+  entrada decía que la imagen no tiene ninguna zona saturada, y no es así: los 215 píxeles a 4094 están en 90 grupos de
+  hasta 17 píxeles contiguos, en brillos, y no hay ningún valor entre 4086 y 4093 ni a 4095. Eso es un recorte.
+  - Un control de saturación (R-S4) debe buscar valores ≥ 4094. El paquete todavía no tiene ninguno.
+  - Es una sola imagen, con una configuración que el TIFF no guarda. Lo confirmará la serie A3 de la T-26 a 230 ms.
+- **Detalles fijados en la T-30:**
+  - `io.load_camera_tiff` da también `ValueError` si algún valor no cabe en 12 bit tras desplazar, lo que solo puede
+    pasar con `bit_shift` < 4.
+  - `imagecodecs >= 2025.3.30`, la última versión con Python 3.10.
+- **Verificación:** T-30 de `plan_etapa2.md` (`test_io_camera.py`).
 
 ---
 
@@ -1264,4 +1271,4 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | P-11 | Cómo cumplir R-C2 con la escala de la calibración (paso tecleado, referencias sin incertidumbre certificada) y confirmar D-020 | Etapa 3 | D-020, `api.md` §5 |
 | ~~P-12~~ | Alineación de los 12 bit dentro de Mono16 (bits altos o bajos) y cómo se normalizan al leer. **Resuelto por D-064** (bits altos; se desplazan 4 bits) | Antes de la T-26 y de la etapa 8 | D-063 |
 | ~~P-13~~ | Compresión de los TIFF de la cámara (se cree que LZW); comprobar con un fichero real. **Resuelto por D-064** (LZW, sin pérdidas) | Antes de la etapa 8 | D-063 |
-| P-14 | Nivel de saturación de la DMK 38UX541 en Mono16 (¿llega a 4095?), para R-S4; necesita una captura con una zona saturada | T-26 (umbral de saturación) y etapa 8 | D-064 |
+| ~~P-14~~ | Nivel de saturación de la DMK 38UX541 en Mono16, para R-S4. **Resuelto: 4094** (medido en una imagen, D-064); se confirma con la serie A3 de la T-26 | T-26 y etapa 8 | D-064 |
