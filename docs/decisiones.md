@@ -43,7 +43,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-013 | Nombre `richelieu_dic` y estructura del repositorio | 1 | Vigente (la ubicación de los tests la sustituye D-019) |
 | D-014 | Generador sintético con speckle analítico, sin interpolación | 1 | Vigente |
 | D-015 | Reproducibilidad: compilación y semillas | 1 | Vigente |
-| D-016 | Centro del píxel `(fila r, columna c)` en `(x = c, y = r)` | 1 | Vigente (falta verificar con la calibración) |
+| D-016 | Centro del píxel `(fila r, columna c)` en `(x = c, y = r)` | 1 | Vigente (verificada con `cornerSubPix` en la T-06; falta el detector de círculos) |
 | D-017 | richelieu_calibration como dependencia externa | 1 | Vigente (copias actualizadas por D-020; ampliada por D-067) |
 | D-018 | Unidades: mm, px y µε; radianes en el núcleo | 1 | Vigente (excepción cerrada por D-026) |
 | D-019 | Tests Python en `src/tests/` | 1 | Vigente |
@@ -96,12 +96,13 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-066 | Umbral definitivo de R-S5: MIG/σ_ruido ≥ 3,9 (T-26, E-16) | 2 | Vigente (cierra lo provisional de D-052) |
 | D-067 | Reparto de la etapa 3 entre richelieu_calibration y richelieu_dic | 3 | Vigente (amplía D-017) |
 | D-068 | La escala la fija la máquina, con un factor sobre `T` y su incertidumbre | 3 | Vigente (modifica D-012; depende de la T-02) |
-| D-069 | Placa impresa, papel de los círculos de Ø 6 mm y marco del patrón | 3 | Vigente (modifica D-012; resuelve P-2) |
+| D-069 | Placa impresa, papel de los círculos de Ø 6 mm y marco del patrón | 3 | Vigente (modifica D-012; resuelve P-2; corregida en un punto por D-075) |
 | D-070 | Corrección de extrínsecos con speckle: con información previa y desactivada por defecto | 3 | Vigente |
 | D-071 | Contrato del `.npz` de calibración: formato 2 con covarianza | 3 | Vigente (confirma y modifica D-020; sin implementar) |
 | D-072 | Montaje de la calibración | 3 | Vigente |
 | D-073 | Lenguaje, dependencias y versiones de la etapa 3 | 3 | Vigente |
 | D-074 | Residuo epipolar, puntos no calculables y pesos de la triangulación (etapa 3, T-04) | 3 | Vigente |
+| D-075 | Una numeración reflejada se detecta por la cara visible, no por el determinante (etapa 3, T-06) | 3 | Vigente (corrige D-069) |
 
 ---
 
@@ -288,13 +289,17 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-016 · Centro del píxel `(fila r, columna c)` en `(x = c, y = r)`
 
-- **Fecha:** 2026-11-15 · **Etapa:** 1 · **Estado:** vigente; falta verificarla con la calibración
+- **Fecha:** 2026-11-15 · **Etapa:** 1 · **Estado:** vigente; verificada con `cornerSubPix` (2026-12-23); falta el detector de círculos (T-13)
 - **Decisión:**
   - `x` es la columna e `y` es la fila.
   - El centro del píxel superior izquierdo es `(0, 0)` y la imagen ocupa `[−0,5; w − 0,5] × [−0,5; h − 0,5]`.
   - La fijan el código 0.1.0 (generador y render) y `docs/formato_proyecto.md`.
 - **Riesgo:** richelieu_calibration 2.3.0 no tiene esta convención fijada para `cornerSubPix`. Medio píxel de diferencia sería un sesgo sistemático frente a R-U3 (≤ 0,01 px).
-- **Verificación pendiente:** comprobarla en la calibración y en el detector de círculos.
+- **Verificación con `cornerSubPix` (etapa 3, T-06, 2026-12-23):** sigue esta convención. Con los parámetros de
+  richelieu_calibration (ventana de 11) y 200 esquinas sintéticas, el sesgo medio + 2u es ≤ 0,0033 px por eje, con y sin
+  ruido; si su origen fuera `(0,5; 0,5)`, sería de 0,5 px. Mismas cifras con OpenCV 5.1.0 y con la 5.0.0 que
+  usa la calibración. Cada esquina suelta tiene un error de ≈ 0,017 px (1σ) según su posición y ángulo, aun sin ruido.
+- **Verificación pendiente:** el detector de círculos (T-13).
 
 ## D-017 · richelieu_calibration como dependencia externa
 
@@ -1370,7 +1375,8 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - X hacia la derecha, en el sentido de O a la marca X. Y hacia abajo, **contrario** al sentido de O a la marca Y. Z hacia
     dentro de la placa, alejándose de quien la mira.
   - Es dextrógiro. Con la placa de frente, sus ejes son paralelos a los de la cámara y la pose es `X1 = Rb·Xb + t`, con
-    `det Rb = +1`. Una vista que solo encaja con determinante −1 es una placa mal numerada: error, nunca una pose.
+    `det Rb = +1`. ~~Una vista que solo encaja con determinante −1 es una placa mal numerada: error, nunca una pose.~~
+    Corregido por D-075: un reflejo también da +1, y lo que lo delata es que la placa se ve por detrás.
   - Índice = fila · 21 + columna, desde 0. Coordenadas nominales `(12·columna, 12·fila, 0)` mm.
   - Las coordenadas del plano, con origen en la esquina de la placa, pasan a este marco restando (30, 29) mm.
 
@@ -1386,7 +1392,8 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   de convención, y no hay reflexión.
 - **Alternativa descartada:** Y hacia la marca Y. Con Z hacia la cámara también es dextrógiro, pero obligaría a mantener dos
   convenciones, una por patrón.
-- **Verificación:** las 357 coordenadas y las tres marcas, comparadas con el SVG de producción. Falta el test en código (T-06).
+- **Verificación:** las 357 coordenadas y las tres marcas, comparadas con el SVG de producción en
+  `src/tests/test_pattern.py` (T-06; el SVG está en `docs/patron/`).
 
 ## D-070 · Corrección de extrínsecos con speckle: con información previa y desactivada por defecto (T-01)
 
@@ -1479,6 +1486,29 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Verificación:** `src/tests/test_stereo_geometry.py`. Desviación del residuo con ruido / σ dentro de 1 ± 0,05. Las cifras del
   giro son de un prototipo con 147 puntos en 300 × 300 × 60 mm, no conservado; la T-15 las repite.
 
+## D-075 · Una numeración reflejada se detecta por la cara visible, no por el determinante (etapa 3, T-06; corrige D-069)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente
+- **Contexto:** D-069 decía que una vista mal numerada solo encaja con determinante −1. Es falso con un patrón plano: la
+  numeración reflejada encaja con una rotación válida, la de la placa vista por detrás. Con una vista sintética a 25°:
+
+  | Numeración | det R | RMS | Z de la placa frente al rayo |
+  | --- | --- | --- | --- |
+  | Correcta | +1 | ≈ 0 | se aleja de la cámara |
+  | Filas o columnas al revés | +1 | ≈ 0 | **viene hacia la cámara** |
+  | Girada 180° | +1 | ≈ 0 | se aleja de la cámara |
+
+- **Decisión:**
+  - Una vista es válida si se ve la cara de la placa: Z se aleja de la cámara. Lo comprueba `check_visible_side` con el signo
+    del determinante de la afinidad que lleva los puntos de la placa a la imagen, sin calibración y con vistas parciales. Si
+    no se cumple, `ValueError`.
+  - El giro de 180° no lo detecta ninguna comprobación geométrica: lo resuelven las tres marcas de Ø 6 mm, y por eso una
+    vista sin las marcas necesarias se rechaza (`requisitos_calibracion.md` §4).
+  - El marco, los ejes y los índices de D-069 no cambian.
+- **Consecuencias:** el RMS de la calibración no sirve para descubrir una numeración reflejada o girada.
+- **Verificación:** `src/tests/test_pattern.py`: 1000 poses de hasta 80°, a 400 mm y con la placa cortada; ningún fallo con la
+  numeración correcta ni con las reflejadas.
+
 ---
 
 ## Pendientes de decisión
@@ -1486,7 +1516,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | # | Cuestión | Necesaria para | Documento |
 | --- | --- | --- | --- |
 | ~~P-1~~ | Grados o radianes en el generador sintético. **Resuelto por D-026** | Antes de ampliar la API de `synthetic` | `convenciones.md` §1 |
-| ~~P-2~~ | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión. **Resuelto por D-069** (test en la T-06) | Etapa 3 | `convenciones.md` §2.4 |
+| ~~P-2~~ | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión. **Resuelto por D-069 y D-075** (en código desde la T-06) | Etapa 3 | `convenciones.md` §2.4 |
 | P-3 | Ejes, origen y eje de carga del marco de la probeta | Etapa 5 | `convenciones.md` §2.5 |
 | ~~P-4~~ | Funciones de forma y orden de sus parámetros. **Resuelto por D-032** | Etapa 2 | `convenciones.md` §6 |
 | P-5 | Esquema definitivo de `.rdic.h5`, con las imágenes TIFF externas referenciadas por ruta y SHA-256 (D-063). El intercambio de la covarianza de la calibración está **resuelto por D-071** | Etapas 3 y 4 | `api.md` §5 |

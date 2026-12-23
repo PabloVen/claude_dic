@@ -1,18 +1,18 @@
 # Cómo retomar el proyecto en una conversación nueva
 
 Estado al 23-12-2026, con la etapa 2 cerrada (versión 0.3.0, etiqueta `Version-0.3.0`; CI en verde en el run #66, ver §3)
-y la etapa 3 en curso (`docs/plan_etapa3.md`), con las T-01 y T-04 hechas. Este
+y la etapa 3 en curso (`docs/plan_etapa3.md`), con las T-01, T-04 y T-06 hechas. Este
 documento complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y
 los detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 
 ## 0. Cómo empezar en una conversación nueva
 
-Basta con escribir: «Lee docs/retomar.md y empieza la T-06 de la etapa 3». Claude debe:
+Basta con escribir: «Lee docs/retomar.md y empieza la T-05 de la etapa 3». Claude debe:
 1. leer este documento entero y, si ya hay plan de la etapa, la tarea, sus anexos y las decisiones que cite;
 2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
 3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
 
-Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, la T-01 y la T-04.
+Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, las T-01, T-04 y T-06.
 
 ## 1. Dónde está cada cosa
 
@@ -21,7 +21,7 @@ Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, la T-01 y l
 | Plan de la etapa 3 | `docs/plan_etapa3.md` (§3 avisos, §4 criterio de salida, §5 decisiones previas, §6 tareas, §7 orden, §10 registro, Anexo A campañas) |
 | Plan de la etapa 2, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
 | Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §8 E-8, §9 códigos publicados, §10 E-12, §11 E-13, §12 E-9, §13 E-15, §14 E-16, §15 repetición con la 0.3.0) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-062 y D-064 a D-066; las de la 3, desde D-067. **Siguiente libre: D-075** |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-062 y D-064 a D-066; las de la 3, desde D-067. **Siguiente libre: D-076** |
 | Lo que se pide a richelieu_calibration | `docs/requisitos_calibracion.md` (T-09 a T-12, formato 2 del `.npz` y marco del patrón) |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
@@ -31,8 +31,8 @@ Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, la T-01 y l
 ## 2. Siguiente: etapa 3 (calibración metrológica)
 
 - **Plan aprobado el 23-12-2026:** `docs/plan_etapa3.md`. Hecha la T-01 (D-067 a D-073 y especificación para
-  richelieu_calibration). Hecha la T-04 (`richelieu_dic.stereo`, D-074).
-  Aquí se puede seguir con la T-05, la T-06 y la T-14, que no dependen de nada pendiente.
+  richelieu_calibration). Hechas la T-04 y la T-06 (`richelieu_dic.stereo`, D-074
+  y D-075). Aquí se puede seguir con la T-05, la T-07 y la T-14, que no dependen de nada pendiente.
 - **En richelieu_calibration** ya pueden empezar las T-09 a T-12, con `docs/requisitos_calibracion.md`.
 - **Pendiente del usuario:** la incertidumbre del centro de mecanizado y de los LVDT (T-02), que decide si R-C2 se puede
   demostrar, y la toma de prueba con la placa (T-03).
@@ -74,6 +74,8 @@ Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, la T-01 y l
   - importación entre scripts: `try: from validacion import x` / `except ImportError: import x`.
 - `src/richelieu_dic/stereo/geometry.py` (etapa 3, T-04, D-074; API en `api.md` §5.5): proyección, distorsión,
   triangulación, sensibilidades y residuo epipolar, solo en NumPy. El par son 24 parámetros (`CAMERA_PARAM_NAMES`).
+- `src/richelieu_dic/stereo/pattern.py` (etapa 3, T-06, D-069 y D-075): `CirclePattern` (placa de círculos) y
+  `check_visible_side`. El SVG de producción está en `docs/patron/`.
 - `src/richelieu_dic/synthetic/`: `Quadratic` (coeficientes de DE-3 alrededor de `center`) y
   `SpecklePattern.from_dict` (T-13, D-048); `max_stretch(domain)`.
 - `src/richelieu_dic/io/`: formato `.rdic.h5` 0.2 (T-14, D-049): `add_dic2d_result`, `dic2d_result`,
@@ -92,7 +94,7 @@ Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, la T-01 y l
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 924 tests pytest (848 en la 0.3.0) con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 540 s seguidos; ≈ 280 s repartidos en cuatro procesos por
+  - 951 tests pytest (848 en la 0.3.0) con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 540 s seguidos; ≈ 280 s repartidos en cuatro procesos por
     ficheros, con `test_tiempos.py` solo en uno y `-p no:cacheprovider`; en segundo plano);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.

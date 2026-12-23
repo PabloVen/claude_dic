@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/`: `test_core`, `test_bspline`, `test_icgn`, `test_propagation`) | Windows (2026-12-23, 0.3.0): MSVC 19.52 (VS 2026) en Release, `ctest` 4/4 y 0 avisos con `/W4`; g++ 8.3 con `-Wall -Wextra -Wpedantic`, los cuatro OK y 0 avisos. Linux y Windows, en la CI |
-| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con `richelieu_dic.stereo` (etapa 3, T-04), **924 pasan, 0 omitidos** |
+| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con `richelieu_dic.stereo` (etapa 3, T-04 y T-06), **951 pasan, 0 omitidos** |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`. Con la 0.3.0 (2026-12-23), `_core.version()` = `0.3.0`. Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -495,9 +495,9 @@ La calibración guarda además su proyecto en `.rcproj` (JSON, esquema 1). riche
 - **Covarianza (R-C6) y formato 2:** sin implementar en richelieu_calibration (T-10 y T-12). Hoy el `.npz` solo tiene `std_*`, formales y optimistas.
 - **Escala (R-C2):** la fija y la verifica la máquina (D-068). Está pendiente su incertidumbre (T-02).
 - **Detector de círculos y calibración con las DMK 38UX541:** no existen todavía (T-09, T-16 y T-17).
-- **Centro del píxel de `cornerSubPix`** (P4 y D17 de la calibración): una prueba previa apunta a que coincide con D-016; falta el test (T-06).
+- **Centro del píxel de `cornerSubPix`** (P4 y D17 de la calibración): coincide con D-016 (T-06). Falta comprobar el detector de círculos (T-13).
 
-### 5.5 `richelieu_dic.stereo`: geometría del par (T-04)
+### 5.5 `richelieu_dic.stereo`: geometría del par (T-04) y placa de círculos (T-06)
 
 Referencia NumPy, en `float64`. Marco, unidades y ecuaciones en `convenciones.md` §2.3 y §3; criterios en D-074. Es API lo que exporta `stereo/__init__.py`. Llegará con la 0.4.0; todavía no lee ninguna calibración (T-05).
 
@@ -523,6 +523,8 @@ cov = sigma**2 * G @ G.swapaxes(-1, -2) + D @ camera_cov @ D.swapaxes(-1, -2)
 | `triangulate_ref(x1, x2, params)` | `Triangulation`: `X` `(..., 3)` mm, `residual` `(..., 4)` px (observado menos proyectado) e `iterations` |
 | `triangulation_jac_ref(X, params)` | `dX_dobs` `(..., 3, 4)` y `dX_dparams` `(..., 3, 24)`, a primer orden |
 | `epipolar_residual_ref(x1, x2, params)` | `(...)` px, residuo de Sampson con signo |
+| `CirclePattern()` | Placa de D-069, inmutable. `points` `(357, 3)` mm, `diameters` `(357,)`, `used` `(357,)` (falso en las tres marcas), `index(columna, fila)`, `mark_index("O"/"X"/"Y")` y `from_drawing(xy)`, que pasa del plano al marco del patrón |
+| `check_visible_side(x, points)` | Nada; `ValueError` si la numeración es un reflejo (placa vista por detrás, D-075), o si hay menos de 3 puntos o están alineados. Las filas de `x` con `NaN` se ignoran |
 
 - `x1` y `x2` son puntos de imagen **con** distorsión, tal como se miden.
 - Un punto no calculable da `NaN` solo en él. El resultado de un punto no depende de los demás del lote.
@@ -549,6 +551,7 @@ Lo de las etapas 1 y 2 está hecho (sección 8).
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-23 | 0.4.0 (en desarrollo) | `richelieu_dic.stereo`: nuevos `CirclePattern` y `check_visible_side` (etapa 3, T-06; D-069, D-075; §5.5). Ampliación compatible |
 | 2026-12-23 | 0.4.0 (en desarrollo) | Nuevo `richelieu_dic.stereo` (etapa 3, T-04; D-074; §5.5): proyección Brown-Conrady con derivadas, corrección de la distorsión, triangulación lineal y refinada con sus sensibilidades, y residuo epipolar. Ampliación compatible; la versión del paquete sigue siendo 0.3.0 hasta el cierre de la etapa (D-073) |
 | 2026-12-23 | 0.3.0 | Sin cambios de código. Sección 5: contrato de entrada de la calibración decidido, con el formato 2 del `.npz` y su covarianza (etapa 3, T-01; D-071). El lector sigue sin implementar (T-05) |
 | 2026-12-23 | 0.3.0 | **Versión 0.3.0** (D-036), cierre de la etapa 2. Reúne los cambios de las filas siguientes con versión 0.3.0. Añade API sin romper la de la 0.2.0; los cambios de comportamiento de `correlate` con `initial` (D-057) y de las semillas (D-062) son dentro de la propia 0.3.0 |

@@ -20,7 +20,7 @@ DOCUMENTOS
 CONVENCIONES (compatibles con la calibración)
 - mm en el espacio, px en imagen, µε en informes (deformación adimensional en el código). Ángulos en radianes en el núcleo y en el generador sintético (D-026); grados solo en la GUI.
 - Marco global = cámara 1 = izquierda; X2 = R·X1 + T (T en mm, se espera T_x < 0). Distorsión Brown-Conrady (k1, k2, p1, p2, k3).
-- Imagen: el centro del píxel (fila r, columna c) está en (x = c, y = r); pendiente de verificar con la calibración, que tampoco la tiene fijada para cornerSubPix (P4, D17).
+- Imagen: el centro del píxel (fila r, columna c) está en (x = c, y = r). cornerSubPix sigue esta convención (T-06, OpenCV 5.0.0 y 5.1.0); falta comprobar el detector de círculos.
 - Cinemática lagrangiana: x = X + u(X), H = ∂u/∂X, F = I + H; tensores Green-Lagrange, Hencky e ingenieril, tracción positiva. ZNSSD = 2(1 − ZNCC) en [0, 4].
 - Imágenes: formato de píxel Mono16 (12 bit útiles) y ficheros TIFF de 16 bit sin pérdidas; el .rdic.h5 las referencia por ruta y SHA-256 sin duplicarlas (D-063). uint16 en memoria; nunca 8 bit. Los TIFF de la cámara son LZW y big-endian, con los 12 bit en los bits altos: al leerlos se pasan a <u2 y se desplazan 4 bits, para quedar en 0–4095 (io.load_camera_tiff, D-064). La cámara satura en 4094 y no es lineal por encima de ≈ 2700 DN (D-065).
 - Reproducibilidad: sin -ffast-math ni -march=native (/fp:precise en MSVC, -fno-fast-math en el resto), semillas explícitas, sumas compensadas.
@@ -49,7 +49,7 @@ USUARIO
 
 PLAN
 - Etapas: 0 especificación · 1 infraestructura y generador sintético · 2 núcleo 2D IC-GN · 3 calibración · 4 estéreo · 5 deformaciones · 6 robustez · 7 rendimiento · 8 adquisición · 9 GUI · 10 validación e incertidumbre (GUM).
-- Estado (23-12-2026): etapas 0, 1 y 2 completadas; código 0.3.0. Hay generador sintético, correlación 2D (richelieu_dic.dic2d.correlate: IC-GN en C++ con ZNSSD, B-spline cúbica o quíntica, funciones de forma de orden 1 y 2, semillas automáticas y propagación por fiabilidad), MIG, lectura de los TIFF de la cámara y formato HDF5 0.2 con resultados 2D. Validado con sintéticas (ruido 0,005 px, sesgo ≤ 0,0007 px), DIC Challenge 1.0 y 2.0 y pares estáticos reales de las dos cámaras (≤ 0,009 px); detalle en docs/validacion_etapa2.md. 848 tests sin omitidos en Windows y CI en verde (Ubuntu y Windows, Python 3.10–3.13). Etapa 3 (calibración) en curso: plan aprobado, T-01 (decisiones y especificación) y T-04 (geometría estéreo de referencia, richelieu_dic.stereo) hechas.
+- Estado (23-12-2026): etapas 0, 1 y 2 completadas; código 0.3.0. Hay generador sintético, correlación 2D (richelieu_dic.dic2d.correlate: IC-GN en C++ con ZNSSD, B-spline cúbica o quíntica, funciones de forma de orden 1 y 2, semillas automáticas y propagación por fiabilidad), MIG, lectura de los TIFF de la cámara y formato HDF5 0.2 con resultados 2D. Validado con sintéticas (ruido 0,005 px, sesgo ≤ 0,0007 px), DIC Challenge 1.0 y 2.0 y pares estáticos reales de las dos cámaras (≤ 0,009 px); detalle en docs/validacion_etapa2.md. 848 tests sin omitidos en Windows y CI en verde (Ubuntu y Windows, Python 3.10–3.13). Etapa 3 (calibración) en curso: plan aprobado, T-01 (decisiones y especificación), T-04 (geometría estéreo de referencia) y T-06 (placa de círculos) hechas, en richelieu_dic.stereo.
 - Plan y seguimiento: https://claude.ai/artifact/3d4XdC89T5PiDoEqH3oZ7H · Requisitos de la etapa 0: https://claude.ai/artifact/C7uTCCYmd5T2KZ9PWNQ4x8
 
 REGLAS

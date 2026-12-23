@@ -24,10 +24,10 @@ Tipos: arrays del núcleo en `float64`; imágenes en `uint16` sin pérdidas, nun
 ### 2.1 Cámara (heredada)
 Marco de OpenCV: X hacia la derecha de la imagen, Y hacia abajo, Z hacia delante, en mm, con origen en el centro óptico.
 
-### 2.2 Imagen (fijada en el código 0.1.0; pendiente de verificar con la calibración)
+### 2.2 Imagen (fijada en el código 0.1.0; verificada con `cornerSubPix`)
 - `x` es la columna e `y` es la fila. El **centro del píxel de la fila `r` y la columna `c` está en `(x = c, y = r)`**: el centro del píxel superior izquierdo es `(0, 0)` y la imagen ocupa `[−0,5; w − 0,5] × [−0,5; h − 0,5]`.
 - La fijan `synthetic/deformation.py`, el dominio del speckle (`−0,5 − margen`), la integración subpíxel del render y `docs/formato_proyecto.md`. Los tests de render pasan con esta convención.
-- richelieu_calibration (copia de 2026-12-07) sigue declarando que esta convención **no está fijada ni comprobada** para las esquinas de `cornerSubPix` (P4, D17): su proyecto `.rcproj`, `coverage` y el diagnóstico usan las coordenadas tal como las da OpenCV. Hay que comprobarla allí y, con el detector de círculos, en richelieu_dic: medio píxel de diferencia es un sesgo sistemático frente al requisito de ≤ 0,01 px.
+- **`cornerSubPix` sigue esta convención** (T-06, `src/tests/test_pattern.py`): sesgo medio + 2u ≤ 0,0033 px por eje con el origen en `(0, 0)`, y de 0,5 px si fuera `(0,5; 0,5)`. Mismas cifras con OpenCV 5.1.0 y con la 5.0.0 de la calibración. richelieu_calibration la tiene todavía sin fijar (P4 y D17 de su registro): se cierra allí. Falta comprobar el detector de círculos (T-13).
 
 ### 2.3 Marco global: cámara 1 = izquierda (heredada)
 Todo se expresa en el marco de la cámara 1, la izquierda vista desde el sistema hacia la escena. La cámara 2 queda descrita por:
@@ -38,10 +38,11 @@ X2 = R · X1 + T
 
 `R` es `(3, 3)` y `T` es `(3, 1)` en mm. Con cámaras casi paralelas se espera `T_x < 0`; `T_x > 0` indica cámaras o ficheros cruzados. En la configuración de referencia la base es ≈ 440 mm (ángulo estéreo de 25°). richelieu_dic 0.1.0 no usa todavía este marco: solo trabaja en imagen.
 
-### 2.4 Patrón de calibración de círculos (fijada por D-069; sin código todavía)
+### 2.4 Patrón de calibración de círculos (fijada por D-069; en `stereo.CirclePattern`, T-06)
 - 21 × 17 círculos de Ø 3 mm, paso 12,00 mm, placa de ≈ 300 × 250 mm. En el plano y en el SVG las coordenadas tienen el origen en la esquina superior izquierda de la placa, y el primer círculo está en (30, 29) mm.
 - Marcas de Ø 6 mm: **O** en la columna 11, fila 9; **X** a 3 pasos a la derecha de O; **Y** a 2 pasos por encima de O. **Solo orientan**: no entran en el ajuste.
 - **Marco del patrón:** origen en el centro del primer círculo (arriba a la izquierda); X hacia la derecha, de O a la marca X; **Y hacia abajo**, contrario al sentido de O a la marca Y; Z hacia dentro de la placa. Es dextrógiro y sigue el criterio del marco del tablero de la calibración, así que la pose es `X1 = Rb·Xb + t` con `det Rb = +1`, sin reflexión.
+- **Numeración reflejada:** también da `det Rb = +1` y RMS nulo, porque equivale a ver la placa por detrás. Se detecta con `stereo.check_visible_side` (D-075). El giro de 180° solo lo resuelven las marcas.
 - **Numeración:** índice = fila · 21 + columna, con fila y columna desde 0. Coordenadas nominales `(12·columna, 12·fila, 0)` mm; las del plano pasan a este marco restando (30, 29) mm.
 - En (columna, fila) desde 0, las marcas son O = (10, 8), X = (13, 8) e Y = (10, 6), con índices 178, 181 y 136.
 - La placa real está impresa a tamaño real, verificada con calibre y pegada sobre CFRP, **no certificada**: su geometría se estima en el ajuste y la escala no sale de ella (D-068).
@@ -121,8 +122,8 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 
 ## 9. Puntos abiertos
 
-1. Verificar con richelieu_calibration que `cornerSubPix` sigue la convención de la sección 2.2, y aplicarla al detector de círculos.
-2. ~~Traducción entre el marco del patrón de círculos y el marco de pose~~: resuelto (D-069, sección 2.4). Falta el test en código (etapa 3, T-06).
+1. ~~Verificar que `cornerSubPix` sigue la convención de la sección 2.2~~: comprobado (T-06). Falta el detector de círculos (T-13).
+2. ~~Traducción entre el marco del patrón de círculos y el marco de pose~~: resuelto (D-069 y D-075, sección 2.4), en código desde la T-06.
 3. Ejes y origen del marco de la probeta (sección 2.5).
 4. ~~Grados frente a radianes en el generador sintético~~: resuelto, radianes (D-026).
 5. ~~Orden de los parámetros de las funciones de forma~~: resuelto (D-032, §6).

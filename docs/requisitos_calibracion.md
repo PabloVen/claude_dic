@@ -63,19 +63,27 @@ impresa sobre CFRP y **sin certificar**: su geometría se estima en el ajuste.
 | Marca X (Ø 6 mm) | (13, 8) | 181 | (156, 96, 0) | (186, 125) |
 | Último | (20, 16) | 356 | (240, 192, 0) | (270, 221) |
 
-Las tres marcas solo orientan: se detectan, pero **no entran en el ajuste**. Una vista que solo encaja como reflejo es una
-placa mal numerada: se rechaza con un error claro.
+Las tres marcas solo orientan: se detectan, pero **no entran en el ajuste**. Una vista con la
+numeración reflejada se rechaza con un error claro.
+
+**Cómo se detecta un reflejo (D-075).** Ni el determinante ni el RMS lo ven: con un patrón plano, la numeración reflejada
+encaja con RMS nulo y `det Rb = +1`, como si la placa se viera por detrás. Hay que comprobar que Z de la placa se aleja de la
+cámara o, sin calibración, que la afinidad que lleva los puntos de la placa a la imagen tiene determinante positivo. El giro
+de 180° no lo detecta ninguna de las dos: solo las marcas.
 
 **Centro del píxel:** `(0, 0)` es el centro del píxel superior izquierdo (D-016). Un detector que use `(0,5; 0,5)` introduce
-medio píxel de error en el punto principal. Una prueba con 12 esquinas sintéticas apunta a que `cornerSubPix` ya sigue esta
-convención (su P4 y D17); el test formal es la T-06.
+medio píxel de error en el punto principal. `cornerSubPix` ya sigue esta convención, así que
+su P4 (D17) se puede cerrar: con 200 esquinas sintéticas, su ventana de 11 y sus criterios de parada, el sesgo medio + 2u es
+≤ 0,0033 px por eje (T-06, `src/tests/test_pattern.py`). Da las mismas cifras con OpenCV 5.1.0 y con la
+5.0.0 de su entorno. Cada esquina suelta tiene además un error de ≈ 0,017 px (1σ), sin ruido, según su
+posición en el píxel y su ángulo.
 
 ## 4. T-09 · Detector de círculos
 
 **Se pide:**
 1. Círculos oscuros sobre fondo claro, en la imagen original y sin necesitar una calibración previa.
 2. Refinado del centro sobre los 16 bits, sin reducir a 8.
-3. Orientación por las tres marcas y numeración de §3.
+3. Orientación por las tres marcas y numeración de §3, con la comprobación del reflejo.
 4. Vistas con la placa cortada por el borde de la imagen. Los círculos que faltan se marcan como no vistos; los cortados no
    se usan. Si no se ven las marcas necesarias para numerar sin ambigüedad, la vista se rechaza con su motivo.
 5. Una σ por círculo, y los parámetros de la elipse (los necesita la corrección de la excentricidad).
@@ -216,7 +224,8 @@ Con el conjunto de datos que lo reproduce, la cifra medida, el límite y la vers
 
 | Afirmación | Cómo |
 | --- | --- |
-| Coordenadas nominales y marcas de §3 | Comparadas con las 357 del SVG de producción (23-12-2026) |
+| Coordenadas nominales y marcas de §3 | Comparadas con las 357 del SVG de producción, en un test (T-06; `docs/patron/`) |
+| Origen de `cornerSubPix` y detección del reflejo | Tests de la T-06, con sintéticas y OpenCV 5.1.0; el origen, también con la 5.0.0 |
 | Orden de los 24 parámetros | Comparado con el código del ajuste actual, commit `4dbd5be` |
 | Bloque de `T` escalado por `s` | Simulación con el ajuste actual y tablero de 9 × 7; código no conservado |
 | Excentricidad y desenfoque | Cálculo geométrico, sin imágenes; la T-08 lo mide |
