@@ -44,7 +44,7 @@ FREE = np.array([not n.startswith("k3") for n in CAMERA_PARAM_NAMES])  # modelo 
 def _params():
     """Montaje de D-072: DMK con 35 mm, base de 440 mm y 25°."""
     b = np.deg2rad(25.0)
-    rvec = np.array([0.0, -b, 0.0])
+    rvec = np.array([0.0, b, 0.0])  # la cámara 2, a la derecha, mira hacia la placa
     T = -rotation_matrix_ref(rvec) @ [1000 * np.sin(b), 0.0, 1000 * (1 - np.cos(b))]
     cam = np.r_[12774.0, 12774.0, 2251.5, 2251.5, -0.1, 0.05, 1e-4, -1e-4, 0.0]
     return np.r_[cam, cam, rvec, T]

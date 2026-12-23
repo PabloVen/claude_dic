@@ -1,4 +1,4 @@
-"""Generador de imágenes sintéticas de speckle con verdad de referencia exacta."""
+"""Generador de imágenes sintéticas de speckle y de la placa de círculos, con verdad de referencia."""
 
 from .camera import Camera
 from .deformation import (
@@ -11,6 +11,15 @@ from .deformation import (
     deformation_from_dict,
     strain_tensors,
 )
+from .plate import (
+    Lens,
+    Plate,
+    PlateView,
+    plate_series_truth,
+    project_plate,
+    render_plate_irradiance,
+    render_plate_pair,
+)
 from .render import GroundTruth, generate_series, ground_truth, render_image, render_irradiance
 from .speckle import SpecklePattern, dark_fraction, generate_speckle
 
@@ -19,6 +28,9 @@ __all__ = [
     "Camera",
     "Deformation",
     "GroundTruth",
+    "Lens",
+    "Plate",
+    "PlateView",
     "Quadratic",
     "Sinusoidal",
     "SpecklePattern",
@@ -29,7 +41,11 @@ __all__ = [
     "generate_series",
     "generate_speckle",
     "ground_truth",
+    "plate_series_truth",
+    "project_plate",
     "render_image",
     "render_irradiance",
+    "render_plate_irradiance",
+    "render_plate_pair",
     "strain_tensors",
 ]
