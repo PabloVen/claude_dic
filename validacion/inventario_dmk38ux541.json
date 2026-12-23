@@ -1,0 +1,3304 @@
+{
+ "A1/camera1_A1_0.001_0.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 0,
+  "sha256": "b814c98762b5e103920dca227ce32facc269c7297905a931144f2676512400f0",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 435
+ },
+ "A1/camera1_A1_0.001_1.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 1,
+  "sha256": "918e48e32d3716103cb9a56ef70482dc530ae6a4ae111ec928eee1a4af9a14a1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 418
+ },
+ "A1/camera1_A1_0.001_2.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 2,
+  "sha256": "6397e5a20a1645bce45aded7a73c4b23f97e20f05396ba68c96311c80b02104f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 432
+ },
+ "A1/camera1_A1_0.001_3.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 3,
+  "sha256": "8c58eb45006352ff74e064cfa962f79aa50b7d8294d46cca380d3e6366206df1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 428
+ },
+ "A1/camera1_A1_0.001_4.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 4,
+  "sha256": "d5f478d1b56ea025dee9ce31a2a46d2e6a72c460934f50c874dab7461a7ccdeb",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 223,
+  "max": 432
+ },
+ "A1/camera1_A1_0.001_5.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 5,
+  "sha256": "7b26f5b76532bccdd15d3c3cf7b3cd30d83d57dafe0a091b3d7dcd3cb930cc4a",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 418
+ },
+ "A1/camera1_A1_0.001_6.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 6,
+  "sha256": "cb6477e451c2a444e648d26135e9a054cfc8fd4fb87d432b4363bd46aebf5739",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 424
+ },
+ "A1/camera1_A1_0.001_7.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 7,
+  "sha256": "685d489adeee7f2a2737f2dd8ed4c06e0f7668c0255c6efb386fcee5520511b7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 428
+ },
+ "A1/camera1_A1_0.001_8.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 8,
+  "sha256": "3379008f07c75054276d0affaa2857c412637b5c22d587a789d7a6e8160757f9",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 428
+ },
+ "A1/camera1_A1_0.001_9.tiff": {
+  "camara": 1,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 9,
+  "sha256": "18a8ebf938c3a4ba2f4e326c329ec0949fd1185ee1e863837a5b7b58ca77d684",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 418
+ },
+ "A1/camera2_A1_0.001_0.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 0,
+  "sha256": "af5ecce5b0c374be69279c8f8d482b028cf0a465bd1f8fd2e93f87ec4dc8eaa2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 223,
+  "max": 273
+ },
+ "A1/camera2_A1_0.001_1.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 1,
+  "sha256": "7f217b9eed8c74d98418694de93863cb9c89e92d9784b1f9e83012b4e00367b4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 223,
+  "max": 273
+ },
+ "A1/camera2_A1_0.001_2.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 2,
+  "sha256": "8c33c89325b0f2b3f645f725ef3b4e72e649b4f24ee41c725694149398d734c8",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 223,
+  "max": 271
+ },
+ "A1/camera2_A1_0.001_3.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 3,
+  "sha256": "bd20304c9162155f7d54a39027c39e0876277fd66e10b909f06800e70cd21286",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 223,
+  "max": 275
+ },
+ "A1/camera2_A1_0.001_4.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 4,
+  "sha256": "b97c625453fe1df7c7c9af955d65917b174c4d412091162e056c006161820d56",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 272
+ },
+ "A1/camera2_A1_0.001_5.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 5,
+  "sha256": "dbcfb9e7f411d024535b9424e978b70a6000d7e874aebcb9570df8040881b5b0",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 274
+ },
+ "A1/camera2_A1_0.001_6.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 6,
+  "sha256": "715ce37af5385537b546d61bbe8eadcf5ed3f327ed8a2b72161cd886e4086821",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 275
+ },
+ "A1/camera2_A1_0.001_7.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 7,
+  "sha256": "36a267a20958564522d57dc07e065c1ea66745a4b66249bb2cfb33c175451eb1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 273
+ },
+ "A1/camera2_A1_0.001_8.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 8,
+  "sha256": "9ef3e15d37e094b43d9c0be290fe3af01b5b7f619449471757b34d7eb3f9bf9c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 274
+ },
+ "A1/camera2_A1_0.001_9.tiff": {
+  "camara": 2,
+  "serie": "A1",
+  "exposicion": "0.001",
+  "numero": 9,
+  "sha256": "a8758dc7d99a0d8f5335ee30728166c2a0ecd3409d916d2d389d906b1ffd8d16",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 272
+ },
+ "A2/camera1_A2_200_0.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 0,
+  "sha256": "35ddab0fef256a5246bd17afad7e038108d7fe81984ffe1204871d6b9da43c07",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 282
+ },
+ "A2/camera1_A2_200_1.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 1,
+  "sha256": "718ffb30dbafd135e738d09feb387739e684033a6e755f18ecc3117fe6701f9b",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 273
+ },
+ "A2/camera1_A2_200_2.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 2,
+  "sha256": "fd57ae995cfbe9fd4e4349b234f2b23d21617d3337abd795b6e9d7360b71eed9",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 293
+ },
+ "A2/camera1_A2_200_3.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 3,
+  "sha256": "1c253dda36e0ec6a23d01dd01f3ceb8475ebf8f9245a2e96bf981e51294ee359",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 285
+ },
+ "A2/camera1_A2_200_4.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 4,
+  "sha256": "cac59f58b09f028743b20d2ee70988ce9d620229ae53c8bc1d5d7ff5e264ecd3",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 287
+ },
+ "A2/camera1_A2_200_5.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 5,
+  "sha256": "32b5ed28147a00890d62688d8c72bed5ec101d8e7238fe1e07f81f1e7052ba85",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 280
+ },
+ "A2/camera1_A2_200_6.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 6,
+  "sha256": "d4b82418435b5fee359ecc7aecb7636997a72907b35831ed7c044de4bc027a3d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 287
+ },
+ "A2/camera1_A2_200_7.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 7,
+  "sha256": "7ed87030904ab2821835a18e8c29f6ec9a0fa0486e1a331bbf31cccf4714779f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 295
+ },
+ "A2/camera1_A2_200_8.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 8,
+  "sha256": "c90403edde2176fdaaa1c8c0a30dec485ce5a92947420f79961df0b2e8a00b7e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 285
+ },
+ "A2/camera1_A2_200_9.tiff": {
+  "camara": 1,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 9,
+  "sha256": "1b6df75dd01c8e7f07d83f1cecf9858886724d7f68671d16f42d4c788abe7de9",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 289
+ },
+ "A2/camera2_A2_200_0.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 0,
+  "sha256": "35d09828bbe3f8603e6d3a4f00d2fa2908cff8d096551eb4b5c6c0a54f86632f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 281
+ },
+ "A2/camera2_A2_200_1.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 1,
+  "sha256": "52ddfa44a45b9bdb3be236bc70f440282d0ad3a523fb592d4a5543dd6b0d7423",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 223,
+  "max": 274
+ },
+ "A2/camera2_A2_200_2.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 2,
+  "sha256": "eb789eb9efc495628e304150b4c75cfe7d102e3fa73735c65b09637b8645bb8d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 285
+ },
+ "A2/camera2_A2_200_3.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 3,
+  "sha256": "881bb226ac62fd4200496e5733a7bec8d1d79cb98e96beb72e512473d6bb66d8",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 225,
+  "max": 282
+ },
+ "A2/camera2_A2_200_4.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 4,
+  "sha256": "970aa404296691f9844c4e7d2e1dd298fd0d27508ecb12e6a6ccc75bd9335b01",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 284
+ },
+ "A2/camera2_A2_200_5.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 5,
+  "sha256": "cc0aed8ed60a30279a3542ab46a319e73f6e1d58081981386511f504a5617856",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 221,
+  "max": 294
+ },
+ "A2/camera2_A2_200_6.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 6,
+  "sha256": "82821f6f211708377a197cfcb3cffcfd4f47dbdbdc89ae953eeb4017e3cf72ec",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 283
+ },
+ "A2/camera2_A2_200_7.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 7,
+  "sha256": "ed52ccf6c0c03fd50a6353f95f85f9cf7c300964e76c57fa897055aa6be6bb9c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 286
+ },
+ "A2/camera2_A2_200_8.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 8,
+  "sha256": "8f1d064f9637708db46bd86c36633528e1bc8204caffd5337193280b79eca5d2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 281
+ },
+ "A2/camera2_A2_200_9.tiff": {
+  "camara": 2,
+  "serie": "A2",
+  "exposicion": "200",
+  "numero": 9,
+  "sha256": "d5c324d617b9ab0139be9d6b88f613a2eabb8f30a1742714207655860cba083e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 224,
+  "max": 285
+ },
+ "A3/camera1_A3_10_0.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "10",
+  "numero": 0,
+  "sha256": "b136eead2d36aa1e912665ecbdadac76ef7d57499d5118be9995aeace4936e52",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 268,
+  "max": 473
+ },
+ "A3/camera1_A3_10_1.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "10",
+  "numero": 1,
+  "sha256": "209b6d4c12147efc933d3128066df6d4d3bfd77645827fab6e3ca3f6bea146a5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 268,
+  "max": 476
+ },
+ "A3/camera1_A3_20_2.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "20",
+  "numero": 2,
+  "sha256": "610c36eaf37d6fcb45c9ee8ab1642a460ce5e37ee9def5e19a7aaa5c9c0f177d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 303,
+  "max": 681
+ },
+ "A3/camera1_A3_20_3.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "20",
+  "numero": 3,
+  "sha256": "831339a566921e4f0e009f8af3619010b66c3b8cf572e7ab024b1aad8d5b5f12",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 304,
+  "max": 684
+ },
+ "A3/camera1_A3_40_4.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "40",
+  "numero": 4,
+  "sha256": "7c28bc77658a07fb7aa59388451e2121bd59c191b1b100ec8a152b715fe6a522",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 373,
+  "max": 1152
+ },
+ "A3/camera1_A3_40_5.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "40",
+  "numero": 5,
+  "sha256": "8d167e2bab67643f4fb9c587a0a391ce4772f6e64265d4e00c0e00c35037c4a7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 369,
+  "max": 1132
+ },
+ "A3/camera1_A3_62.5_6.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "62.5",
+  "numero": 6,
+  "sha256": "bf8f97dde2563aa67dcfa6d703c4ad14dbf30ecd83cd0d2eac18a61d7c455939",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 451,
+  "max": 1559
+ },
+ "A3/camera1_A3_62.5_7.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "62.5",
+  "numero": 7,
+  "sha256": "7b9d0a8ea2f20123f720309821212f4c105ff6862d63a48dc9b131b905dd7779",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 454,
+  "max": 1576
+ },
+ "A3/camera1_A3_83.3_8.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "83.3",
+  "numero": 8,
+  "sha256": "0bb210be167fa6b3c3b0830e95249a347a092b58b9943b11e929e8ebbf915cf3",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 533,
+  "max": 1999
+ },
+ "A3/camera1_A3_83.3_9.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "83.3",
+  "numero": 9,
+  "sha256": "a0280e63c9d4ba57e984e8ffba992d56c2f4ab28fe3f8c5c33a3ba28bdad8b32",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 528,
+  "max": 2012
+ },
+ "A3/camera1_A3_100_10.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "100",
+  "numero": 10,
+  "sha256": "8900118e6df770426bbeb22c2381363009ed78f229f14988482cc103576a8cd9",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 586,
+  "max": 2328
+ },
+ "A3/camera1_A3_100_11.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "100",
+  "numero": 11,
+  "sha256": "af73c013c44ab4394c66f768d083db606f8045cd16dc8c608a785ab623163094",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 595,
+  "max": 2331
+ },
+ "A3/camera1_A3_125_12.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "125",
+  "numero": 12,
+  "sha256": "83e7e2f75cdd66cdcb9fba1008952d7d94d05b781777625b476b4ac8bdf66ddc",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 663,
+  "max": 2810
+ },
+ "A3/camera1_A3_125_13.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "125",
+  "numero": 13,
+  "sha256": "36c39d03c0804022d073774e36ade464955afe7174d4f03b82d2813d60992661",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 680,
+  "max": 2806
+ },
+ "A3/camera1_A3_142.8_14.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "142.8",
+  "numero": 14,
+  "sha256": "c868e09f750378156f3a47650456c3522c18423c2f2063d4971663880078b1e5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 744,
+  "max": 3134
+ },
+ "A3/camera1_A3_142.8_15.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "142.8",
+  "numero": 15,
+  "sha256": "a10478e191bfbb2704ef3ce44cea7ed8017a569dd48351e925adc2751139157e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 740,
+  "max": 3131
+ },
+ "A3/camera1_A3_166.6_16.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "166.6",
+  "numero": 16,
+  "sha256": "1a86cff592ff608f6f46158c8a5275c0637c60ba256cba87f4edff78ec9207f6",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 834,
+  "max": 3547
+ },
+ "A3/camera1_A3_166.6_17.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "166.6",
+  "numero": 17,
+  "sha256": "3955e9f5ce848ffa8cffd3843f275ad536a5eb0e9a97719891f335f611b83500",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 816,
+  "max": 3524
+ },
+ "A3/camera1_A3_200_18.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "200",
+  "numero": 18,
+  "sha256": "2c7a3a0786a5b2f3ab59654b9b12e93cac5c58758e2930703bb72d9b9ae93317",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 954,
+  "max": 4047
+ },
+ "A3/camera1_A3_200_19.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "200",
+  "numero": 19,
+  "sha256": "2b2ad3ac88e92392811c2f4433d691a23e88ffa4e01a29bc6c074dc8eff10686",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 957,
+  "max": 4067
+ },
+ "A3/camera1_A3_250_20.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "250",
+  "numero": 20,
+  "sha256": "55a47b4a95f9563fbbd875c7997f7d18bf79230af61f8d53558697f017c347e1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1138,
+  "max": 4094
+ },
+ "A3/camera1_A3_250_21.tiff": {
+  "camara": 1,
+  "serie": "A3",
+  "exposicion": "250",
+  "numero": 21,
+  "sha256": "048b1420cab7f8b2255f971b817ba887e3ceb17b01917aea9b307a78f99258b7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1125,
+  "max": 4094
+ },
+ "A3/camera2_A3_10_0.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "10",
+  "numero": 0,
+  "sha256": "dcb06e179568d96eec05a791323b6bbf523587b65716663d74677908d5ba77d1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 281,
+  "max": 472
+ },
+ "A3/camera2_A3_10_1.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "10",
+  "numero": 1,
+  "sha256": "6a7eaac73c52ef6b99c5f46b550e1dbfb113ef4c57690e403a9948b6a5fe43fc",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 281,
+  "max": 475
+ },
+ "A3/camera2_A3_20_2.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "20",
+  "numero": 2,
+  "sha256": "93a807991dc7260096775d9d72ea618baf46c4165f5a49dae96b034aba8c83fc",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 340,
+  "max": 682
+ },
+ "A3/camera2_A3_20_3.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "20",
+  "numero": 3,
+  "sha256": "6e684b7d866889e7b26d808aee766561d5944f6e0a857e1a633060e42dde2f4d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 340,
+  "max": 687
+ },
+ "A3/camera2_A3_40_4.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "40",
+  "numero": 4,
+  "sha256": "68898f7b195a0356e245b753920ba80785ae0404a310ab76e4a9a800d16637ad",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 458,
+  "max": 1103
+ },
+ "A3/camera2_A3_40_5.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "40",
+  "numero": 5,
+  "sha256": "3264005e3d11a12901a165089215fdc2f89237f5e1d5ba9f5213bfbb1a1e4d14",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 457,
+  "max": 1092
+ },
+ "A3/camera2_A3_62.5_6.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "62.5",
+  "numero": 6,
+  "sha256": "4fda6dae1c94efb61f2726647e87f0efc1d3681a5b1c73048d9acd31cb9286a2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 590,
+  "max": 1541
+ },
+ "A3/camera2_A3_62.5_7.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "62.5",
+  "numero": 7,
+  "sha256": "e56ac7ee00647237006f2e0524b684218f652c0986d36721e2d3637af17d32a4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 587,
+  "max": 1557
+ },
+ "A3/camera2_A3_83.3_8.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "83.3",
+  "numero": 8,
+  "sha256": "14ce231d9d618ea83034559e359745e14aab098897f838b0929d0087b7f2fd44",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 713,
+  "max": 1963
+ },
+ "A3/camera2_A3_83.3_9.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "83.3",
+  "numero": 9,
+  "sha256": "a8777a7659c4db739385188e04adf422b38d39deab325cd512a4a9abf4f8ac04",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 708,
+  "max": 1976
+ },
+ "A3/camera2_A3_100_10.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "100",
+  "numero": 10,
+  "sha256": "29599b1f18c4dd87216103ab97753fcf6bf3cf606f17ec4f42f15f6b9ebbbf65",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 812,
+  "max": 2303
+ },
+ "A3/camera2_A3_100_11.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "100",
+  "numero": 11,
+  "sha256": "e4cc0ee4420cbbee8a58035531aa9a0670851aa46b3086f1c977f187335671e1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 813,
+  "max": 2304
+ },
+ "A3/camera2_A3_125_12.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "125",
+  "numero": 12,
+  "sha256": "b422a3d75cc2dc656c80e034acd9b79499a12529f39735950c50e397fabebc60",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 966,
+  "max": 2783
+ },
+ "A3/camera2_A3_125_13.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "125",
+  "numero": 13,
+  "sha256": "5ea67b8df340f8f31317189a11d1ba2f4bb466e41126235f19a732394d4d5211",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 964,
+  "max": 2803
+ },
+ "A3/camera2_A3_142.8_14.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "142.8",
+  "numero": 14,
+  "sha256": "8c9674e5e673eaf6f6d87dcb0fe1dc8f94838a839ddff2741a23251da0858244",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1080,
+  "max": 3105
+ },
+ "A3/camera2_A3_142.8_15.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "142.8",
+  "numero": 15,
+  "sha256": "5f5af4a06e1bbd1523381af29a11097893c1b8035888f542b96bfc00c4f7ce4c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1071,
+  "max": 3094
+ },
+ "A3/camera2_A3_166.6_16.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "166.6",
+  "numero": 16,
+  "sha256": "4414f10e754db2946956352bf786b5c25c44654633ab2ce424299f40cc6880f2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1216,
+  "max": 3524
+ },
+ "A3/camera2_A3_166.6_17.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "166.6",
+  "numero": 17,
+  "sha256": "89e0ac01e35b2535523c96b032806ffea83fd18afd1a7158cb0bdf4cba33dbb6",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1208,
+  "max": 3504
+ },
+ "A3/camera2_A3_200_18.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "200",
+  "numero": 18,
+  "sha256": "1d965292e88531bf94b2234962b3db7b2c7064842d2409442d6e7bc8a30feb1d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1411,
+  "max": 4044
+ },
+ "A3/camera2_A3_200_19.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "200",
+  "numero": 19,
+  "sha256": "e211115f8d9c46c85a81e07ecbecf55defa1bf93af85a547c3d18a281823c159",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1420,
+  "max": 4024
+ },
+ "A3/camera2_A3_250_20.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "250",
+  "numero": 20,
+  "sha256": "1cdc154888bc18c16570025db8de3a04fda3feb17402447210800d9e4567fd03",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1724,
+  "max": 4094
+ },
+ "A3/camera2_A3_250_21.tiff": {
+  "camara": 2,
+  "serie": "A3",
+  "exposicion": "250",
+  "numero": 21,
+  "sha256": "8cd4cbc48eb674faf10c225cb65bae88729e715dc38c0190e1f1d5d3e0582b64",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 1733,
+  "max": 4094
+ },
+ "A4/camera1_A4_100_0.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 0,
+  "sha256": "2628deb091da6f263d3a0c307e0df3ffc6856686316515681c04664dca64cbda",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 584,
+  "max": 2330
+ },
+ "A4/camera1_A4_100_1.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 1,
+  "sha256": "3134d87c301b27503dc633e239157c25c6e8800f39b52e5244bff230674e6edc",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 587,
+  "max": 2317
+ },
+ "A4/camera1_A4_100_2.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 2,
+  "sha256": "a3c525755da70c62553440d9b03e266d05d5ed045ccca9614b89fed7cc8f8bba",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 578,
+  "max": 2316
+ },
+ "A4/camera1_A4_100_3.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 3,
+  "sha256": "386404e2b674c6520ee76b83b1f3909d94c47448405442c26947fd6d0de714e7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 587,
+  "max": 2318
+ },
+ "A4/camera1_A4_100_4.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 4,
+  "sha256": "0c2f1136a64308ad6d240fd08cf8d629f68384ca4cabb1812fe4e812bf49432b",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 586,
+  "max": 2336
+ },
+ "A4/camera1_A4_100_5.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 5,
+  "sha256": "80ec802ca51b98ae5f5c6e783201fceacd9a5b9eec8db2a12bac61f72e79d209",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 578,
+  "max": 2339
+ },
+ "A4/camera1_A4_100_6.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 6,
+  "sha256": "57a4641e2b2592c961fd2ca51cc33ebf97a42b89e3eaf7c0214ea57ac58f2e47",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 584,
+  "max": 2311
+ },
+ "A4/camera1_A4_100_7.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 7,
+  "sha256": "0d2e6725ce3722c64eb33b559b2c0b4c5e2a4314a11f52fa4f1c5f7ba7df09a7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 582,
+  "max": 2320
+ },
+ "A4/camera1_A4_100_8.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 8,
+  "sha256": "0bcf17d4c12699c913b10c92a4754e741d935394c7699abe7aca3c1cefbd656c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 576,
+  "max": 2326
+ },
+ "A4/camera1_A4_100_9.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 9,
+  "sha256": "0d30d05216f038133a38796960cec5ddfd33bddf4c4604450cdd0bda28cd2af0",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 590,
+  "max": 2324
+ },
+ "A4/camera1_A4_100_10.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 10,
+  "sha256": "0a80b23254bafbc6587ca54ae53fa6cd4a82234710131414eb8bf18f8ff2b038",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 559,
+  "max": 2320
+ },
+ "A4/camera1_A4_100_11.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 11,
+  "sha256": "4d779d308485d591754914c4a77757d821633893f8d62cd2f205bf7e119a0307",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 586,
+  "max": 2318
+ },
+ "A4/camera1_A4_100_12.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 12,
+  "sha256": "7d0815d3e21196dc6d972bf66f1baa68e80dcb7eec0b0105a7da8163bdcee74c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 586,
+  "max": 2313
+ },
+ "A4/camera1_A4_100_13.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 13,
+  "sha256": "f90b0995904e0b2b8dc84ddac7df8c87c441dd144b470f8200e0ff73dde29601",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 580,
+  "max": 2325
+ },
+ "A4/camera1_A4_100_14.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 14,
+  "sha256": "c7b5c26635a571adb68e872cb0cde39f7964d8b2008f50ffd3b3ed0c1ba77308",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 581,
+  "max": 2333
+ },
+ "A4/camera1_A4_100_15.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 15,
+  "sha256": "ad381fe231b87f43fd8b9deab15488c0962d378cd7f26157c4c5609479bf18f1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 588,
+  "max": 2325
+ },
+ "A4/camera1_A4_100_16.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 16,
+  "sha256": "f558c05901143e2f76f581151c6fba2f996e4dd16c21a91b7b8ed108fd79898a",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 580,
+  "max": 2304
+ },
+ "A4/camera1_A4_100_17.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 17,
+  "sha256": "a6e4100400a8f43442f5c4f91634df9e98c8ad99a4c8d166a3d053cdb8b74ef8",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 592,
+  "max": 2327
+ },
+ "A4/camera1_A4_100_18.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 18,
+  "sha256": "b7f7e7b93cf1c2d64725ba7c7187e5e9ef6ff5a4fe535d8a7327c9bebcf7e3cc",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 585,
+  "max": 2317
+ },
+ "A4/camera1_A4_100_19.tiff": {
+  "camara": 1,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 19,
+  "sha256": "3dd81fa22a0037a2d244a721cf3af8494a88678e0cc225d86a25a4dc7e804442",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 576,
+  "max": 2347
+ },
+ "A4/camera2_A4_100_0.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 0,
+  "sha256": "d9a6fc0e8294d62e0d9a50ab3f39f2ea3b8d60b61e86158d4024bb5b841f44ac",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 812,
+  "max": 2301
+ },
+ "A4/camera2_A4_100_1.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 1,
+  "sha256": "1ba177e50ce1b8aaf7734ee868d853417c65c8dd59a229b3bfcf7791ee9fee21",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 810,
+  "max": 2314
+ },
+ "A4/camera2_A4_100_2.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 2,
+  "sha256": "4fc9fe654281caa5669e9d885b772ed7b157cb477c202d1b2bbc0a68d6f98a4f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 811,
+  "max": 2297
+ },
+ "A4/camera2_A4_100_3.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 3,
+  "sha256": "da5c14284e5094e32437fec61d6c25b61bda2486ec3a076c27f53aac5da0e97a",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 802,
+  "max": 2312
+ },
+ "A4/camera2_A4_100_4.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 4,
+  "sha256": "edc66ffd365120aad3809fc327cfcca8a73075ee71e4bda9e9be70834c4bf5ee",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 803,
+  "max": 2313
+ },
+ "A4/camera2_A4_100_5.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 5,
+  "sha256": "78804f40ed1c4f829e825298bc3fad254db05a8177d7be89ea2f9628bf2b83f5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 808,
+  "max": 2314
+ },
+ "A4/camera2_A4_100_6.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 6,
+  "sha256": "3b4b7e1d9348f74e22943f192c704171822b588fb1773145be9b80dcdf9afbb4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 817,
+  "max": 2305
+ },
+ "A4/camera2_A4_100_7.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 7,
+  "sha256": "76bdbe617f062f97b77cc372da14c953328b6d471f351564e565924a4d9e199b",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 816,
+  "max": 2299
+ },
+ "A4/camera2_A4_100_8.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 8,
+  "sha256": "a7c38338747aa72c2fd4758faf64cff81cafe3281a0f79d8f66af4bb88645399",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 814,
+  "max": 2327
+ },
+ "A4/camera2_A4_100_9.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 9,
+  "sha256": "f7674866fca340eec15f58a94be628a7b77ffbc75d5ab020c91a43fabd3372df",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 816,
+  "max": 2300
+ },
+ "A4/camera2_A4_100_10.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 10,
+  "sha256": "1745fa7c7334295278b29b9eaf9ef58a5b3a1b17c0ea7d19bfa03a2b7f0302a4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 801,
+  "max": 2306
+ },
+ "A4/camera2_A4_100_11.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 11,
+  "sha256": "5c0898690d6be5fed727fe3fe6518107e1febbc702ad2b69029911b36e33dc5d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 809,
+  "max": 2343
+ },
+ "A4/camera2_A4_100_12.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 12,
+  "sha256": "3228461e77ef3ab2cf2834c76296cdbb332bfa2f900efa7ab9580ed10531f457",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 815,
+  "max": 2307
+ },
+ "A4/camera2_A4_100_13.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 13,
+  "sha256": "6819b2806cb2bcbb0e9651d06fb42250f96e9dc1bb1f035d7b840cecdbf70dfe",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 815,
+  "max": 2291
+ },
+ "A4/camera2_A4_100_14.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 14,
+  "sha256": "3420a3015c4065156c32532f10def76cfc966cae189cc20d277ef8548f448462",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 813,
+  "max": 2299
+ },
+ "A4/camera2_A4_100_15.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 15,
+  "sha256": "670c41c94b646ea011d71a9077ab60fbd1390c4615fc37d3d34c2a414daaebf2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 809,
+  "max": 2311
+ },
+ "A4/camera2_A4_100_16.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 16,
+  "sha256": "f6f87e3509acb3d8d332d542c317a925a1b6bdf11b7d8d242ef3638a20780ac6",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 805,
+  "max": 2309
+ },
+ "A4/camera2_A4_100_17.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 17,
+  "sha256": "bf0b79602373689fa3c1ee0905629576c4d0ce81c3b12d3cb90c2eed15251c23",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 819,
+  "max": 2329
+ },
+ "A4/camera2_A4_100_18.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 18,
+  "sha256": "6710e6f4e984833329dc2e7b7cc849bda9de22ac528e1ec63709fcfd7155f374",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 817,
+  "max": 2295
+ },
+ "A4/camera2_A4_100_19.tiff": {
+  "camara": 2,
+  "serie": "A4",
+  "exposicion": "100",
+  "numero": 19,
+  "sha256": "c9e5941b4f46a06afcd63919bf74c738adc60061b1403e1372cfe642f0643bfc",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 806,
+  "max": 2333
+ },
+ "B1/camera1_B1_111.11_0.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 0,
+  "sha256": "0ce78e5ce60e1d1945960824d018a4e9c37fe1a355c4e4ec0a7b9c895244904f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 238,
+  "max": 4077
+ },
+ "B1/camera1_B1_111.11_1.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 1,
+  "sha256": "310d8bdfdf96edb44f1fe8b020d5026fb777b17294abc78ce0c1654533d3c5ab",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 238,
+  "max": 4077
+ },
+ "B1/camera1_B1_111.11_2.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 2,
+  "sha256": "6a0b017872c80a040c855d92757f621501dcac3083240a6b0d9bf208872b4a86",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4062
+ },
+ "B1/camera1_B1_111.11_3.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 3,
+  "sha256": "f9f9821a620c8f58d722445170d7efc84cb118b3d606c4e393360fa467f71f01",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4094
+ },
+ "B1/camera1_B1_111.11_4.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 4,
+  "sha256": "71dcb36e82bb2bc9000ffefb8722ce4d44a5903f2d7c2b230a9897bb01314aa7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4094
+ },
+ "B1/camera1_B1_111.11_5.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 5,
+  "sha256": "b77d65bcb52f0781d957e10e8307c905d32fccc7846ec07756231b8e4953e449",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 238,
+  "max": 4048
+ },
+ "B1/camera1_B1_111.11_6.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 6,
+  "sha256": "075dc22c453b40e9a3d05e9d60d337a43dd14bd9349eb3c54f3cad235c3c5acf",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4066
+ },
+ "B1/camera1_B1_111.11_7.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 7,
+  "sha256": "6398a51104e0a48ae15e3bc8222edf0898316f690d766ce982d7e9df8803fa75",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4081
+ },
+ "B1/camera1_B1_111.11_8.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 8,
+  "sha256": "d79356b52638878ac5c475ddf1dca8bf6db2bdd2625b74f47e913b923659715f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4094
+ },
+ "B1/camera1_B1_111.11_9.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 9,
+  "sha256": "632c72fb220fb7086e93d8bccbfd1b5e3f974302fe1a27cf5cabac9de4fe09fd",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4086
+ },
+ "B1/camera1_B1_111.11_10.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 10,
+  "sha256": "801ac9a9a1dbea9390274c4ecc0323e9b0d77f32cd61d6a9014b546cd723e007",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 239,
+  "max": 4064
+ },
+ "B1/camera1_B1_111.11_11.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 11,
+  "sha256": "3ac03daf1722a159849e5682e4675d362288add0fcbe6615207e38bd51a297a8",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4056
+ },
+ "B1/camera1_B1_111.11_12.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 12,
+  "sha256": "14bd4260c7bc85579254aff8e91f0423959d913784694a03ccf94b6bdd726113",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4081
+ },
+ "B1/camera1_B1_111.11_13.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 13,
+  "sha256": "e65568f14a35abab1518e8ed3d37998214b39a5aa4c77f6b47daeb83a4350cd2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4082
+ },
+ "B1/camera1_B1_111.11_14.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 14,
+  "sha256": "fd14f6a7c1284519ee85cd5a3e7d39e73955d5f9833fdb3c19d17029eae8376f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 238,
+  "max": 4094
+ },
+ "B1/camera1_B1_111.11_15.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 15,
+  "sha256": "895bda6a38fb3fa92eaa4f6abe82cf0c3bb720cc81531ee0580f5bb1443e9d5f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4065
+ },
+ "B1/camera1_B1_111.11_16.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 16,
+  "sha256": "752e2f85cc017aa89c77a454c2d9731b152110069e9c3ea9594fd74bc14eb15d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4079
+ },
+ "B1/camera1_B1_111.11_17.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 17,
+  "sha256": "40840c57805884dc7ff5694ba3bbb84e906cbbfc2ac5a37604d74a57848202c4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4064
+ },
+ "B1/camera1_B1_111.11_18.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 18,
+  "sha256": "40471ee50ceca9724a84800710b9080005220999620406dcc63759a1434c7c65",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 239,
+  "max": 4080
+ },
+ "B1/camera1_B1_111.11_19.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 19,
+  "sha256": "3ea8d949dc65df317522c98cde4028e94e83efbe3963e7b36a718f2027d7a5a5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4073
+ },
+ "B1/camera1_B1_111.11_20.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 20,
+  "sha256": "cb29d96be05d0ad45b5c41f107036d19be0e47564783a9926937aaad64dc1921",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4094
+ },
+ "B1/camera1_B1_111.11_21.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 21,
+  "sha256": "98840f8a5f015df08458139851b50b812a88347727f5c1eeb15412e068702784",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4074
+ },
+ "B1/camera1_B1_111.11_22.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 22,
+  "sha256": "32e86015909138b8ae54be10ce6a883c659e0ca64301be7f572a6cf653ae9824",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 237,
+  "max": 4061
+ },
+ "B1/camera1_B1_111.11_23.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 23,
+  "sha256": "c0feec6309d1ed9c9f7e6488a0fa670040bff44b51cde6f086ad6e0b7ce61eda",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 239,
+  "max": 4070
+ },
+ "B1/camera1_B1_111.11_24.tiff": {
+  "camara": 1,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 24,
+  "sha256": "89a14db65c1df1ccfc533b0f8dba10fe00902cf88c147e2de0bbbefc3a890934",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4065
+ },
+ "B1/camera2_B1_111.11_0.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 0,
+  "sha256": "b12199b951468d9eb5fdb656b8ae0597c397eec26a6fccfd68e153841478ec9c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_1.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 1,
+  "sha256": "64856ee3ab44f332ac2184b91829d1e40da20fae91659b05ee36ef755f14bbe2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_2.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 2,
+  "sha256": "44a35afc0ebd43a7f47b645b675d64bf26f6bbd70c5794af69933011e65328b4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_3.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 3,
+  "sha256": "6056d889ebbd690158f635feec91f4659e4e71a704b9fc37b1a6acde660f9f86",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_4.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 4,
+  "sha256": "c0b8c90033cf7f053736f4e5ac37f31357743d89d651dd4e350bf32caa454e0c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_5.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 5,
+  "sha256": "75e2feeff4e17aabc7a3e373cb931bc39f030388f7dcbd8a36706f277bd9439a",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_6.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 6,
+  "sha256": "81b1eaeb348e348a0796a4060b4ad05375f30f411c45b79ea71fc155ca871165",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_7.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 7,
+  "sha256": "56b0485aa6411f510b01d73876bd850047e72231f2b46ec6228d9e26676aa79a",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_8.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 8,
+  "sha256": "c37a67c5f7ecf6ba6498a76d443e289d14b00d737b98112419d7ee3cfeb8ced7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_9.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 9,
+  "sha256": "a26ede4cb606f20f3167fe9288096a518d95956d9cefdb0a6b6dfef80d57bb48",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_10.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 10,
+  "sha256": "f45532d6156ef963568ed4537d8695d2ea2a9b2ebf9a746e11cba2cc63c3ead5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_11.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 11,
+  "sha256": "43014a45585d3fc85984fc75f7d97680c2c7b36fc56d39f4198254a34128feb5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_12.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 12,
+  "sha256": "ee190522d758af1270f9597a6990e05ee7f200462de1821021f2fc22aae66ddb",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 244,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_13.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 13,
+  "sha256": "c0a3901116a6aebabdabb81c81563aea9691b4b9cdf3430ea519dcc4e43939e4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_14.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 14,
+  "sha256": "2616f59c0b720a162a0a4e144ecc243c111e90e4704ab529a4b965eee522df7e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_15.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 15,
+  "sha256": "917460bb4a4c2ab4ee5b9dc5b7c691374336dbbd8dcc71201b7e94d6da41eec5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_16.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 16,
+  "sha256": "cae9f7fa6faefb71338777122a23ea4e866f30d19c46e28f3b8f217aad07ed8c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_17.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 17,
+  "sha256": "c0e200151d00a6d5c74a3b11b89ca9240c27b40ec3ca7b2a5a8886f873d2218e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_18.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 18,
+  "sha256": "e6526dbf8160352eccb086b365d5694877b0ba27870325700c20ec5979342e82",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_19.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 19,
+  "sha256": "8e626d76eaafb5a62fd4dad0c582c226220233b900fddc4f7abb089faf88cd5d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_20.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 20,
+  "sha256": "d17811e9d192da4b8a3406039b57f9705d816adf79e51b286e6c0b663d30f23d",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_21.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 21,
+  "sha256": "43eec1225e30d71b700a3afe7c50f2b187ee4855dee78a8159b4fce12c6c9518",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_22.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 22,
+  "sha256": "85524b833c65e103b0fb6a0bece2038bc87738f9d5086d6679cbd63b6311976c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_23.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 23,
+  "sha256": "d8f4705db3328d0bd1e324e06461fe7785da80b92118207a41b41f19058b5cd2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B1/camera2_B1_111.11_24.tiff": {
+  "camara": 2,
+  "serie": "B1",
+  "exposicion": "111.11",
+  "numero": 24,
+  "sha256": "3cdeeafc4e16aa1392c5d6fc3ae063454fb433a98ff536dc713c2307944f9fc5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 239,
+  "max": 4094
+ },
+ "B2/camera1_B2_27.77_0.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 0,
+  "sha256": "98d35f3f2927da932f3c835468d5db99ac32148c65b84a3bb9c23355d0807077",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 233,
+  "max": 1315
+ },
+ "B2/camera1_B2_27.77_1.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 1,
+  "sha256": "7326c11b601e8508ffc2d1c02064f69efb9865db1a437f1e70ffa2f16248e64c",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 234,
+  "max": 1322
+ },
+ "B2/camera1_B2_27.77_2.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 2,
+  "sha256": "9f6bc44e8a382d64ac0b79764fb6c7e17d515ca65babaa190ea47934efbc43aa",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 232,
+  "max": 1313
+ },
+ "B2/camera1_B2_27.77_3.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 3,
+  "sha256": "d4866d4c61091f4eba928deaf9ca1b6b357866446ee824b0f02ef0031d2a5f59",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 233,
+  "max": 1323
+ },
+ "B2/camera1_B2_27.77_4.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 4,
+  "sha256": "198d0a9267222028fd685b8339632f915fa9560246a34561192ea8745b6089da",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 233,
+  "max": 1340
+ },
+ "B2/camera1_B2_27.77_5.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 5,
+  "sha256": "4a030b7d45c82ba41cf0ce13879d79f9ab9985ca5b9a4f0293aaa311bfb97f15",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 232,
+  "max": 1307
+ },
+ "B2/camera1_B2_27.77_6.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 6,
+  "sha256": "82f6976fea9af70554508523aa011b9009b5b4fdc07ddf3813bf89238aa2ff0f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 232,
+  "max": 1316
+ },
+ "B2/camera1_B2_27.77_7.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 7,
+  "sha256": "5f2e514d274870d9f41d6cde0889b099388447dff4a401519b8c6ce344ba2b04",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 232,
+  "max": 1326
+ },
+ "B2/camera1_B2_27.77_8.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 8,
+  "sha256": "5de6f86aa791d8b3426d861a7a5c8068da28c9e7ae9dae63d0a2081c9b3593fc",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 232,
+  "max": 1331
+ },
+ "B2/camera1_B2_27.77_9.tiff": {
+  "camara": 1,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 9,
+  "sha256": "5e872703ed4c7cd98d03b8e4a22f638de0515a2656caa5ea1956bea726dedf7e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 234,
+  "max": 1317
+ },
+ "B2/camera2_B2_27.77_0.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 0,
+  "sha256": "5accf704352e5123ebc0db7986566136266334a668520ab80c963f9ca0de226e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 234,
+  "max": 3770
+ },
+ "B2/camera2_B2_27.77_1.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 1,
+  "sha256": "d260077e555cd25faf7126d98eae773a1a9361ea68b0bb20617eeea3442bbf50",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 235,
+  "max": 3767
+ },
+ "B2/camera2_B2_27.77_2.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 2,
+  "sha256": "6da945bfd51f3b212c1159a96f823d82343ffba1ed4888b0e7deaf2a91f73106",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 233,
+  "max": 3760
+ },
+ "B2/camera2_B2_27.77_3.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 3,
+  "sha256": "879ba99a4505aecd4d372e8824783935d86d868b712bd893a13684992b2871f7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 232,
+  "max": 3710
+ },
+ "B2/camera2_B2_27.77_4.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 4,
+  "sha256": "c2c6108f620d97a1a3db8ed8b290e4537444c75108df71bdbf7b08fc2df4e356",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 235,
+  "max": 3795
+ },
+ "B2/camera2_B2_27.77_5.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 5,
+  "sha256": "bb4bb611fe92a130a0f6a78537aa7b3dc5ced0dedda3c1c78d8fa8d57beb70c4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 234,
+  "max": 3791
+ },
+ "B2/camera2_B2_27.77_6.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 6,
+  "sha256": "f6800ccd319408cd7471604c6dc0522e65df923013e032098ead8d36c283e3f7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 236,
+  "max": 3790
+ },
+ "B2/camera2_B2_27.77_7.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 7,
+  "sha256": "0f1412c8638a6ccb9de5515c93ce2c8b3a5434fa371086807cb67dd6367318ac",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 237,
+  "max": 3738
+ },
+ "B2/camera2_B2_27.77_8.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 8,
+  "sha256": "14644fd6f9212df175e7d6c952f6b79d16b6b25acb7fc1410c402bfaeffd94cb",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 234,
+  "max": 3799
+ },
+ "B2/camera2_B2_27.77_9.tiff": {
+  "camara": 2,
+  "serie": "B2",
+  "exposicion": "27.77",
+  "numero": 9,
+  "sha256": "fce6d462b02b21824bca77fddc4101827cb6f7e48578231de36b3e22d84565b6",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 232,
+  "max": 3750
+ },
+ "B3/camera1_B3_6.94_0.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 0,
+  "sha256": "1c72341ac41238e5d81ab673e413d7b187150c52fd0abb2a40270f9fbb6663c9",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 524
+ },
+ "B3/camera1_B3_6.94_1.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 1,
+  "sha256": "b65898a86ba7d25cdeb344d77ffa4bcd617b299644e285b99ac86928e461eeec",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 528
+ },
+ "B3/camera1_B3_6.94_2.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 2,
+  "sha256": "af6b67d1569485dcbdcf0591297703a64a456fbc91e5c868212d75e0e608f1d0",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 229,
+  "max": 515
+ },
+ "B3/camera1_B3_6.94_3.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 3,
+  "sha256": "48cbf4e9eac011e24a7565595a0fdecfd7e9b669ae75addfb06db37ad2ac6fc6",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 228,
+  "max": 523
+ },
+ "B3/camera1_B3_6.94_4.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 4,
+  "sha256": "65f9248033fbd8bf93108e4428acbe33e9fe6582704f5f6eff329cec92a66919",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 229,
+  "max": 517
+ },
+ "B3/camera1_B3_6.94_5.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 5,
+  "sha256": "7459d31c572d962e660309d549afdaa098d18e6971a02ed772211a2e8dc07f95",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 229,
+  "max": 515
+ },
+ "B3/camera1_B3_6.94_6.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 6,
+  "sha256": "0e43f439b5ca5bbac58605666284983532703b70e70e0053a0b28c5eebe527c0",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 531
+ },
+ "B3/camera1_B3_6.94_7.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 7,
+  "sha256": "9932089b2248afe54ca6c68a2ef1fd4373546dc47220cd9b41e8d41fd70febd2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 230,
+  "max": 525
+ },
+ "B3/camera1_B3_6.94_8.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 8,
+  "sha256": "05a2a0621f62dc0b45abeca4e225a277191d2ea2cbb485960d2fd20cf3fbe910",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 228,
+  "max": 514
+ },
+ "B3/camera1_B3_6.94_9.tiff": {
+  "camara": 1,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 9,
+  "sha256": "4ff520ce230f20339f2f8d72e508aea5b9fdd885fbca5e790ec572dd9abc6509",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 229,
+  "max": 521
+ },
+ "B3/camera2_B3_6.94_0.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 0,
+  "sha256": "1e13ea2151579258b0277e4cb80a90f0417d2c885367e23a626c4213fa640fa8",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 230,
+  "max": 1243
+ },
+ "B3/camera2_B3_6.94_1.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 1,
+  "sha256": "682691449699a5cc0cf219e83377bc775433953a7ba4bc46c3fca4ff35c2cbf1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 228,
+  "max": 1216
+ },
+ "B3/camera2_B3_6.94_2.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 2,
+  "sha256": "e7155032d93fff13bf6da6ccf9bf4acdc92e6ee14f88556a4cb78845afef26f7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 230,
+  "max": 1166
+ },
+ "B3/camera2_B3_6.94_3.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 3,
+  "sha256": "27f0d623cc31568e07a13ddde68fb3bddd292403d50ec4da987829cb965481da",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 231,
+  "max": 1169
+ },
+ "B3/camera2_B3_6.94_4.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 4,
+  "sha256": "ab774ded7cfca1a23a9c6a53ef7d36639274fb23c2c3dfc6f9a0ce77569b373b",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 230,
+  "max": 1225
+ },
+ "B3/camera2_B3_6.94_5.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 5,
+  "sha256": "abc925e60ea78ae351359d0a9ef8a82c5e12e8dcd65203d48a6c6f95cf67b42f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 1203
+ },
+ "B3/camera2_B3_6.94_6.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 6,
+  "sha256": "93ef5b1ceee13d97a6d506b65aa2ffd0c31dbd3ace1d9795583d7598019e3228",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 230,
+  "max": 1206
+ },
+ "B3/camera2_B3_6.94_7.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 7,
+  "sha256": "341bc14b58d0fbb187a8f81a04a9fbe5146e62374d18e4e27e7403f90e5f1f5f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 229,
+  "max": 1191
+ },
+ "B3/camera2_B3_6.94_8.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 8,
+  "sha256": "abafb4aa03979636b86064432ba8a444f678baf7658d32f78033655bd522d209",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 230,
+  "max": 1179
+ },
+ "B3/camera2_B3_6.94_9.tiff": {
+  "camara": 2,
+  "serie": "B3",
+  "exposicion": "6.94",
+  "numero": 9,
+  "sha256": "d648252713c9fc8bbf87b7936e9f41272a85e776e3bc87e6985e3cb17d1d08ec",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 1158
+ },
+ "B4/camera1_B4_3.08_0.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 0,
+  "sha256": "8b733d95258d5fd3fc03c52c97705c811734b2f837c0a46610ec83f0e18aa64f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 228,
+  "max": 372
+ },
+ "B4/camera1_B4_3.08_1.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 1,
+  "sha256": "cd3410ae9f68b6eb41a6b587bcefcfca5a5539dc3c380f3177969ed27aa5f999",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 372
+ },
+ "B4/camera1_B4_3.08_2.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 2,
+  "sha256": "e3ae91a6663369d4d129de9962362b36a3c685326a64d5713acd88a23eb427e6",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 376
+ },
+ "B4/camera1_B4_3.08_3.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 3,
+  "sha256": "9233236d6c18fdafb360b20d6bcaa7ee16eab5708c2c02d2f3978d9ee0a8a95b",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 372
+ },
+ "B4/camera1_B4_3.08_4.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 4,
+  "sha256": "ebfcde1fd041eacac7429c5ec7b9dde13b017e3811c9495c0fc460b80385348b",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 372
+ },
+ "B4/camera1_B4_3.08_5.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 5,
+  "sha256": "a57b9f9f9c9479bfe56af180a4fe4d545c2724998c7b69f6d36d368ef658565a",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 371
+ },
+ "B4/camera1_B4_3.08_6.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 6,
+  "sha256": "a0b09abdce46103c1d47433f288e39ca91ce3fc1e68fc5db9a10612cd02d7b2a",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 371
+ },
+ "B4/camera1_B4_3.08_7.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 7,
+  "sha256": "ee70cd0b885bf6bc102d2ce3de6e3b81fba04b123c65685ae2102a38932bb31e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 372
+ },
+ "B4/camera1_B4_3.08_8.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 8,
+  "sha256": "a47b556d1cc764e39669262f8b823a93eb3a9ac9911c6ef7bdc5c173f2310499",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 228,
+  "max": 379
+ },
+ "B4/camera1_B4_3.08_9.tiff": {
+  "camara": 1,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 9,
+  "sha256": "5e87c56abe7dc447fdb38ebdad546388beae8a9700507b936920c6afc8382aed",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 226,
+  "max": 371
+ },
+ "B4/camera2_B4_3.08_0.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 0,
+  "sha256": "3a7bfa8627173f6877015fd2f020b5251333648ba922ec10f50cb8ddfa356a29",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 656
+ },
+ "B4/camera2_B4_3.08_1.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 1,
+  "sha256": "bb4abcb4fbdd281f2bc434c86c9038fb4741b22c9a255d7fe4d312692b590752",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 697
+ },
+ "B4/camera2_B4_3.08_2.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 2,
+  "sha256": "973b2e22ae10d5b82a5c3a4412ac12a3a5731c83dd861de66d0a1fdbe06004d2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 660
+ },
+ "B4/camera2_B4_3.08_3.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 3,
+  "sha256": "2ddf0f65dabed1f2635285336045ce37404ad2739be754fadf6d900e33fdd28b",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 228,
+  "max": 666
+ },
+ "B4/camera2_B4_3.08_4.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 4,
+  "sha256": "81e47a49600283c274edd11105cce6bc6a1b10c2e4f971b7da344d6e266c2514",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 663
+ },
+ "B4/camera2_B4_3.08_5.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 5,
+  "sha256": "38cd067dc66e7613f1088a32b76d9578841a9b145629df4871b604810b4e71d2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 228,
+  "max": 659
+ },
+ "B4/camera2_B4_3.08_6.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 6,
+  "sha256": "16b627ed4ed73818624489de55c0ee86f4f1bc55682a2b2520e7e9e9498bd54f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 230,
+  "max": 676
+ },
+ "B4/camera2_B4_3.08_7.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 7,
+  "sha256": "5cde334ae74a69d7f33c181d25407fef51ccb190fbe0468fee9018258de342c1",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 229,
+  "max": 681
+ },
+ "B4/camera2_B4_3.08_8.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 8,
+  "sha256": "8828f12d1ab5579db8e4e59e63e7e26d22c5f40b4c55b2fcbe5eeff781ed96a9",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 230,
+  "max": 659
+ },
+ "B4/camera2_B4_3.08_9.tiff": {
+  "camara": 2,
+  "serie": "B4",
+  "exposicion": "3.08",
+  "numero": 9,
+  "sha256": "9bf29db17fa49620ee06b7a57efdf4dc9bd6982b14c59fd4a149b8319ef81d57",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 227,
+  "max": 654
+ },
+ "B5/camera1_B5_58.8_0.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 0,
+  "sha256": "34acddc797b1575e39290739c91ed6270d176bad56de0d74c0270821b86bb8a3",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 238,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_1.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 1,
+  "sha256": "2b87da664196f51f01a158380a70f5bdda358ca7cb9e529d8c0d05cabaffd7fe",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 241,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_2.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 2,
+  "sha256": "c8b310fe380651f922dec6e0e4d60d159a3ca1d5bee51158dabadd21dc390961",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 237,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_3.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 3,
+  "sha256": "855ac19b252c148adae586dac11c3bd505f91d18fddb1a71b591a1bc900135f4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_4.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 4,
+  "sha256": "690a38955705f6c90b6fcd1cd3995814de25a5c59cb96bb41d2b7e3fcc3013f9",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 242,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_5.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 5,
+  "sha256": "36b628929fcc78ff5925a243b068c92ff8e41ce6e76e59f5e071f072ffb793cd",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_6.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 6,
+  "sha256": "4043951cffb1ceeeb2911197ace50d282c80a1eae49146f505e03037b5645607",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_7.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 7,
+  "sha256": "b46d332a4ea59ae7e2fed1b2c0ab637e997c122cd092b77567310684c903440f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_8.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 8,
+  "sha256": "cc0c1c49ee2549ecd27adda8e0f2404ad3e4523e6c92e44a48e98a096c159e8e",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 240,
+  "max": 4094
+ },
+ "B5/camera1_B5_58.8_9.tiff": {
+  "camara": 1,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 9,
+  "sha256": "d916b97bf6edfd418f405b5d00fcc85e0e14dcc7400df18e76e4907a4341e748",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 242,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_0.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 0,
+  "sha256": "a3c2fd18c472b0d613ee800d3acaa5ca8ec6bd0cfe2e9ea660d932651626e37f",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_1.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 1,
+  "sha256": "b594baa2e5e29ade1290861fd910f23d5d97d029640dafe49f17c84728a668a6",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_2.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 2,
+  "sha256": "cb1ec333d7e864d5a071b9dfc9c9e962708b8c4747df3db7eaa28d0dd7d643b4",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_3.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 3,
+  "sha256": "1453887190c2f84a69b8c191c89ea12966b95177582e5559ba053a742e42c825",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_4.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 4,
+  "sha256": "22f353582ef4a7d1a0a4c05c11fa7b558db596fb01044deb6583108450e347a7",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 247,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_5.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 5,
+  "sha256": "65dfed9c3d68b6b70e5a7c42039dbf1e19717c7c2e3d15ab51ec338c854b18f6",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 247,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_6.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 6,
+  "sha256": "bc9c28dd8a4f6b43a78809e09d5406c256974d1fa0a2fe937981b0e4d812f1e2",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_7.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 7,
+  "sha256": "40bcd429d8412c45584fb56a9c2174c5231250e1bc0a0358e48c305279229425",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 247,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_8.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 8,
+  "sha256": "4103dfff8ba29fd59ff9b52e7ad4b4ed38fe122a757a0716c282244affbeb9e5",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 245,
+  "max": 4094
+ },
+ "B5/camera2_B5_58.8_9.tiff": {
+  "camara": 2,
+  "serie": "B5",
+  "exposicion": "58.8",
+  "numero": 9,
+  "sha256": "092c670443ba445f7bcacef0a97600b732adee38ed7f59659a3e5be9dd970c48",
+  "shape": [
+   4504,
+   4504
+  ],
+  "min": 246,
+  "max": 4094
+ }
+}
