@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/`: `test_core`, `test_bspline`, `test_icgn`, `test_propagation`) | Windows (2026-12-23, 0.3.0): MSVC 19.52 (VS 2026) en Release, `ctest` 4/4 y 0 avisos con `/W4`; g++ 8.3 con `-Wall -Wextra -Wpedantic`, los cuatro OK y 0 avisos. Linux y Windows, en la CI |
-| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con `richelieu_dic.stereo` (etapa 3, T-04 a T-06), **1115 pasan, 0 omitidos** |
+| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con la etapa 3 hasta la T-07 (2026-12-24), **1146 pasan, 0 omitidos** |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`. Con la 0.3.0 (2026-12-23), `_core.version()` = `0.3.0`. Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -393,6 +393,26 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
 
 **Limitación:** el patrón de speckle no se guarda en `.rdic.h5`. El script de ejemplo guarda solo la semilla, el diámetro y el número de motas; regenerar el patrón exige repetir la misma llamada con los mismos parámetros.
 
+### 3.5 Placa de círculos vista por las dos cámaras (etapa 3, T-07, D-077)
+
+Longitudes en mm e imagen en px. La pose de la placa es `(rvec, t)`, con `X1 = R(rvec)·X_placa + t`. El par son los 24 parámetros de `stereo.CAMERA_PARAM_NAMES`; los intrínsecos de una cámara, sus 9 valores en ese orden.
+
+| Nombre | Descripción |
+|---|---|
+| `Plate(points, diameters)` | Placa real: centros `(n, 3)` y diámetros `(n,)`. Cada círculo es paralelo a `Z = 0` |
+| `Plate.from_pattern(pattern=None, *, scale=(0, 0), arrow=0.0, position_sigma=0.0, rng=None)` | A partir de `CirclePattern`, con alargamiento relativo en X y en Y, flecha (el centro a `Z = arrow`, las esquinas a 0) y σ de posición. `position_sigma` pide `rng` |
+| `Lens(focal_length=35.0, f_number=8.0, focus_distance=1000.0, pixel_size=0.00274)` | Óptica (D-072). `blur_diameter(depth)`: diámetro del círculo de confusión, px |
+| `project_plate(plate, intrinsics, rvec, T, shape)` | Verdad de una vista, `PlateView`: `centers`, `centroids`, `depth` y `visible` (círculo entero dentro de la imagen) |
+| `render_plate_irradiance(plate, intrinsics, rvec, T, shape, camera, lens=None, i_white=0.58, i_black=0.07)` | Imagen ideal sin ruido, `float64`, fracción del pozo lleno |
+| `render_plate_pair(plate, params, pose, shape, camera, lens=None, *, seed, view=0, noise=True, i_white=0.58, i_black=0.07)` | Las dos imágenes `uint16`. El ruido depende solo de `seed`, `view` y la cámara: una vista no cambia si se alarga la serie |
+| `plate_series_truth(plate, params, poses, shape, camera, lens=None, *, seed, i_white=0.58, i_black=0.07)` | Diccionario apto para JSON con todo lo necesario para repetir la serie y la verdad de cada vista |
+
+- **`centers` y `centroids` no son lo mismo:** el primero es la proyección del centro del círculo; el segundo, el centroide de su imagen, que es lo que ve un detector. En la E-17 difieren hasta 0,071 px. Un detector se compara con `centroids`.
+- **Desenfoque:** gaussiana de `σ² = psf_sigma² + (diámetro/4)²`, según la profundidad de cada punto, también dentro de cada círculo (a primer orden). Sin `lens`, solo `psf_sigma`, que debe ser positivo. `camera.supersample` no se usa.
+- **`ValueError`** si la placa se ve por detrás, está detrás de la cámara o algún círculo no se puede proyectar, aunque quede fuera de la imagen.
+- **No incluye** bordes de la placa, flecha dibujada ni texto, luz desigual ni la no linealidad de la cámara. No sirve para probar si un detector confunde otros objetos con círculos.
+- **Error del generador** (E-17): ≤ 1,4e-5 px en el centro. Una imagen de 4504 × 4504 px con ruido, ≈ 4 s; pico de 371 MB por par.
+
 ## 4. Entrada y salida: `richelieu_dic.io`
 
 ### 4.1 TIFF
@@ -572,6 +592,7 @@ Lo de las etapas 1 y 2 está hecho (sección 8).
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-24 | 0.4.0 (en desarrollo) | `richelieu_dic.synthetic`: placa de círculos vista por las dos cámaras (etapa 3, T-07; D-077; §3.5): `Plate`, `Lens`, `PlateView`, `project_plate`, `render_plate_irradiance`, `render_plate_pair` y `plate_series_truth`. Ampliación compatible |
 | 2026-12-23 | 0.4.0 (en desarrollo) | Lectura de la calibración (etapa 3, T-05; D-076): `stereo.load_calibration`, `StereoCalibration`, `ScaleFactor` y `CalibrationWarning` (§5.3); `Project.set_calibration` y `calibration` (§4.2). Formato `.rdic.h5` 0.3: los ficheros nuevos se crean con él; los 0.1 y 0.2 se siguen abriendo. Ampliación compatible |
 | 2026-12-23 | 0.4.0 (en desarrollo) | `richelieu_dic.stereo`: nuevos `CirclePattern` y `check_visible_side` (etapa 3, T-06; D-069, D-075; §5.5). Ampliación compatible |
 | 2026-12-23 | 0.4.0 (en desarrollo) | Nuevo `richelieu_dic.stereo` (etapa 3, T-04; D-074; §5.5): proyección Brown-Conrady con derivadas, corrección de la distorsión, triangulación lineal y refinada con sus sensibilidades, y residuo epipolar. Ampliación compatible; la versión del paquete sigue siendo 0.3.0 hasta el cierre de la etapa (D-073) |

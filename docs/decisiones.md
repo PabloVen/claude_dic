@@ -104,6 +104,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-074 | Residuo epipolar, puntos no calculables y pesos de la triangulación (etapa 3, T-04) | 3 | Vigente |
 | D-075 | Una numeración reflejada se detecta por la cara visible, no por el determinante (etapa 3, T-06) | 3 | Vigente (corrige D-069) |
 | D-076 | Calibración en el `.rdic.h5` 0.3 y covarianza con la escala (etapa 3, T-05) | 3 | Vigente (concreta D-068, D-071 y D-073) |
+| D-077 | Generador de la placa: integración por el contorno de cada círculo (etapa 3, T-07) | 3 | Vigente |
 
 ---
 
@@ -1528,13 +1529,37 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - El formato pasa a 0.3 ya, y no al cerrar la etapa. Los ficheros 0.1 y 0.2 se abren, admiten una calibración y conservan
     su versión. La del paquete sigue en 0.3.0 hasta el cierre (D-073).
 - **Límites de la validación:** `R` ortogonal a 1e-9; `camera_params` igual a las matrices a 1e-9; asimetría y autovalor
-  negativo de la covarianza ≤ 1e-8, medidos sobre la matriz de correlación, porque las varianzas van de 1e-14 a 1e-1.
+  negativo de la covarianza ≤ 1e-8, medidos sobre la matriz de correlación, porque las varianzas van de 1e-11 a 4e-2.
 - **Alternativa descartada:** un dataset por clave. Se vería en un visor de HDF5, pero la huella no se podría comprobar y
   habría que convertir los textos.
 - **Consecuencias:** un visor de HDF5 no muestra las matrices; se leen con `Project.calibration()` o extrayendo el `.npz`.
 - **Verificación:** `src/tests/test_calibration_io.py` (164 tests). La covarianza con `λ`, frente a una simulación de 200 000
   muestras: σ a ± 2 % y correlaciones a ± 0,02. El formato 2 solo está probado con ficheros sintéticos: richelieu_calibration
   no lo exporta todavía (T-12).
+
+## D-077 · Generador de la placa: integración por el contorno de cada círculo (etapa 3, T-07)
+
+- **Fecha:** 2026-12-24 · **Etapa:** 3 · **Estado:** vigente
+- **Contexto:** la T-07 pedía llevar cada subpíxel al plano de la placa y trabajar por teselas. El límite, 0,002 px de error
+  en el centro, no cambia.
+- **Decisión:**
+  - **Se proyecta el contorno de cada círculo** con el modelo completo, distorsión incluida. El desenfoque y la integración
+    en el píxel se resuelven con el teorema de Green, sin malla ni teselas. La malla queda como comprobación independiente
+    (E-17), porque recorre el camino inverso: de la imagen a la placa.
+  - **El desenfoque varía también dentro de cada círculo,** a primer orden. El plan aprobado lo daba por constante, con un
+    efecto de hasta 0,001 px. Con las dos cámaras orientadas hacia la placa y a 900–1100 mm, mueve un círculo hasta
+    0,0076 px: más que el límite del generador, así que se incluye.
+  - **La verdad da dos centros:** la proyección del centro (`centers`) y el centroide de la imagen (`centroids`). Difieren
+    hasta 0,071 px. El detector se compara con el segundo; el ajuste corrige la diferencia.
+  - **Una semilla por vista y cámara,** para que una imagen no cambie al alargar la serie.
+  - **El producto final se hace con `einsum`, no con `@`:** BLAS cambiaba el último bit de la imagen con el número de hilos.
+- **Simplificaciones:** desenfoque gaussiano; luz uniforme y fondo blanco sin fin (sin bordes, flecha ni texto); cámara
+  lineal, como en D-065. Las imágenes miden el sesgo del centro, no si el detector confunde otros objetos con círculos: eso
+  lo cubren las reales de la T-03.
+- **Alternativa descartada:** la malla de subpíxeles. Con 9 × 9 da 7e-5 px y con 3 × 3, 7e-4 px; cuesta más tiempo y memoria.
+- **Verificación:** `src/tests/test_plate.py` (31 tests) y campaña E-17 (`validacion/error_generador_placa.py`; cifras en
+  `plan_etapa3.md` §10). La variación del desenfoque está comprobada con la óptica de D-072; con diafragmas mucho más
+  abiertos, el primer orden puede no bastar.
 
 ---
 

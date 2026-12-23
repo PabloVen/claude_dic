@@ -164,6 +164,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 24-12-2026 | 3 | **T-07 hecha:** generador sintético de la placa de círculos vista por las dos cámaras (`synthetic/plate.py`, D-077), con distorsión, desenfoque según la profundidad y el ruido medido de las DMK. Su error en el centro de los círculos es ≤ 1,4e-5 px, frente a un límite de 0,002 px (E-17). Siguiente: T-08 |
 | 23-12-2026 | 3 | **T-05 hecha:** richelieu\_dic lee y valida la calibración (`stereo.load_calibration`), aplica el factor de escala de la máquina con su incertidumbre y la guarda sin modificar en el `.rdic.h5` 0.3 (D-076). Probada con un fichero real de formato 1; el formato 2, con covarianza, solo con sintéticos, porque la calibración no lo exporta todavía. Siguiente: T-07 |
 | 23-12-2026 | 3 | **T-06 hecha:** marco y numeración de la placa de círculos en código (`stereo.CirclePattern`), contrastados con el SVG de producción. `cornerSubPix` usa el mismo centro de píxel que richelieu\_dic (sesgo + 2u ≤ 0,0033 px). Una numeración reflejada no la detectan ni el determinante ni el RMS: se comprueba la cara visible (D-075). Siguiente: T-05 y T-07 |
 | 23-12-2026 | 3 | **T-04 hecha:** modelo de cámara, triangulación con sus sensibilidades y residuo epipolar de referencia en NumPy (`richelieu_dic.stereo`, D-074). Coincide con OpenCV a 2e-12 px y la dispersión con ruido coincide con la covarianza propagada (0,991–1,007). Siguiente: T-05 y T-06 |
