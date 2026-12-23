@@ -1,9 +1,9 @@
 {
  "E-1": {
   "camara": "Camera() por defecto",
-  "commit": "fc401ea78faff3038b45b6eef18d601d1fe846e5",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "cumple": true,
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-23",
   "formal_sobre_sigma": 0.9973909834748188,
   "media_u": {
    "b": -7.580467575478398e-05,
@@ -722,9 +722,9 @@
  },
  "E-2": {
   "camara": "Camera() por defecto",
-  "commit": "fc401ea78faff3038b45b6eef18d601d1fe846e5",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "cumple": true,
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-23",
   "max_valor_px": 0.0006918038089957707,
   "paso": 0.05,
   "patrones": 10,
@@ -765,7 +765,7 @@
  },
  "E-3": {
   "camara": "Camera() por defecto",
-  "commit": "965419b453529941b78e9fbfeccec9bbca4fb7e7",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "diametro": 4.0,
   "estandar": {
    "cumple": true,
@@ -783,7 +783,7 @@
    "valor_ue": 102.09969039486796,
    "vsg": 73
   },
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-23",
   "fina": {
    "cumple": true,
    "sigma_ue": {
@@ -806,10 +806,10 @@
  },
  "E-4": {
   "camara": "Camera() por defecto",
-  "commit": "965419b453529941b78e9fbfeccec9bbca4fb7e7",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "cumple": true,
   "diametro": 4.0,
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-23",
   "max_H_ue": 4.6975178765966215,
   "max_u_px": 0.000491169413812269,
   "patrones": 10,
@@ -822,10 +822,10 @@
  },
  "E-5": {
   "camara": "Camera() por defecto",
-  "commit": "965419b453529941b78e9fbfeccec9bbca4fb7e7",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "cumple_orden2": true,
   "diametro": 4.0,
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-23",
   "k": [
    1e-05,
    0.0001,
@@ -841,10 +841,10 @@
  "E-6": {
   "amplitud_px": 0.1,
   "camara": "Camera() por defecto, sin ruido",
-  "commit": "caa237bfed8d280fe8f9ccb1765ff5ca3b53695e",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "cumple": true,
   "diametro": 4.0,
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-23",
   "lambdas": [
    10,
    12,
@@ -1031,10 +1031,10 @@
     "validos_min": 1.0
    }
   },
-  "commit": "881306ed4b3c28740460384d4eac11dcb5dd68c6",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "configuracion": "correlate por defecto (subset 25, paso 8, orden 1, cúbica); ROI fija en Sample16",
   "cumple": true,
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-23",
   "rmse_max": {
    "Sample1": 0.0035849008859377748,
    "Sample14": 0.024146757368921735,
@@ -1159,10 +1159,10 @@
     "validos_corte": 1.0
    }
   },
-  "commit": "7b1ecf75f8efd00fb6c135321054bc3cf829219f",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "configuracion": "referencia (25/8/7, VSG 73) y fina (21/4/5, VSG 37), orden 1, fila 250",
   "cumple": true,
-  "fecha": "2026-12-11",
+  "fecha": "2026-12-23",
   "mei": {
    "Star2/fina": {
     "l10": 82.80835649274712,
@@ -1219,7 +1219,7 @@
  "T-24": {
   "c7": true,
   "c8": true,
-  "commit": "f1593e4b6b940bb632edd82d8a98c9658dc9fd7c",
+  "commit": "3dc1e4401a11f0f125c87030c4477c0dbcd17773",
   "criterio": {
    "Sample14/L31/ruido": {
     "cumple": true,
@@ -1295,7 +1295,7 @@
    }
   },
   "cumple": true,
-  "fecha": "2026-12-12",
+  "fecha": "2026-12-23",
   "informacion": {
    "Sample14/L25/rmse": {
     "cumple": true,

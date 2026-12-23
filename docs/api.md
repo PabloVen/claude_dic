@@ -1,6 +1,6 @@
 # API pública de richelieu_dic
 
-**Versión documentada:** 0.2.0 (código del repositorio, leído completo) · **Fecha:** 2026-12-09 (§0, §6 y §7 al día; §2.1, interpolación de T-04 y T-05; §9, API propuesta de la etapa 2) · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Versión documentada:** 0.3.0 · **Fecha:** 2026-12-23 (cierre de la etapa 2) · **Original:** `docs/api.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia de solo lectura (2026-12-07; versión 2.4.1, con la 2.5.0 en desarrollo) está en el Contexto (`richelieu calibration api.md`) y no se edita aquí. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
 
@@ -8,14 +8,14 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 
 | Afirmación | Cómo se ha comprobado |
 |---|---|
-| Firmas, argumentos, valores por defecto, errores y formas | Lectura del código 0.2.0 (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
-| Tests C++ (`cpp/tests/test_core.cpp`, `test_bspline.cpp`) | Compilado con g++ 11.4 en Linux (`-std=c++17 -Wall -Wextra -Wpedantic -fno-fast-math`) y ejecutado a mano: `test_core: OK`. En Windows (2026-12-08, T-01): CMake 4.3.1 + MSVC 19.52 (VS 2026) en Release, 0 avisos con `/W4`, `ctest` 1/1 OK. Con `test_bspline` (2026-12-10, T-05): MSVC 0 avisos con `/W4`, `ctest` 2/2 OK; con `test_icgn` (T-09): `ctest` 3/3 y 0 avisos con MSVC y con g++ 8.3; g++ 8.3 (MinGW, Windows) con `-Wall -Wextra -Wpedantic -fno-fast-math`, 0 avisos y 2/2 OK; Linux sin probar hasta la CI |
-| Tests Python | Windows (2026-12-08, T-15): **82 pasan, 0 omitidos** con la extensión, h5py 3.16 y `RDIC_REQUIRE_CORE=1` (Python 3.11.9). CI (run #8): 82 por job en Ubuntu y Windows con Python 3.10–3.13. Desde 2026-12-09 hay además 18 tests de datos del DIC Challenge (`test_validation_data.py`, marcador `data`, se omiten sin datos; T-02): pasan en Linux con los datos y en Windows (2026-12-09, T-04, con openpyxl). Con los 51 de interpolación (T-04): **151 pasan, 0 omitidos** en Windows con `RDIC_REQUIRE_CORE=1`. Con los 40 de la B-spline en C++ (T-05, uno `slow`): **191 pasan, 0 omitidos** (2026-12-10). Con los 18 de E-11 (T-06): 209; con los 35 de funciones de forma (T-07): **244 pasan, 0 omitidos** (2026-12-10); con los 57 del IC-GN (T-08): **301 pasan, 0 omitidos**; con los de la versión C++ (T-09): **325 pasan, 0 omitidos**; con los de E-10 (T-10): **340 pasan, 0 omitidos** (2026-12-10); con los 37 de la estimación inicial (T-11): **377 pasan, 0 omitidos** (2026-12-10). Con los 26 de propagación y los 7 de E-13 (T-12): **410 pasan, 0 omitidos** (2026-12-10); con los 42 de la deformación cuadrática y `from_dict` (T-13): **452 pasan, 0 omitidos** (2026-12-11); con los 47 del formato 0.2 (T-14): **499 pasan, 0 omitidos** (2026-12-11); con los 46 de la API `correlate` (T-15): **545 pasan, 0 omitidos** (2026-12-11); con los 33 del gradiente por ajuste de plano (T-16): **578 pasan, 0 omitidos** (2026-12-11); con los 35 del MIG y de la campaña E-9 (T-17): **613 pasan, 0 omitidos** (2026-12-11); con los 7 de la regresión rápida de `correlate` (T-18): **620 pasan, 0 omitidos** (2026-12-11); con los 11 de la campaña E-14 (T-29): **631 pasan, 0 omitidos** (2026-12-11); con los 14 de E-1 y E-2 (T-19): **645 pasan, 0 omitidos** (2026-12-11); con los 13 de E-3 a E-5 (T-20): **658 pasan, 0 omitidos** (2026-12-11); con los 30 de E-6 (T-21): **688 pasan, 0 omitidos** (2026-12-11); con los 22 de E-7 (T-22; 4 de ellos con el marcador `data`): **710 pasan, 0 omitidos** (2026-12-11); con los 16 de D-057, los 26 de T-23 y los 21 de T-24: **773 pasan, 0 omitidos** (2026-12-12); con los 12 de T-25: **785 pasan, 0 omitidos** (2026-12-12); con los 14 de T-27: **799 pasan, 0 omitidos** (2026-12-13). La CI ejecuta `-m "not slow"`: en el run #14 (2026-12-10, `8d8e636`), 172 pasan, 18 omitidos (datos) y 1 deseleccionado en cada uno de los 8 jobs Con los 29 de la lectura de los TIFF de la cámara (T-30, uno con el fichero real): **828 pasan, 0 omitidos** en Windows; CI en verde (run #61, 11 jobs; el registro con el número de tests pide sesión de GitHub y no se ha leído) Con los 17 de la T-26 (3 con las series de la cámara): **845 pasan, 0 omitidos** en Windows (2026-12-23); CI en verde (run #63) |
+| Firmas, argumentos, valores por defecto, errores y formas | Lectura del código (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
+| Tests C++ (`cpp/tests/`: `test_core`, `test_bspline`, `test_icgn`, `test_propagation`) | Windows (2026-12-23, 0.3.0): MSVC 19.52 (VS 2026) en Release, `ctest` 4/4 y 0 avisos con `/W4`; g++ 8.3 con `-Wall -Wextra -Wpedantic`, los cuatro OK y 0 avisos. Linux y Windows, en la CI |
+| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10 |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
-| Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`, `_core.version()` = `0.1.0` (`0.2.0` tras T-15). Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
+| Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`. Con la 0.3.0 (2026-12-23), `_core.version()` = `0.3.0`. Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
 | Lectura y escritura de `.rdic.h5` | h5py 3.16 / HDF5 2.0.0 en Windows (T-05 a T-09) y en la CI: ida y vuelta, `append_frames` atómico, `new_result`, serie sintética completa, reproducibilidad bit a bit |
-| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde (2026-12-08, run #8, commit `4eee884`): C++ y Python en Ubuntu y Windows, Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, 82 tests sin omitidos en cada job, `ruff` sin avisos. Desde 2026-12-09 `ruff` revisa también `validacion/`. Run #14 (2026-12-10, `8d8e636`): en verde en Ubuntu 26.04 (GCC 15.2, `-march=x86-64-v3` por defecto; D-040) y Windows, con `ctest` 2/2; el #13 falló en Linux por la contracción en FMA. Runs #15 a #31 (T-09 a T-18) en verde; el #31 (2026-12-11, `62e54fe`, con `actions/checkout@v5` y `setup-python@v6`, Node.js 24): 600 pasan, 19 omitidos (datos) y 1 deseleccionado por job |
+| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde en Ubuntu y Windows con Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, `ctest` y `ruff` (run #65, 2026-12-23, commit `3dc1e44`, 0.3.0). Último recuento leído: 762 pasan, 35 omitidos (datos) y 2 deseleccionados (run #58); los registros piden sesión de GitHub |
 | Windows, Visual Studio 2026 (D-021), `/fp:precise` | Núcleo C++, `ctest`, extensión y tests Python con `/W4 /permissive- /fp:precise` (T-01 a T-03, T-15; D-021, D-022) |
 
 ## 1. Qué cuenta como API pública (D-027)
@@ -56,7 +56,7 @@ double zncc (const double* f, const double* g, std::size_t n);
 - El GIL se libera durante el cálculo.
 - Las sumas usan compensación de Kahan para que el resultado no dependa de la escala de las intensidades.
 - Valor de referencia de los tests: `znssd([1,5,2,8,3,9,4,7], [2,4,3,7,3,8,6,6]) = 0,14181298666350162`.
-- `rdic::version()` devuelve la versión de CMake (`RDIC_VERSION`). La versión está en **tres sitios** que hay que mantener iguales: `CMakeLists.txt`, `pyproject.toml` y el valor de respaldo de `richelieu_dic.__version__` (`0.1.0+src`).
+- `rdic::version()` devuelve la versión de CMake (`RDIC_VERSION`). La versión está en **tres sitios** que hay que mantener iguales: `CMakeLists.txt`, `pyproject.toml` y el valor de respaldo de `richelieu_dic.__version__` (`0.3.0+src`). `src/tests/test_version.py` comprueba que coinciden.
 
 ## 2.1 Interpolación B-spline: `richelieu_dic.dic2d` (referencia NumPy, T-04) y `rdic::BSplineImage` (T-05)
 
@@ -432,7 +432,7 @@ Constantes: `FORMAT_NAME = "richelieu_dic"`, `FORMAT_VERSION = "0.2"` (era `"0.1
 Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.0 desde el 2026-12-08, T-05):
 - Resuelto (T-06, D-024): `append_frames` escribía las imágenes antes de comprobar `timestamps`; una longitud distinta de `N` dejaba la serie de tiempos desajustada y un escalar se repetía en las `N` imágenes.
 - La compatibilidad solo compara la versión mayor del formato; con la mayor en 0, cualquier `0.y` se abre.
-- El grupo `/calibration` se crea vacío; no hay lectura ni escritura de calibración en 0.2.0.
+- El grupo `/calibration` se crea vacío; no hay lectura ni escritura de calibración en 0.3.0.
 - Resuelto (T-07): `new_result` numeraba contando los grupos con prefijo `<kind>_` (incluidos los de otro `kind` como `<kind>_x_005`); tras borrar uno intentaba crear un nombre existente y h5py fallaba.
 - Una serie sintética completa (referencia + 3 estados) hace el viaje de ida y vuelta: imágenes idénticas y verdad de referencia reconstruida con `deformation_from_dict` (`test_project_synthetic.py`, T-08).
 - Resuelto (T-14): `new_result` creaba el grupo antes de serializar `parameters`; con un valor no serializable dejaba un grupo vacío.
@@ -441,7 +441,7 @@ Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.
 
 ## 5. Entrada desde richelieu_calibration (contrato propuesto; no implementado)
 
-richelieu_dic 0.2.0 **no lee** todavía el `.npz` de calibración. Referencia: richelieu_calibration 2.4.1, con la 2.5.0 en desarrollo (copia de solo lectura de 2026-12-07 en el Contexto; si hay duda, manda `docs/` del proyecto Fotogrametría Calibración). Las claves necesarias para triangular no han cambiado de nombre, forma ni valor desde la 2.3.0:
+richelieu_dic 0.3.0 **no lee** todavía el `.npz` de calibración. Referencia: richelieu_calibration 2.4.1, con la 2.5.0 en desarrollo (copia de solo lectura de 2026-12-07 en el Contexto; si hay duda, manda `docs/` del proyecto Fotogrametría Calibración). Las claves necesarias para triangular no han cambiado de nombre, forma ni valor desde la 2.3.0:
 
 | Clave | Forma | Unidad | Nota |
 |---|---|---|---|
@@ -474,35 +474,35 @@ Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (v
 
 ## 7. Pendiente en la API
 
-Resueltos en la etapa 1 (ver sección 8 y `decisiones.md`): extensión y tests en Windows, CI, definición de API pública (D-027) y `append_frames` (D-024).
+Lo de las etapas 1 y 2 está hecho (sección 8).
 
-1. Funciones de la etapa 2 (funciones de forma, IC-GN, estimación inicial, propagación, MIG): sin implementar; API propuesta en la sección 9 (D-038). La interpolación ya existe en NumPy y en C++ (§2.1).
-2. Guardar el patrón de speckle completo con la verdad de referencia y resultados 2D en `.rdic.h5` 0.2 (D-034; T-13 y T-14).
-3. Lector del `.npz` de la calibración (con `format_version`) y, cuando exista, de su covarianza (sección 5; etapa 3).
-4. Funciones de las etapas 4 y siguientes (estéreo, deformaciones): sin implementar.
-5. Imágenes externas referenciadas desde el `.rdic.h5` (D-063, P-5).
+1. Lector del `.npz` de la calibración (con `format_version`) y, cuando exista, de su covarianza (sección 5; etapa 3).
+2. Imágenes externas referenciadas desde el `.rdic.h5` (D-063, P-5; etapas 3 y 4).
+3. Funciones de las etapas 4 y siguientes (estéreo, deformaciones): sin implementar. El gradiente por ajuste de plano
+   (§2.7) existe, pero no es API hasta la etapa 5.
 
 ## 8. Registro de cambios de API
 
 | Fecha | Versión | Cambio |
 |---|---|---|
-| 2026-12-13 | 0.3.0 (en desarrollo) | `richelieu_dic.io`: nuevo `load_camera_tiff` (T-30, D-064; §4.1). `image_sha256` ya no depende del orden de bytes; las huellas de arrays little-endian no cambian. Dependencia nueva: `imagecodecs>=2025.3.30` |
-| 2026-12-13 | 0.3.0 (en desarrollo) | `estimate_seed` y `correlate`: la semilla por características ya no falla con `cv2.error` en imágenes grandes (D-062; §2.4). Firmas iguales; con lado ≤ 512 px, resultados iguales bit a bit; en imágenes mayores pueden cambiar por debajo de la tolerancia del IC-GN |
-| 2026-12-12 | 0.3.0 (en desarrollo) | Nuevo `Dic2DResult.sha256()` y nueva clave `initial_sha256` en `parameters`; `provenance` añade `core`, `opencv` y `scipy` (T-25, D-060; §2.6 y §4.2). Compatible: el formato sigue en 0.2 y los arrays no cambian |
-| 2026-12-11 | 0.3.0 (en desarrollo) | `correlate` con `initial`: cambio de comportamiento, con la firma igual. Las semillas del resultado anterior deben converger a no más del radio de D-045 y ser mayoría en su componente; si no, se buscan semillas automáticas, con las de `initial` de respaldo (D-057; §2.6). Evita imágenes sin POI válidos y POI falsos con estado 0 cuando hay saltos grandes entre estados |
-| 2026-12-11 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: nuevos `mig` y `mig_12bit` (T-17, D-052; §2.8) |
-| 2026-12-11 | 0.3.0 (en desarrollo) | Sin cambio de API pública: nuevo `dic2d.strain` (`plane_fit_gradient_ref`, `PlaneFitGradient`; T-16, D-051; §2.7), sin exportar desde `dic2d` |
-| 2026-12-11 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: nuevos `correlate`, `Dic2DResult` (con `to_project` y `from_project`) y `vsg` (T-15, D-050; §2.6). Los parámetros de cálculo y sus valores por defecto pasan a ser API (D-027, punto 4). `degree` sustituye al `interpolant` propuesto. `dic2d.propagation.auto_seeds` (no es API) recibe `tol` y `max_iter` |
-| 2026-12-11 | 0.3.0 (en desarrollo) | Formato `.rdic.h5` 0.2 (T-14, D-049): `Project.add_dic2d_result`, `dic2d_result`, `results`, `frame_sha256`, `set_pattern` y `pattern`; `io.image_sha256`; `FORMAT_VERSION = "0.2"` (los ficheros 0.1 se siguen abriendo y admiten lo nuevo) y `DIC2D_PARAMETERS`. Corregidos `new_result` (grupo vacío si los parámetros no eran serializables) y el mensaje de versión incompatible de `open` |
-| 2026-12-11 | 0.3.0 (en desarrollo) | `richelieu_dic.synthetic`: nueva `Quadratic` (también en `deformation_from_dict`) y `SpecklePattern.from_dict` (T-13, D-048). `Deformation.max_stretch` acepta `domain` (compatible para quien llama; una subclase propia que lo redefina debe aceptar el argumento) y `render_irradiance` le pasa `pattern.domain` |
-| 2026-12-10 | 0.3.0 (en desarrollo) | Nuevo `richelieu_dic.dic2d.propagation` (rejilla, propagación y semillas automáticas; T-12, D-047; sección 2.5), sin exportar desde `dic2d`: no es API todavía. Núcleo C++: `rdic/propagation.hpp` y estados 5 y 6 en `rdic::IcgnStatus`; extensión: `_core.propagate` y `_core.transfer_params` |
-| 2026-12-10 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: `estimate_seed`, `SeedResult` y `SeedError` (T-11, D-046; sección 2.4). Dependencia nueva: `opencv-python-headless>=4.8` (D-033) |
-| 2026-12-10 | 0.3.0 (en desarrollo) | `max_iter` por defecto de 20 a 35 en `icgn_ref`, `rdic::IcgnOptions` y `_core.icgn_batch`; `tol = 1e-4` confirmado (D-045, T-10) |
-| 2026-12-10 | 0.3.0 (en desarrollo) | `icgn_ref`: `tol = 0` admitido y argumento `nan_on_failure` (ampliación compatible). Núcleo C++: `rdic/shape.hpp` y `rdic/icgn.hpp`; extensión: `_core.icgn_batch` y `_core.shape_*` (T-09; sección 2.3) |
-| 2026-12-10 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: `icgn_ref` e `IcgnResult` (T-08, D-043; sección 2.3) |
-| 2026-12-10 | 0.3.0 (en desarrollo) | `richelieu_dic.dic2d`: `n_params`, `displacement_ref`, `warp_matrix_ref`, `params_from_matrix_ref`, `compose_inverse_update_ref` y `params_from_deformation` (T-07, D-032, D-042; sección 2.2). `synthetic`: método `hess(X, Y)` en todas las deformaciones (ampliación compatible; sección 3.3) |
-| 2026-12-10 | 0.3.0 (en desarrollo) | Núcleo C++: `rdic::bspline_prefilter` y `rdic::BSplineImage` (`rdic/bspline.hpp`); extensión: `_core.BSplineImage` (T-05; sección 2.1). Tests C++: la macro `CHECK` pasa a `cpp/tests/check.hpp` (DE-4). Sin cambios en la API Python pública |
-| 2026-12-09 | 0.3.0 (en desarrollo) | Nuevo `richelieu_dic.dic2d` con `bspline_prefilter_ref`, `bspline_value_ref` y `bspline_value_grad_ref` (T-04, D-039; sección 2.1). La versión del paquete sigue siendo 0.2.0 hasta el cierre de la etapa (D-036) |
+| 2026-12-23 | 0.3.0 | **Versión 0.3.0** (D-036), cierre de la etapa 2. Reúne los cambios de las filas siguientes con versión 0.3.0. Añade API sin romper la de la 0.2.0; los cambios de comportamiento de `correlate` con `initial` (D-057) y de las semillas (D-062) son dentro de la propia 0.3.0 |
+| 2026-12-13 | 0.3.0 | `richelieu_dic.io`: nuevo `load_camera_tiff` (T-30, D-064; §4.1). `image_sha256` ya no depende del orden de bytes; las huellas de arrays little-endian no cambian. Dependencia nueva: `imagecodecs>=2025.3.30` |
+| 2026-12-13 | 0.3.0 | `estimate_seed` y `correlate`: la semilla por características ya no falla con `cv2.error` en imágenes grandes (D-062; §2.4). Firmas iguales; con lado ≤ 512 px, resultados iguales bit a bit; en imágenes mayores pueden cambiar por debajo de la tolerancia del IC-GN |
+| 2026-12-12 | 0.3.0 | Nuevo `Dic2DResult.sha256()` y nueva clave `initial_sha256` en `parameters`; `provenance` añade `core`, `opencv` y `scipy` (T-25, D-060; §2.6 y §4.2). Compatible: el formato sigue en 0.2 y los arrays no cambian |
+| 2026-12-11 | 0.3.0 | `correlate` con `initial`: cambio de comportamiento, con la firma igual. Las semillas del resultado anterior deben converger a no más del radio de D-045 y ser mayoría en su componente; si no, se buscan semillas automáticas, con las de `initial` de respaldo (D-057; §2.6). Evita imágenes sin POI válidos y POI falsos con estado 0 cuando hay saltos grandes entre estados |
+| 2026-12-11 | 0.3.0 | `richelieu_dic.dic2d`: nuevos `mig` y `mig_12bit` (T-17, D-052; §2.8) |
+| 2026-12-11 | 0.3.0 | Sin cambio de API pública: nuevo `dic2d.strain` (`plane_fit_gradient_ref`, `PlaneFitGradient`; T-16, D-051; §2.7), sin exportar desde `dic2d` |
+| 2026-12-11 | 0.3.0 | `richelieu_dic.dic2d`: nuevos `correlate`, `Dic2DResult` (con `to_project` y `from_project`) y `vsg` (T-15, D-050; §2.6). Los parámetros de cálculo y sus valores por defecto pasan a ser API (D-027, punto 4). `degree` sustituye al `interpolant` propuesto. `dic2d.propagation.auto_seeds` (no es API) recibe `tol` y `max_iter` |
+| 2026-12-11 | 0.3.0 | Formato `.rdic.h5` 0.2 (T-14, D-049): `Project.add_dic2d_result`, `dic2d_result`, `results`, `frame_sha256`, `set_pattern` y `pattern`; `io.image_sha256`; `FORMAT_VERSION = "0.2"` (los ficheros 0.1 se siguen abriendo y admiten lo nuevo) y `DIC2D_PARAMETERS`. Corregidos `new_result` (grupo vacío si los parámetros no eran serializables) y el mensaje de versión incompatible de `open` |
+| 2026-12-11 | 0.3.0 | `richelieu_dic.synthetic`: nueva `Quadratic` (también en `deformation_from_dict`) y `SpecklePattern.from_dict` (T-13, D-048). `Deformation.max_stretch` acepta `domain` (compatible para quien llama; una subclase propia que lo redefina debe aceptar el argumento) y `render_irradiance` le pasa `pattern.domain` |
+| 2026-12-10 | 0.3.0 | Nuevo `richelieu_dic.dic2d.propagation` (rejilla, propagación y semillas automáticas; T-12, D-047; sección 2.5), sin exportar desde `dic2d`: no es API todavía. Núcleo C++: `rdic/propagation.hpp` y estados 5 y 6 en `rdic::IcgnStatus`; extensión: `_core.propagate` y `_core.transfer_params` |
+| 2026-12-10 | 0.3.0 | `richelieu_dic.dic2d`: `estimate_seed`, `SeedResult` y `SeedError` (T-11, D-046; sección 2.4). Dependencia nueva: `opencv-python-headless>=4.8` (D-033) |
+| 2026-12-10 | 0.3.0 | `max_iter` por defecto de 20 a 35 en `icgn_ref`, `rdic::IcgnOptions` y `_core.icgn_batch`; `tol = 1e-4` confirmado (D-045, T-10) |
+| 2026-12-10 | 0.3.0 | `icgn_ref`: `tol = 0` admitido y argumento `nan_on_failure` (ampliación compatible). Núcleo C++: `rdic/shape.hpp` y `rdic/icgn.hpp`; extensión: `_core.icgn_batch` y `_core.shape_*` (T-09; sección 2.3) |
+| 2026-12-10 | 0.3.0 | `richelieu_dic.dic2d`: `icgn_ref` e `IcgnResult` (T-08, D-043; sección 2.3) |
+| 2026-12-10 | 0.3.0 | `richelieu_dic.dic2d`: `n_params`, `displacement_ref`, `warp_matrix_ref`, `params_from_matrix_ref`, `compose_inverse_update_ref` y `params_from_deformation` (T-07, D-032, D-042; sección 2.2). `synthetic`: método `hess(X, Y)` en todas las deformaciones (ampliación compatible; sección 3.3) |
+| 2026-12-10 | 0.3.0 | Núcleo C++: `rdic::bspline_prefilter` y `rdic::BSplineImage` (`rdic/bspline.hpp`); extensión: `_core.BSplineImage` (T-05; sección 2.1). Tests C++: la macro `CHECK` pasa a `cpp/tests/check.hpp` (DE-4). Sin cambios en la API Python pública |
+| 2026-12-09 | 0.3.0 | Nuevo `richelieu_dic.dic2d` con `bspline_prefilter_ref`, `bspline_value_ref` y `bspline_value_grad_ref` (T-04, D-039; sección 2.1). La versión del paquete sigue siendo 0.2.0 hasta el cierre de la etapa (D-036) |
 | 2026-11-22 | 0.1.0 | Primera versión documentada: `core` (ZNSSD y ZNCC), `synthetic`, `io` y formato `.rdic.h5` 0.1. Sin versiones anteriores registradas |
 | 2026-12-08 | 0.2.0 | **Versión 0.2.0** (D-029), cierre de la etapa 1. Reúne los cambios de las filas siguientes con fecha 2026-12-08 |
 | 2026-12-08 | 0.2.0 | Sección 1 confirmada (D-027): qué cuenta como API pública, con `core` como módulo y `FORMAT_NAME`/`FORMAT_VERSION` fuera de la API. Sin cambios de código |

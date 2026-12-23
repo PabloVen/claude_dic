@@ -1,37 +1,40 @@
-# Cómo retomar la etapa 2 en una conversación nueva
+# Cómo retomar el proyecto en una conversación nueva
 
-Estado al 23-12-2026, tras la T-26 (último commit en `origin/main`; CI en verde en el run #63, ver §3). Este
+Estado al 23-12-2026, con la etapa 2 cerrada (versión 0.3.0) (último commit en `origin/main`; CI en verde en el run #65, ver §3). Este
 documento complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y
 los detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 
 ## 0. Cómo empezar en una conversación nueva
 
-Basta con escribir: «Lee docs/retomar.md y sigue con la T-28». Claude debe:
-1. leer este documento entero y, de `plan_etapa2.md`, la tarea, sus anexos y las decisiones que cite;
+Basta con escribir: «Lee docs/retomar.md y prepara el plan de la etapa 3». Claude debe:
+1. leer este documento entero y, si ya hay plan de la etapa, la tarea, sus anexos y las decisiones que cite;
 2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
 3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
 
-Tareas hechas: T-01 a T-27, T-29 y T-30. Pendiente de la etapa 2: T-28 (orden en `plan_etapa2.md` §7).
+Tareas hechas: todas las de la etapa 2 (T-01 a T-30).
 
 ## 1. Dónde está cada cosa
 
 | Qué | Dónde |
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
-| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §8 E-8, §9 códigos publicados, §10 E-12, §11 E-13, §12 E-9, §13 E-15, §14 E-16) |
+| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §8 E-8, §9 códigos publicados, §10 E-12, §11 E-13, §12 E-9, §13 E-15, §14 E-16, §15 repetición con la 0.3.0) |
 | Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-062 y D-064 a D-066. **Siguiente libre: D-067** |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 | Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-8, T-24, E-15 y E-16, con semilla (las sintéticas) y commit |
-| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-6 (T-17 y T-26), C-7 (T-22 y T-24; las muestras 14 y 15, con subset 31, D-059), C-8 (T-21, T-23 y T-24) y C-9 (T-25) |
+| Criterios de salida de la etapa 2 | C-1 a C-10 cumplidos; resumen en la fila de la T-28 de `plan_etapa2.md` §10 |
 
-## 2. Siguiente tarea: T-28 (cierre de la etapa)
+## 2. Siguiente: etapa 3 (calibración metrológica)
 
-- **T-28:** cierre de la etapa (documentación y versión 0.3.0). Especificación en `plan_etapa2.md`. Es la única pendiente.
-- **Puntos abiertos** (no impiden el cierre):
-  - tiempos en el PC de producción (`python validacion/tiempos.py`, sin cambios; T-27);
-  - coste de descartar semillas imposibles en imágenes de 4504 px (límites de D-062);
-  - no linealidad de las cámaras por encima de ≈ 2700 DN y su efecto con cambios de luz (D-065; etapa 8).
+- **No hay plan todavía.** El primer paso es escribir `docs/plan_etapa3.md` con el mismo esquema que el de la etapa 2:
+  alcance, decisiones previas, criterio de salida medible y tareas. La lista de partida está en el Plan de desarrollo.
+- **Qué leer antes:** `api.md` §5 (contrato de entrada propuesto), `convenciones.md` §2 y §9, y las decisiones D-017,
+  D-020 y los pendientes P-2, P-5, P-8 y P-11.
+- **Aviso:** la escala de la calibración choca con R-C2 (D-020, P-11).
+- **richelieu_calibration no se edita desde aquí** (D-017). Sus documentos son copias del 2026-12-07 en el Contexto del
+  Proyecto: pedir al usuario la copia actual.
+- **Puntos abiertos de la etapa 2** que pasan a otras: lista en `CLAUDE.md`, «Estado».
 
 ## 3. Estado del código relevante
 
@@ -81,7 +84,7 @@ Tareas hechas: T-01 a T-27, T-29 y T-30. Pendiente de la etapa 2: T-28 (orden en
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 845 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 540 s seguidos; ≈ 280 s repartidos en cuatro procesos por
+  - 848 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 540 s seguidos; ≈ 280 s repartidos en cuatro procesos por
     ficheros, con `test_tiempos.py` solo en uno y `-p no:cacheprovider`; en segundo plano);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
@@ -92,9 +95,9 @@ Tareas hechas: T-01 a T-27, T-29 y T-30. Pendiente de la etapa 2: T-28 (orden en
     verde en los 11 jobs; no se leyó el número de tests porque el panel no tenía sesión.
   - El repositorio es público desde D-061, pero los registros de los jobs piden sesión de GitHub: si se pierde, pedir al
     usuario que inicie sesión en el panel.
-- La versión sigue en 0.2.0 hasta T-28 (D-036). Los cambios de `api.md` §8 se anotan como «0.3.0 (en desarrollo)».
+- La versión es la 0.3.0. Los cambios de API que vengan se anotan en `api.md` §8 como «0.4.0 (en desarrollo)».
 
-## 4. Flujo de trabajo de cada tarea (el que se ha seguido de T-01 a T-22 y T-29)
+## 4. Flujo de trabajo de cada tarea (el que se ha seguido en la etapa 2)
 
 1. Leer la tarea en el plan, con los anexos y las decisiones que cite. Si hace falta, un prototipo rápido en el
    scratchpad para ver órdenes de magnitud.
@@ -143,7 +146,7 @@ Tareas hechas: T-01 a T-27, T-29 y T-30. Pendiente de la etapa 2: T-28 (orden en
   - Ejecutar: `ctest --test-dir build\cpp -C Release`.
   - La primera ejecución de un `.exe` nuevo tarda ≈ 10 s; parece el análisis del antivirus.
 - **Compilación rápida con g++ 8.3** (Strawberry), para comprobar avisos:
-  `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off -DRDIC_VERSION='"0.2.0"' -Icpp/include cpp/src/*.cpp cpp/tests/test_icgn.cpp -o <scratch>/t.exe`
+  `g++ -std=c++17 -O2 -Wall -Wextra -Wpedantic -fno-fast-math -ffp-contract=off -DRDIC_VERSION='"0.3.0"' -Icpp/include cpp/src/*.cpp cpp/tests/test_icgn.cpp -o <scratch>/t.exe`
 - **`ruff format`:** pasarlo solo a los ficheros nuevos o cambiados, nunca a carpetas enteras, porque reformatea
   ficheros ajenos a la tarea. `ruff check src validacion examples` sí, entero.
 - **Edición de ficheros:** con la herramienta Edit o con scripts de Python en UTF-8, nunca con `Set-Content` de

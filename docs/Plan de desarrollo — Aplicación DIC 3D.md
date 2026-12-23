@@ -31,7 +31,7 @@ Cambia el estado de cada etapa en la columna Estado; las tareas detalladas está
 | --- | --- | --- | --- | --- |
 | 0 | Especificación metrológica | 2–3 sem | Documento de requisitos con cifras objetivo | Completada |
 | 1 | Infraestructura y generador sintético | 3–4 sem | Compilación, tests y CI funcionando | Completada |
-| 2 | Núcleo de correlación 2D | 8–10 sem (≈ 10–13 según `plan_etapa2.md`) | DIC Challenge 2D a nivel de códigos publicados (concretado en C-1 a C-10, D-030) | En curso |
+| 2 | Núcleo de correlación 2D | 8–10 sem (≈ 10–13 según `plan_etapa2.md`) | DIC Challenge 2D a nivel de códigos publicados (concretado en C-1 a C-10, D-030) | Completada |
 | 3 | Calibración metrológica | 6–8 sem | Incertidumbre de parámetros y escala verificada | Pendiente |
 | 4 | Correlación estéreo y 3D | 8–10 sem | Stereo-DIC Challenge y traslación rígida superados | Pendiente |
 | 5 | Deformaciones y posprocesado | 5–6 sem | Deformación nula y homogénea recuperadas dentro del ruido | Pendiente |
@@ -65,15 +65,15 @@ Tareas detalladas y criterio de salida concretado (C-1 a C-7): `docs/plan_etapa1
 
 ### 2. Núcleo de correlación 2D
 
-Tareas detalladas (T-01 a T-29) y criterio de salida concretado (C-1 a C-10): `docs/plan_etapa2.md`.
+Tareas detalladas (T-01 a T-30) y criterio de salida concretado (C-1 a C-10): `docs/plan_etapa2.md`.
 
 - [x] Criterio ZNSSD
-- [ ] IC-GN con funciones de forma de primer y segundo orden
-- [ ] Interpolación B-spline bicúbica y quíntica con prefiltrado
+- [x] IC-GN con funciones de forma de primer y segundo orden
+- [x] Interpolación B-spline bicúbica y quíntica con prefiltrado
 - [x] Estimación inicial por FFT o características
 - [x] Propagación guiada por fiabilidad
-- [ ] Curvas de sesgo y desviación típica frente a desplazamiento subpíxel
-- [ ] Validación con DIC Challenge 1.0 y resolución espacial con 2.0
+- [x] Curvas de sesgo y desviación típica frente a desplazamiento subpíxel
+- [x] Validación con DIC Challenge 1.0 y resolución espacial con 2.0
 
 ### 3. Calibración metrológica (evolución de richelieu\_calibration)
 
@@ -162,6 +162,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 23-12-2026 | 2 | **Etapa 2 completada; versión 0.3.0.** Criterio de salida C-1 a C-10 cumplido, con evidencia en `docs/plan_etapa2.md` §10. En sintéticas, ruido de 0,0051 px y sesgo ≤ 0,0007 px (R-U1 y R-U3); deformación, 102 µε con VSG 73 px y 414 µε con VSG 37 px (R-E1 y R-E2); con speckle real en pares estáticos, ruido ≤ 0,0089 px. DIC Challenge 1.0 y 2.0, dentro del intervalo de los códigos publicados (con las condiciones de D-059). La línea base de R-T3 se ha repetido con el código final. Siguiente: etapa 3 (calibración) |
 | 23-12-2026 | 2 | **T-26 hecha:** ruido real de las dos DMK 38UX541 (≈ 0,415 DN/e⁻ y 2,1 e⁻ de lectura, D-065) y umbral definitivo de R-S5, `MIG/σ_ruido ≥ 3,9` (D-066). Ruido estático con speckle real ≤ 0,0089 px. Hallazgo: las cámaras no son lineales por encima de ≈ 2700 DN. Siguiente: T-28 (cierre de la etapa) |
 | 13-12-2026 | 2 | **T-30 hecha:** el paquete lee los TIFF Mono16 de la cámara y los normaliza a 0–4095 (`io.load_camera_tiff`). Corregida D-064: la cámara satura en 4094 (P-14 resuelto, a confirmar en la T-26). Siguiente: T-26, con las series del usuario |
 | 13-12-2026 | 2 | **D-064:** analizado un TIFF Mono16 de la cámara. Es LZW, sin pérdidas, y big-endian, con los 12 bit en los bits altos. P-12 y P-13 resueltos; P-14 nuevo (nivel de saturación). Tarea de código T-30 planificada en `docs/plan_etapa2.md`, requisito previo de la T-26. Solo documentación |

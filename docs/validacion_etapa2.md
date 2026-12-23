@@ -1,6 +1,6 @@
 # Validación de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §14 completos (T-02, T-06, T-10, T-12, T-17 a T-24, T-26 y T-27) · **Plan:** `docs/plan_etapa2.md`
+**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** completo, §1 a §15 (T-02, T-06, T-10, T-12, T-17 a T-24 y T-26 a T-28) · **Plan:** `docs/plan_etapa2.md`
 
 Resumen de las campañas de validación de la etapa 2: datos, cifras, semillas y commit de cada resultado. Los
 scripts están en `validacion/`, las salidas completas en `salida/` (fuera de git) y la línea base para R-T3 en
@@ -1541,3 +1541,28 @@ venir de la no linealidad, porque allí el blanco no llega al codo; apunta al mo
   46–48 % en B1 (R-S3: ≥ 50 %); la zona 3 pasa algo de 5 px (R-S1). La zona 2 cumple las tres.
 - Una probeta pintada, sesgo con desplazamientos reales y medida estéreo (etapas 4 y 10).
 - Efecto del ruido fijo del sensor: en un par estático no se ve, porque no se mueve respecto a la imagen.
+
+## 15. Repetición de la línea base con la versión 0.3.0 (T-28)
+
+Las campañas de la línea base de R-T3 eran de commits anteriores a cambios en `correlate` (D-057, D-060) y en la semilla
+por características (D-062). Se han repetido completas al cerrar la etapa.
+
+- **Código:** commit `3dc1e44` (0.3.0) sin cambios locales, 8 procesos, Windows, Python 3.11.9, NumPy 2.4.6, OpenCV 5.1.0.
+  Salidas en `salida/t28/`. Mismas semillas que en las secciones 4 a 9.
+- **Resultado:** los 533 valores guardados son **exactamente iguales** a los anteriores. En
+  `validacion/linea_base_etapa2.json` solo cambian el commit y la fecha.
+- C-4, C-5, C-7 y C-8 se siguen cumpliendo.
+
+| Campaña | Valores comparados | Distintos | Tiempo (s) |
+| --- | --- | --- | --- |
+| E-1 y E-2 (`ruido_sesgo.py`) | 49 | 0 | 1323 |
+| E-3 a E-5 (`deformacion.py`) | 47 | 0 | 372 |
+| E-6 (`resolucion.py`) | 142 | 0 | 418 |
+| E-7 (`challenge_1.py`) | 46 | 0 | 756 |
+| E-8 (`challenge_2.py`) | 92 | 0 | 617 |
+| T-24 (`comparacion_codigos.py`) | 157 | 0 | 207 |
+
+- **Muestra 13:** la línea base guarda los válidos de la peor imagen de cada conjunto, y las últimas de esa serie siguen en
+  0 %. Por eso no refleja la mejora de D-057. En esta repetición, las imágenes 1 y 2 dan 53,3 y 52,8 %, como en §7.6.
+- **Los tiempos son orientativos:** el ordenador se usó a la vez para otras tareas.
+- **No repetidas:** E-9 a E-14, que no están en la línea base, y E-15 y E-16, medidas ya con el código actual.

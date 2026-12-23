@@ -1,8 +1,8 @@
 # Convenciones de richelieu_dic
 
-**Versión documentada:** 0.2.0 · **Fecha:** 2026-12-09 (§6 con las funciones de forma de D-032) · **Original:** `docs/convenciones.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Versión documentada:** 0.3.0 · **Fecha:** 2026-12-23 (cierre de la etapa 2) · **Original:** `docs/convenciones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
-Fuentes: código 0.1.0, `docs/formato_proyecto.md`, instrucciones del proyecto, Plan, Etapa 0 y convenciones de richelieu_calibration 2.4.1 (copia de solo lectura de 2026-12-07 en el Contexto, `richelieu calibration convenciones.md`; si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración). Cada convención indica su estado: **fijada** (por el proyecto o por el código 0.1.0), **heredada** de la calibración o **abierta**. Los detalles de interfaz están en `api.md`.
+Fuentes: código (0.1.0 a 0.3.0), `docs/formato_proyecto.md`, instrucciones del proyecto, Plan, Etapa 0 y convenciones de richelieu_calibration 2.4.1 (copia de solo lectura de 2026-12-07 en el Contexto, `richelieu calibration convenciones.md`; si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración). Cada convención indica su estado: **fijada** (por el proyecto o por el código 0.1.0), **heredada** de la calibración o **abierta**. Los detalles de interfaz están en `api.md`.
 
 La geometría 3D hereda las convenciones de la calibración. Si allí cambian, aquí hay que revisarlas.
 
@@ -117,3 +117,4 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 6. Esquema final de `.rdic.h5` (hoy 0.2) y cómo se intercambia la covarianza de la calibración (D7 de la calibración: decidida, no implementada).
 7. Escala absoluta y referencias de longitud frente a R-C2 (D-020, P-11).
 8. ~~Alineación de los 12 bit dentro de Mono16 y compresión de los TIFF de la cámara~~: resuelto (D-064), con el nivel de saturación, 4094 (P-14).
+9. No linealidad de las cámaras por encima de ≈ 2700 DN: si conviene limitar la exposición (D-065; etapa 8).

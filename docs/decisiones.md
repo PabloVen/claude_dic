@@ -523,7 +523,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 - **Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** vigente
 - **Decisión:** 0.3.0 en los tres sitios (D-013) al cerrar la etapa. La etapa añade API (`dic2d`, formato 0.2, `Quadratic`, `SpecklePattern.from_dict`) sin romper la existente. Un cambio incompatible imprevisto se anota en `api.md` §8 y no cambia el número: con versión mayor 0 no hay compromiso de estabilidad.
-- **Verificación:** T-28.
+- **Verificación (T-28, 2026-12-23):** tras reinstalar, `HAVE_CORE` = `True` y `_core.version()` = `__version__` = `0.3.0`; 848 tests pasan con `RDIC_REQUIRE_CORE=1`. `src/tests/test_version.py` falla si los tres sitios no coinciden.
 
 ## D-037 · Tareas opcionales de la etapa 2 (DE-8)
 
