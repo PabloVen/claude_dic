@@ -1,6 +1,6 @@
 # Cómo retomar el proyecto en una conversación nueva
 
-Estado al 23-12-2026, con la etapa 2 cerrada (versión 0.3.0) (último commit en `origin/main`; CI en verde en el run #65, ver §3). Este
+Estado al 23-12-2026, con la etapa 2 cerrada (versión 0.3.0, etiqueta `Version-0.3.0`; CI en verde en el run #66, ver §3). Este
 documento complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y
 los detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 

@@ -105,7 +105,7 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 
 **Comprobado (23-12-2026, 0.3.0)**
 - Windows (VS 2026, MSVC 19.52, Python 3.11.9): `ctest` 4/4; 0 avisos con `/W4` y con g++ 8.3 `-Wall -Wextra -Wpedantic`; extensión compilada (`True 0.3.0`); 848 tests con `RDIC_REQUIRE_CORE=1`, 0 omitidos, incluidos los 39 con datos y los 2 `slow`; `ruff` sin avisos.
-- CI (GitHub Actions, run #65 sobre `3dc1e44`): en verde en Ubuntu y Windows con Python 3.10–3.13, con los tests de datos omitidos y los `slow` deseleccionados.
+- CI (GitHub Actions, run #66 sobre `9b436fc`, etiqueta `Version-0.3.0`): en verde en Ubuntu y Windows con Python 3.10–3.13, con los tests de datos omitidos y los `slow` deseleccionados.
 
 **Puntos abiertos que pasan a otras etapas**
 - Etapa 5: con orden 2, el MEI de deformación del Challenge 2.0 queda fuera del intervalo de los códigos cuadráticos (D-059).

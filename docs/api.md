@@ -15,7 +15,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`. Con la 0.3.0 (2026-12-23), `_core.version()` = `0.3.0`. Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
 | Lectura y escritura de `.rdic.h5` | h5py 3.16 / HDF5 2.0.0 en Windows (T-05 a T-09) y en la CI: ida y vuelta, `append_frames` atómico, `new_result`, serie sintética completa, reproducibilidad bit a bit |
-| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde en Ubuntu y Windows con Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, `ctest` y `ruff` (run #65, 2026-12-23, commit `3dc1e44`, 0.3.0). Último recuento leído: 762 pasan, 35 omitidos (datos) y 2 deseleccionados (run #58); los registros piden sesión de GitHub |
+| CI de GitHub Actions (`.github/workflows/ci.yml`) | En verde en Ubuntu y Windows con Python 3.10–3.13, `RDIC_REQUIRE_CORE=1`, `ctest` y `ruff` (run #66, 2026-12-23, commit `9b436fc`, 0.3.0). Último recuento leído: 762 pasan, 35 omitidos (datos) y 2 deseleccionados (run #58); los registros piden sesión de GitHub |
 | Windows, Visual Studio 2026 (D-021), `/fp:precise` | Núcleo C++, `ctest`, extensión y tests Python con `/W4 /permissive- /fp:precise` (T-01 a T-03, T-15; D-021, D-022) |
 
 ## 1. Qué cuenta como API pública (D-027)
