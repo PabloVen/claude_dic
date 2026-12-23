@@ -187,7 +187,10 @@ u_tx = float(np.sqrt(cov[i, i]))          # mm, 1σ, sin la incertidumbre de la 
 ```
 
 **Aceptación (C-6):** todas las claves con su forma y tipo; `camera_params` igual a las matrices exportadas (`R` a 1e-12);
-versión publicada, con su huella. richelieu_dic la comprueba con su lector (T-05) en la T-13.
+versión publicada, con su huella. richelieu_dic la comprueba con su lector en la T-13.
+
+El lector ya existe: `richelieu_dic.stereo.load_calibration` valida todo el contrato y nombra la clave que falla (`api.md`
+§5.3). Sirve para comprobar aquí un `.npz` de prueba en cuanto se exporte.
 
 ## 8. Informe de calibración (R-C6)
 

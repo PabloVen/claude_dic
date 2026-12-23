@@ -1,6 +1,6 @@
 # Plan de la etapa 3 — Calibración metrológica
 
-**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01, T-04 y T-06 hechas (2026-12-23) ·
+**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01 y T-04 a T-06 hechas (2026-12-23) ·
 **Código de partida:** 0.3.0 (commit `84a94cc`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta la fila de la etapa 3 del
@@ -8,10 +8,10 @@ Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta
 de salida, «incertidumbre de parámetros y escala verificada», se concreta aquí en las condiciones medibles C-1 a C-10 (§4).
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`, R-C1 a R-C8, R-G1 a R-G4, R-D4 y R-D5.
-- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-076**. Afectan a D-012,
+- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-077**. Afectan a D-012,
   D-016, D-017 y D-020 y a los pendientes P-2, P-5, P-8 y P-11.
 - API: `api.md` (§5, contrato de entrada de la calibración; §8, registro de cambios).
-- Formato: `formato_proyecto.md` (0.2; esta etapa lo lleva a 0.3).
+- Formato: `formato_proyecto.md` (0.3 desde la T-05).
 - Convenciones: `convenciones.md` (§2.2 centro del píxel, §2.3 marco global, §2.4 patrón, §3 modelo de cámara).
 - Dependencia externa: richelieu_calibration, commit `4dbd5be` (2026-12-14; 2.4.1 publicada y 2.5.0 en desarrollo). El
   usuario ha confirmado que sus `api.md`, `convenciones.md` y `decisiones.md` (hasta su D30) son los vigentes. En este
@@ -176,7 +176,7 @@ DE-6, D-070; DE-7, D-071; DE-8, D-072, y DE-9, D-073. Si hay diferencias, vale l
 - **Hecho (23-12-2026):** `richelieu_dic.stereo`, con 76 tests (D-074; cifras en §10). Añadido al plan, con el visto bueno
   del usuario: las sensibilidades de la triangulación a las observaciones y a los 24 parámetros, que necesita la T-18.
 
-#### [ ] T-05 · Lectura de la calibración y formato 0.3
+#### [x] T-05 · Lectura de la calibración y formato 0.3
 - **Cubre:** C-1, C-10 · **Depende de:** T-01, T-04.
 - **Ficheros:** `stereo/calibration.py` (`StereoCalibration`, `load_calibration`), `io/project.py`, `formato_proyecto.md`,
   `test_calibration_io.py`.
@@ -187,6 +187,9 @@ DE-6, D-070; DE-7, D-071; DE-8, D-072, y DE-9, D-073. Si hay diferencias, vale l
 - **Escala (DE-2):** el factor aplicado, su incertidumbre y su origen quedan registrados, y la calibración original se
   conserva sin modificar.
 - **Se prueba** con `.npz` sintéticos en la CI y, con el marcador `data`, con uno real de richelieu_calibration.
+- **Hecho (23-12-2026):** `load_calibration`, `StereoCalibration` con `with_scale`, y `Project.set_calibration` y
+  `calibration`, con 164 tests (cifras en §10; D-076). **El formato 2 solo está probado con ficheros sintéticos** hasta que
+  richelieu_calibration lo exporte (T-12); con uno real lo comprueba la T-13.
 
 #### [x] T-06 · Marco del patrón y centro del píxel
 - **Cubre:** C-2 · **Depende de:** T-01.
@@ -375,6 +378,7 @@ T-02, T-03, T-13 → T-16 → T-17 → T-18, T-19 → T-20 → T-21
 | 23-12-2026 | T-01 | D-067 a D-073 y `requisitos_calibracion.md`; `api.md` §5, `convenciones.md` §2.4 y Etapa 0 al día. P-2 resuelto, P-11 y P-5 acotados, D-020 vigente. Comprobado: las 357 coordenadas y las tres marcas coinciden con el SVG; el orden de los 24 parámetros, con el código de la calibración (`4dbd5be`); las 13 claves nuevas tienen forma, tipo, unidad y comportamiento si faltan. Simulado con el ajuste actual que basta escalar el bloque de `T` (D-071). Solo documentación: el formato 2 no existe todavía en ningún repositorio |
 | 23-12-2026 | T-04 | `stereo/geometry.py` y 76 tests. Montaje de las DMK y focal corta con distorsión fuerte (el peor de los dos): proyección = `cv2.projectPoints` a 2,3e-12 px; ida y vuelta de la distorsión, 9e-13 px en toda la imagen; triangulación sin ruido, 5e-13 mm; derivadas frente a diferencias finitas, 1e-8 relativo, y sensibilidades de la triangulación, 5e-8; dispersión / covarianza propagada, 0,991–1,007 con 20 000 realizaciones; residuo epipolar sin ruido, 5e-13 px. A 0,02 px, un punto en el centro del campo tiene u = 1,6, 1,1 y 5,1 µm en X, Y y Z (formal, solo ruido). 17 errores introducidos a propósito, todos detectados. Batería completa en Windows: 924 pasan, 0 omitidos; `ruff` sin avisos |
 | 23-12-2026 | T-06 | `stereo/pattern.py`, SVG de producción en `docs/patron/` y 27 tests. Los 357 centros y diámetros coinciden con el SVG; pose recuperada con error de giro ≤ 2,3e-11 rad en 10 vistas; la numeración reflejada se rechaza y la correcta se acepta en 1000 poses de hasta 80° con la placa cortada (D-075). `cornerSubPix` (OpenCV 5.1.0 y, con las mismas cifras, la 5.0.0 del entorno de la calibración): sesgo + 2u ≤ 0,0029 px sin ruido y ≤ 0,0033 px con 20 DN; σ por esquina, 0,017 px; con otro origen, 0,50 px. 14 errores introducidos a propósito, todos detectados. Batería completa en Windows: 951 pasan, 0 omitidos; `ruff` sin avisos. De C-2 falta el detector de círculos (T-13) |
+| 23-12-2026 | T-05 | `stereo/calibration.py`, formato `.rdic.h5` 0.3 y 164 tests. Cada comprobación del contrato se provoca por separado. Covarianza sintética de 24 parámetros (σ de 3e-7 a 0,4): se acepta (autovalor mínimo de la correlación, 3,2e-6) y se rechaza con un solo término un 20 % mayor (−0,059). Ida y vuelta bit a bit por el proyecto; fórmula de `λ` frente a 200 000 muestras, dentro de ± 2 % en σ y ± 0,02 en correlación. Fichero real de formato 1 (2.4.1, tablero, 2448 × 2048 px): se lee con aviso y la proyección coincide con `cv2.projectPoints` a 9,1e-13 px; el real de la 2.3.0, sin versión, se rechaza. 26 errores introducidos a propósito, todos detectados. Batería completa en Windows: 1115 pasan, 0 omitidos; `ruff` sin avisos. C-1 cubierto, salvo un formato 2 real (T-13). **No basta con la CI para los ficheros reales:** están en `datasets/calibracion/`, fuera de git |
 
 ## Anexo A — Campañas de validación
 

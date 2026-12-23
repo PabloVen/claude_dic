@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/`: `test_core`, `test_bspline`, `test_icgn`, `test_propagation`) | Windows (2026-12-23, 0.3.0): MSVC 19.52 (VS 2026) en Release, `ctest` 4/4 y 0 avisos con `/W4`; g++ 8.3 con `-Wall -Wextra -Wpedantic`, los cuatro OK y 0 avisos. Linux y Windows, en la CI |
-| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con `richelieu_dic.stereo` (etapa 3, T-04 y T-06), **951 pasan, 0 omitidos** |
+| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con `richelieu_dic.stereo` (etapa 3, T-04 a T-06), **1115 pasan, 0 omitidos** |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`. Con la 0.3.0 (2026-12-23), `_core.version()` = `0.3.0`. Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -407,7 +407,7 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
   - La cámara satura en 4094, no en 4095 (D-064).
 - Las imágenes de la cámara son TIFF Mono16, LZW y big-endian, con los 12 bit en los bits altos (D-063, D-064). Se leen con `load_camera_tiff`. `load_tiff` también las abre, pero sin normalizar (0–65 520). La compresión zlib es solo la de `save_tiff`.
 
-### 4.2 `Project` (formato `.rdic.h5` 0.2, abre también la 0.1; ver `docs/formato_proyecto.md`)
+### 4.2 `Project` (formato `.rdic.h5` 0.3, abre también la 0.1 y la 0.2; ver `docs/formato_proyecto.md`)
 
 | Método | Descripción |
 |---|---|
@@ -426,22 +426,22 @@ Cadena de render: inversión exacta de la deformación (Newton, 1e-10 px), speck
 | `results(kind=None)` | (T-14) Nombres de los resultados (de ese `kind`), ordenados |
 | `frame_sha256(camera, index)` | (T-14) `image_sha256` de una imagen guardada |
 | `set_pattern(pattern, overwrite=False)`, `pattern()` | (T-14) Patrón de speckle completo en `/ground_truth/pattern` (datasets). `ValueError` si ya hay uno y no `overwrite`, o si el patrón no es válido (`SpecklePattern.from_dict`). El nuevo se escribe en un grupo temporal y luego sustituye al anterior. `pattern()` devuelve un `SpecklePattern` o `None` |
+| `set_calibration(calibration, overwrite=False)`, `calibration()` | (Etapa 3, T-05, D-076) Guarda una `StereoCalibration` con su escala en `/calibration/stereo` y la devuelve (`None` si no hay). `ValueError` si ya hay una y no `overwrite`, o si la huella no coincide al leer. Al leer se repiten los avisos de `load_calibration`. Una escritura que falla deja el fichero como estaba |
 
-Constantes: `FORMAT_NAME = "richelieu_dic"`, `FORMAT_VERSION = "0.2"` (era `"0.1"` hasta la T-14), `DIC2D_PARAMETERS = ("subset", "step", "order", "degree", "tol", "max_iter", "zncc_min", "grid_origin")`.
+Constantes: `FORMAT_NAME = "richelieu_dic"`, `FORMAT_VERSION = "0.3"` (`"0.2"` en la versión 0.3.0), `DIC2D_PARAMETERS = ("subset", "step", "order", "degree", "tol", "max_iter", "zncc_min", "grid_origin")`.
 
 Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.0 desde el 2026-12-08, T-05):
 - Resuelto (T-06, D-024): `append_frames` escribía las imágenes antes de comprobar `timestamps`; una longitud distinta de `N` dejaba la serie de tiempos desajustada y un escalar se repetía en las `N` imágenes.
 - La compatibilidad solo compara la versión mayor del formato; con la mayor en 0, cualquier `0.y` se abre.
-- El grupo `/calibration` se crea vacío; no hay lectura ni escritura de calibración en 0.3.0.
 - Resuelto (T-07): `new_result` numeraba contando los grupos con prefijo `<kind>_` (incluidos los de otro `kind` como `<kind>_x_005`); tras borrar uno intentaba crear un nombre existente y h5py fallaba.
 - Una serie sintética completa (referencia + 3 estados) hace el viaje de ida y vuelta: imágenes idénticas y verdad de referencia reconstruida con `deformation_from_dict` (`test_project_synthetic.py`, T-08).
 - Resuelto (T-14): `new_result` creaba el grupo antes de serializar `parameters`; con un valor no serializable dejaba un grupo vacío.
 - Resuelto (T-14): `open` cerraba el fichero antes de leer la versión para el mensaje de error y lanzaba `KeyError` en vez de `ValueError` con una versión mayor distinta.
-- Un fichero 0.1 admite resultados 2D y patrón y conserva su `format_version`.
+- Un fichero 0.1 o 0.2 admite resultados 2D, patrón y calibración, y conserva su `format_version`.
 
-## 5. Entrada desde richelieu_calibration (contrato decidido; no implementado)
+## 5. Entrada desde richelieu_calibration
 
-richelieu_dic 0.3.0 **no lee** todavía el `.npz` de calibración: el lector es la T-05 de `plan_etapa3.md`. El contrato está decidido en D-020 y D-071. Lo que se pide a richelieu_calibration, con su aceptación, está en `docs/requisitos_calibracion.md`. Referencia: commit `4dbd5be` de richelieu_calibration (2.4.1 publicada, 2.5.0 en desarrollo). Si hay duda, manda su `docs/`.
+El `.npz` de calibración se lee con `stereo.load_calibration` (etapa 3, T-05; §5.3). El contrato está decidido en D-020 y D-071. **El formato 2 todavía no lo exporta richelieu_calibration** (T-12): el lector solo está probado con ficheros sintéticos de ese formato. Lo que se pide a richelieu_calibration, con su aceptación, está en `docs/requisitos_calibracion.md`. Referencia: commit `4dbd5be` de richelieu_calibration (2.4.1 publicada, 2.5.0 en desarrollo). Si hay duda, manda su `docs/`.
 
 ### 5.1 Formato 1 (richelieu_calibration 2.4.x)
 
@@ -480,13 +480,34 @@ Mantiene las del formato 1 y añade:
 
 Con `pattern_type = "circles"`, `pattern_size` es `[21, 17]`, y `board_nominal` y `board_points` son `(357, 3)`, en mm y en el marco de D-069 (`convenciones.md` §2.4). En los puntos no usados, `board_points` lleva el valor nominal.
 
-### 5.3 Qué hará el lector
+En el formato 2 son también obligatorias `pattern_size` y `board_nominal` y, con círculos, `board_points`, que el formato 1 ya escribe.
 
-- Cargar con `allow_pickle=False`. Rechazar una versión que no sea 1 o 2, una clave obligatoria ausente o una forma distinta de la del contrato.
-- Comprobar que `R` es una rotación, que `camera_cov` es simétrica y semidefinida positiva, y que `camera_params` coincide con las matrices.
-- Avisar si `T_x > 0`, si el fichero es de formato 1 (sin covarianza: **no se propaga incertidumbre**, y las `std_*` no la suplen) o si `scale_u_rel` es `NaN`.
-- Guardar la calibración en `/calibration` del `.rdic.h5` 0.3, sin modificar, con la huella del `.npz`, `richelieu_version`, `format_version` e `image_set_sha256` (R-D4).
-- Aplicar aparte el factor de escala `λ` de D-068, con su incertidumbre y su origen registrados.
+### 5.3 Lectura: `load_calibration` y `StereoCalibration` (T-05, D-076)
+
+```python
+from richelieu_dic.stereo import load_calibration
+
+cal = load_calibration("calibracion.npz")                          # valida; puede avisar
+cal = cal.with_scale(1.00012, 1.5e-5, "centro de mecanizado")      # λ de D-068; opcional
+X = triangulate_ref(x1, x2, cal.params).X
+_, dX_dparams = triangulation_jac_ref(X, cal.params)               # con cal.cov, la incertidumbre
+```
+
+| Nombre | Contenido |
+| --- | --- |
+| `load_calibration(path)` | `StereoCalibration`. `ValueError`, que nombra la clave, si el fichero no cumple el contrato |
+| `params`, `cov` | `(24,)` y `(24, 24)` a 1σ, con la escala aplicada y su incertidumbre incluida (D-076). `cov` es `None` en el formato 1. Copias |
+| `original_params`, `original_cov` | Los del fichero, sin escala |
+| `scale`, `scale_u_rel` | `ScaleFactor(factor, u_rel, source)` o `None`; la incertidumbre relativa que usa `cov`, `NaN` si no se conoce |
+| `with_scale(factor, u_rel, source)` | Copia con `T' = λ·T`, siempre sobre la original: no se acumula |
+| `data`, `raw`, `sha256` | Todas las claves, de solo lectura; los bytes del fichero; su huella |
+| `format_version`, `image_size` | `1` o `2`; `(ancho, alto)` en px |
+| `CalibrationWarning` | Aviso de que se puede usar con una limitación (`UserWarning`) |
+
+- **Errores, en los dos formatos:** no es un `.npz`; contiene objetos (`allow_pickle=False`); falta una clave; otra forma o tipo; valores no finitos; `format_version` ausente o distinta de 1 y 2; `R` no es una rotación; `T` nula; huella mal formada.
+- **Errores, en el formato 2:** `camera_params` distinto de las matrices (1e-9); nombres en otro orden; covarianza no simétrica o no semidefinida (1e-8 sobre la correlación), nula en un parámetro estimado o no nula en uno fijado; coeficientes que `distortion_model` no usa; con círculos, `board_nominal` distinto de `CirclePattern` o marcas en `pattern_used`.
+- **Avisos:** `T_x > 0`; formato 1 (sin covarianza: **no se propaga incertidumbre**, y las `std_*` no la suplen); `scale_u_rel` `NaN`; `eccentricity_corrected` falso con círculos; falta `camera_model` o `lens_model`; un factor de escala que cambia `T` más de un 1 %.
+- Se guarda en el proyecto con `Project.set_calibration` (§4.2).
 
 La calibración guarda además su proyecto en `.rcproj` (JSON, esquema 1). richelieu_dic no lo lee.
 
@@ -551,6 +572,7 @@ Lo de las etapas 1 y 2 está hecho (sección 8).
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-23 | 0.4.0 (en desarrollo) | Lectura de la calibración (etapa 3, T-05; D-076): `stereo.load_calibration`, `StereoCalibration`, `ScaleFactor` y `CalibrationWarning` (§5.3); `Project.set_calibration` y `calibration` (§4.2). Formato `.rdic.h5` 0.3: los ficheros nuevos se crean con él; los 0.1 y 0.2 se siguen abriendo. Ampliación compatible |
 | 2026-12-23 | 0.4.0 (en desarrollo) | `richelieu_dic.stereo`: nuevos `CirclePattern` y `check_visible_side` (etapa 3, T-06; D-069, D-075; §5.5). Ampliación compatible |
 | 2026-12-23 | 0.4.0 (en desarrollo) | Nuevo `richelieu_dic.stereo` (etapa 3, T-04; D-074; §5.5): proyección Brown-Conrady con derivadas, corrección de la distorsión, triangulación lineal y refinada con sus sensibilidades, y residuo epipolar. Ampliación compatible; la versión del paquete sigue siendo 0.3.0 hasta el cierre de la etapa (D-073) |
 | 2026-12-23 | 0.3.0 | Sin cambios de código. Sección 5: contrato de entrada de la calibración decidido, con el formato 2 del `.npz` y su covarianza (etapa 3, T-01; D-071). El lector sigue sin implementar (T-05) |

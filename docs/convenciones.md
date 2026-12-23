@@ -127,7 +127,7 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 3. Ejes y origen del marco de la probeta (sección 2.5).
 4. ~~Grados frente a radianes en el generador sintético~~: resuelto, radianes (D-026).
 5. ~~Orden de los parámetros de las funciones de forma~~: resuelto (D-032, §6).
-6. Esquema final de `.rdic.h5` (hoy 0.2). El intercambio de la covarianza de la calibración está decidido (D-071), sin implementar.
+6. Esquema final de `.rdic.h5` (hoy 0.3, con la calibración, D-076). La covarianza se lee desde la T-05 (D-071); richelieu_calibration no la exporta todavía.
 7. Escala absoluta frente a R-C2: método decidido (D-068); falta conocer la incertidumbre de la máquina y verificar la escala (P-11).
 8. ~~Alineación de los 12 bit dentro de Mono16 y compresión de los TIFF de la cámara~~: resuelto (D-064), con el nivel de saturación, 4094 (P-14).
 9. No linealidad de las cámaras por encima de ≈ 2700 DN: si conviene limitar la exposición (D-065; etapa 8).

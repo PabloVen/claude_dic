@@ -98,11 +98,12 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-068 | La escala la fija la máquina, con un factor sobre `T` y su incertidumbre | 3 | Vigente (modifica D-012; depende de la T-02) |
 | D-069 | Placa impresa, papel de los círculos de Ø 6 mm y marco del patrón | 3 | Vigente (modifica D-012; resuelve P-2; corregida en un punto por D-075) |
 | D-070 | Corrección de extrínsecos con speckle: con información previa y desactivada por defecto | 3 | Vigente |
-| D-071 | Contrato del `.npz` de calibración: formato 2 con covarianza | 3 | Vigente (confirma y modifica D-020; sin implementar) |
+| D-071 | Contrato del `.npz` de calibración: formato 2 con covarianza | 3 | Vigente (confirma y modifica D-020; lector en la T-05, exportación sin implementar) |
 | D-072 | Montaje de la calibración | 3 | Vigente |
 | D-073 | Lenguaje, dependencias y versiones de la etapa 3 | 3 | Vigente |
 | D-074 | Residuo epipolar, puntos no calculables y pesos de la triangulación (etapa 3, T-04) | 3 | Vigente |
 | D-075 | Una numeración reflejada se detecta por la cara visible, no por el determinante (etapa 3, T-06) | 3 | Vigente (corrige D-069) |
+| D-076 | Calibración en el `.rdic.h5` 0.3 y covarianza con la escala (etapa 3, T-05) | 3 | Vigente (concreta D-068, D-071 y D-073) |
 
 ---
 
@@ -1412,7 +1413,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-071 · Contrato del `.npz` de calibración: formato 2 con covarianza (T-01; confirma y modifica D-020)
 
-- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente; **sin implementar** (allí, T-12; aquí, T-05)
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente; lector implementado aquí (T-05, D-076); **allí, sin implementar** (T-12)
 - **Decisión:**
   - richelieu_dic lee el `.npz`, no el `.rcproj` (D-020), y admite `format_version` 1 y 2. Otra versión, o ninguna, se
     rechaza.
@@ -1508,6 +1509,32 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Consecuencias:** el RMS de la calibración no sirve para descubrir una numeración reflejada o girada.
 - **Verificación:** `src/tests/test_pattern.py`: 1000 poses de hasta 80°, a 400 mm y con la placa cortada; ningún fallo con la
   numeración correcta ni con las reflejadas.
+
+## D-076 · Calibración en el `.rdic.h5` 0.3 y covarianza con la escala (etapa 3, T-05; concreta D-068, D-071 y D-073)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente
+- **Decisión:**
+  - **`/calibration/stereo` guarda los bytes del `.npz` tal cual**, en un dataset, con su huella SHA-256, `format_version`,
+    `richelieu_version` e `image_set_sha256` como atributos. Al leer se comprueba la huella y se vuelve a validar el
+    contrato.
+  - **La escala va aparte**, en atributos (`scale_factor`, `scale_u_rel` y `scale_source`), junto a la procedencia. El `.npz`
+    guardado no cambia, y `with_scale` se aplica siempre sobre la calibración original: no se acumula.
+  - **`cov` incluye la incertidumbre de la escala:** la de `λ` si se ha aplicado; si no, `scale_u_rel` del fichero. Nunca las
+    dos. Si es `NaN`, no se incluye y se avisa. `original_cov` da la del fichero.
+  - **Una calibración por proyecto;** para sustituirla, `overwrite=True`. Se escribe en un grupo temporal, como el patrón
+    (D-049).
+  - **No se guarda la ruta ni el nombre del `.npz`:** pueden llevar datos personales o de un cliente. Lo identifica la
+    huella.
+  - El formato pasa a 0.3 ya, y no al cerrar la etapa. Los ficheros 0.1 y 0.2 se abren, admiten una calibración y conservan
+    su versión. La del paquete sigue en 0.3.0 hasta el cierre (D-073).
+- **Límites de la validación:** `R` ortogonal a 1e-9; `camera_params` igual a las matrices a 1e-9; asimetría y autovalor
+  negativo de la covarianza ≤ 1e-8, medidos sobre la matriz de correlación, porque las varianzas van de 1e-14 a 1e-1.
+- **Alternativa descartada:** un dataset por clave. Se vería en un visor de HDF5, pero la huella no se podría comprobar y
+  habría que convertir los textos.
+- **Consecuencias:** un visor de HDF5 no muestra las matrices; se leen con `Project.calibration()` o extrayendo el `.npz`.
+- **Verificación:** `src/tests/test_calibration_io.py` (164 tests). La covarianza con `λ`, frente a una simulación de 200 000
+  muestras: σ a ± 2 % y correlaciones a ± 0,02. El formato 2 solo está probado con ficheros sintéticos: richelieu_calibration
+  no lo exporta todavía (T-12).
 
 ---
 

@@ -26,7 +26,7 @@ CONVENCIONES (compatibles con la calibración)
 - Reproducibilidad: sin -ffast-math ni -march=native (/fp:precise en MSVC, -fno-fast-math en el resto), semillas explícitas, sumas compensadas.
 
 CALIBRACIÓN (dependencia externa; copia del 2026-12-07)
-- richelieu_dic consumirá el .npz (format_version 1 o 2; el 2 añade la covarianza, D-071); no lee el .rcproj. Lector sin implementar. Lo que se pide a la calibración: docs/requisitos_calibracion.md.
+- richelieu_dic lee el .npz con richelieu_dic.stereo.load_calibration (format_version 1 o 2; el 2 añade la covarianza, D-071, y la calibración no lo exporta todavía); no lee el .rcproj. Lo que se pide a la calibración: docs/requisitos_calibracion.md.
 - Pendiente en la calibración: covarianza decidida pero no exportada; escala ligada al paso tecleado (≈ 53–150 ppm de ambigüedad en f12 frente al requisito de 100 ppm); cruz PONTOS con 0,01 mm declarados sin factor k y última calibración en 2006; placa impresa sin certificar; las DMK 38UX541 no tienen dataset. Aviso: choca con R-C2; la escala la fijará y la verificará un centro de mecanizado, con su incertidumbre por comprobar (D-068, P-11).
 
 REQUISITOS CLAVE (ruido 1σ sobre imágenes estáticas)
@@ -49,7 +49,7 @@ USUARIO
 
 PLAN
 - Etapas: 0 especificación · 1 infraestructura y generador sintético · 2 núcleo 2D IC-GN · 3 calibración · 4 estéreo · 5 deformaciones · 6 robustez · 7 rendimiento · 8 adquisición · 9 GUI · 10 validación e incertidumbre (GUM).
-- Estado (23-12-2026): etapas 0, 1 y 2 completadas; código 0.3.0. Hay generador sintético, correlación 2D (richelieu_dic.dic2d.correlate: IC-GN en C++ con ZNSSD, B-spline cúbica o quíntica, funciones de forma de orden 1 y 2, semillas automáticas y propagación por fiabilidad), MIG, lectura de los TIFF de la cámara y formato HDF5 0.2 con resultados 2D. Validado con sintéticas (ruido 0,005 px, sesgo ≤ 0,0007 px), DIC Challenge 1.0 y 2.0 y pares estáticos reales de las dos cámaras (≤ 0,009 px); detalle en docs/validacion_etapa2.md. 848 tests sin omitidos en Windows y CI en verde (Ubuntu y Windows, Python 3.10–3.13). Etapa 3 (calibración) en curso: plan aprobado, T-01 (decisiones y especificación), T-04 (geometría estéreo de referencia) y T-06 (placa de círculos) hechas, en richelieu_dic.stereo.
+- Estado (23-12-2026): etapas 0, 1 y 2 completadas; código 0.3.0. Hay generador sintético, correlación 2D (richelieu_dic.dic2d.correlate: IC-GN en C++ con ZNSSD, B-spline cúbica o quíntica, funciones de forma de orden 1 y 2, semillas automáticas y propagación por fiabilidad), MIG, lectura de los TIFF de la cámara y formato HDF5 0.2 con resultados 2D. Validado con sintéticas (ruido 0,005 px, sesgo ≤ 0,0007 px), DIC Challenge 1.0 y 2.0 y pares estáticos reales de las dos cámaras (≤ 0,009 px); detalle en docs/validacion_etapa2.md. 848 tests sin omitidos en Windows y CI en verde (Ubuntu y Windows, Python 3.10–3.13). Etapa 3 (calibración) en curso: plan aprobado, T-01 (decisiones y especificación), T-04 (geometría estéreo de referencia), T-05 (lectura de la calibración y formato .rdic.h5 0.3) y T-06 (placa de círculos) hechas, en richelieu_dic.stereo.
 - Plan y seguimiento: https://claude.ai/artifact/3d4XdC89T5PiDoEqH3oZ7H · Requisitos de la etapa 0: https://claude.ai/artifact/C7uTCCYmd5T2KZ9PWNQ4x8
 
 REGLAS

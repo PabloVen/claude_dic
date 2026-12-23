@@ -32,7 +32,7 @@ Cambia el estado de cada etapa en la columna Estado; las tareas detalladas está
 | 0 | Especificación metrológica | 2–3 sem | Documento de requisitos con cifras objetivo | Completada |
 | 1 | Infraestructura y generador sintético | 3–4 sem | Compilación, tests y CI funcionando | Completada |
 | 2 | Núcleo de correlación 2D | 8–10 sem (≈ 10–13 según `plan_etapa2.md`) | DIC Challenge 2D a nivel de códigos publicados (concretado en C-1 a C-10, D-030) | Completada |
-| 3 | Calibración metrológica | 6–8 sem | Incertidumbre de parámetros y escala verificada (concretado en C-1 a C-10, `plan_etapa3.md`) | En curso (T-01, T-04 y T-06 hechas) |
+| 3 | Calibración metrológica | 6–8 sem | Incertidumbre de parámetros y escala verificada (concretado en C-1 a C-10, `plan_etapa3.md`) | En curso (T-01 y T-04 a T-06 hechas) |
 | 4 | Correlación estéreo y 3D | 8–10 sem | Stereo-DIC Challenge y traslación rígida superados | Pendiente |
 | 5 | Deformaciones y posprocesado | 5–6 sem | Deformación nula y homogénea recuperadas dentro del ruido | Pendiente |
 | 6 | Robustez | 6–8 sem | Ensayos reales hasta rotura sin pérdida de datos injustificada | Pendiente |
@@ -164,6 +164,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 23-12-2026 | 3 | **T-05 hecha:** richelieu\_dic lee y valida la calibración (`stereo.load_calibration`), aplica el factor de escala de la máquina con su incertidumbre y la guarda sin modificar en el `.rdic.h5` 0.3 (D-076). Probada con un fichero real de formato 1; el formato 2, con covarianza, solo con sintéticos, porque la calibración no lo exporta todavía. Siguiente: T-07 |
 | 23-12-2026 | 3 | **T-06 hecha:** marco y numeración de la placa de círculos en código (`stereo.CirclePattern`), contrastados con el SVG de producción. `cornerSubPix` usa el mismo centro de píxel que richelieu\_dic (sesgo + 2u ≤ 0,0033 px). Una numeración reflejada no la detectan ni el determinante ni el RMS: se comprueba la cara visible (D-075). Siguiente: T-05 y T-07 |
 | 23-12-2026 | 3 | **T-04 hecha:** modelo de cámara, triangulación con sus sensibilidades y residuo epipolar de referencia en NumPy (`richelieu_dic.stereo`, D-074). Coincide con OpenCV a 2e-12 px y la dispersión con ruido coincide con la covarianza propagada (0,991–1,007). Siguiente: T-05 y T-06 |
 | 23-12-2026 | 3 | **T-01 hecha:** decisiones D-067 a D-073 y `docs/requisitos_calibracion.md`, la especificación para richelieu\_calibration. El `.npz` pasa a formato 2, con covarianza; la escala la fija la máquina con un factor aparte; el marco del patrón queda fijado y las marcas de Ø 6 mm solo orientan. Solo documentación. Siguiente: T-04, y T-02 y T-03 del usuario |

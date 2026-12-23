@@ -13,8 +13,8 @@ cpp/src/                  implementación, sin dependencia de Python (core.cpp, 
 cpp/bindings/module.cpp   módulo richelieu_dic._core (pybind11)
 cpp/tests/                tests C++ (ctest; macros en check.hpp)
 src/richelieu_dic/        paquete Python: core.py (+ referencias _ref), dic2d/ (núcleo 2D: interpolación,
-                          funciones de forma, IC-GN, estimación inicial y propagación), stereo/ (geometría del par
-                          y placa de círculos),
+                          funciones de forma, IC-GN, estimación inicial y propagación), stereo/ (geometría del par,
+                          lectura de la calibración y placa de círculos),
                           synthetic/, io/
 src/tests/                pytest (dentro de src/, junto al paquete; no se empaqueta)
 examples/                 generar_serie_traccion.py
@@ -49,7 +49,7 @@ Según el README (Windows). Ver «Estado» para lo que se ha probado y lo que no
 ## Arquitectura
 - Núcleo numérico en C++17, bindings con pybind11 y scikit-build-core. Los bindings solo validan arrays; la numérica vive en `rdic_core`. El GIL se libera en los cálculos.
 - Cada algoritmo se escribe primero en NumPy (sufijo `_ref`, en `core.py`) y la versión C++ se valida contra él en los tests. Sin extensión compilada, `core` usa la referencia (`HAVE_CORE = False`).
-- App en Python con PySide6 y PyVista/VTK (aún sin código). Datos en HDF5 (`.rdic.h5`, formato 0.2; abre también la 0.1).
+- App en Python con PySide6 y PyVista/VTK (aún sin código). Datos en HDF5 (`.rdic.h5`, formato 0.3; abre también la 0.1 y la 0.2).
 - OpenCorr y DICe solo como referencia y validación cruzada, no como dependencia.
 - Entorno de desarrollo (donde se compila y se prueba): Windows 11, Visual Studio 2026 (MSVC 14.52, D-021), Intel Core i7-11800H.
 - Entorno de producción (donde se usará la aplicación): Intel Core i9 y NVIDIA RTX 3080 (D-011). Los tiempos medidos en desarrollo son orientativos; R-T1 se comprueba en producción.
@@ -71,7 +71,7 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 
 ## Calibración (dependencia externa)
 - richelieu_calibration es Python, con su repositorio y su API. Aquí solo se consume. Su `api.md`, su `convenciones.md` y su `decisiones.md` son copias de solo lectura en el Contexto del Proyecto (`richelieu calibration *.md`, copia de 2026-12-07, versión 2.4.1 con la 2.5.0 en desarrollo); si cambian, se reemplazan por la copia nueva y se revisa `docs/`. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
-- richelieu_dic 0.3.0 todavía no lee la calibración: el contrato de entrada (formatos 1 y 2 del `.npz`, D-071) está decidido en `docs/api.md`, sección 5, y lo que se pide a la calibración, en `docs/requisitos_calibracion.md`. La escala la fijará un centro de mecanizado (D-068) y la placa impresa se estima en el ajuste (D-069).
+- La calibración se lee con `stereo.load_calibration` y se guarda en `/calibration/stereo` del `.rdic.h5` (T-05, D-076). El contrato (formatos 1 y 2 del `.npz`, D-071) está en `docs/api.md`, sección 5; el formato 2, con covarianza, no lo exporta todavía la calibración. Lo que se pide a la calibración, en `docs/requisitos_calibracion.md`. La escala la fijará un centro de mecanizado (D-068) y la placa impresa se estima en el ajuste (D-069).
 - Limitaciones de la calibración que afectan a los requisitos (D-020): la escala depende del paso tecleado (≈ 53–150 ppm de ambigüedad en f12 frente a R-C2 ≤ 100 ppm); la covarianza está decidida pero no se exporta; el `.npz` ya tiene `format_version = 1` desde la 2.4.0; el RMS no mide exactitud; las `std_*` son formales y optimistas; las referencias de longitud no bastan (cruz PONTOS con 0,01 mm sin factor k y calibrada en 2006; placa impresa sin certificar); las DMK 38UX541 no tienen dataset; allí sigue sin fijar la convención del centro del píxel (aquí, comprobada en la T-06).
 - Sus datos de prueba (tablero de ajedrez 9 × 7, 2448 × 2048 px) no son los de este sistema (círculos 21 × 17, 4504 × 4504 px). Falta el detector de dianas circulares.
 
@@ -91,7 +91,7 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 3. No linealidad de las cámaras por encima de ≈ 2700 DN: efecto con cambios de luz sin concluir (D-065, etapa 8). El ruido de las cámaras ya está medido (≈ 0,415 DN/e⁻, 2,1 e⁻, negro 240); `Camera()` conserva sus valores por defecto (10 000 e⁻ y 2,5 e⁻), que dan casi lo mismo.
 
 ## Estado (23-12-2026)
-**Etapas 0, 1 y 2 completadas; versión 0.3.0.** Etapa 3 (calibración metrológica) en curso, con el plan en `docs/plan_etapa3.md`: hechas la T-01 (D-067 a D-073 y `docs/requisitos_calibracion.md`), la T-04 (`richelieu_dic.stereo`: proyección, distorsión, triangulación y residuo epipolar en NumPy, D-074) y la T-06 (placa de círculos, D-075); 951 tests en total; pendientes del usuario, la T-02 (incertidumbre de la máquina) y la T-03 (toma de prueba). El detalle de la etapa 2 está en `docs/plan_etapa2.md` §10 (registro por tarea), `docs/validacion_etapa2.md` (cifras de cada campaña) y `docs/decisiones.md` (hasta D-066 la etapa 2; siguiente libre, D-076).
+**Etapas 0, 1 y 2 completadas; versión 0.3.0.** Etapa 3 (calibración metrológica) en curso, con el plan en `docs/plan_etapa3.md`: hechas la T-01 (D-067 a D-073 y `docs/requisitos_calibracion.md`), la T-04 (`richelieu_dic.stereo`: proyección, distorsión, triangulación y residuo epipolar en NumPy, D-074), la T-05 (lectura de la calibración y formato 0.3, D-076) y la T-06 (placa de círculos, D-075); 1115 tests en total; pendientes del usuario, la T-02 (incertidumbre de la máquina) y la T-03 (toma de prueba). El detalle de la etapa 2 está en `docs/plan_etapa2.md` §10 (registro por tarea), `docs/validacion_etapa2.md` (cifras de cada campaña) y `docs/decisiones.md` (hasta D-066 la etapa 2; siguiente libre, D-077).
 
 **Qué hay en la 0.3.0**
 - `dic2d.correlate` (API, D-050): IC-GN con ZNSSD en C++, B-spline cúbica (por defecto) o quíntica, funciones de forma de orden 1 y 2, semillas automáticas (FFT o características, D-046, D-062), propagación por fiabilidad con ROI (D-047) y series con `initial` (D-057). Por defecto: subset 25, paso 8, orden 1, `tol = 1e-4`, `max_iter = 35` (D-045); margen al borde de 6 px con la cúbica y 10 px con la quíntica (D-041).
@@ -117,6 +117,6 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 - Etapa 7: tiempos en el PC de producción (`python validacion/tiempos.py`; en desarrollo, 198 µs por POI y 31,5 s para 158 404 POI en un hilo) y hasta 48 s por cada semilla imposible en 4504 px (D-062).
 - Etapa 8: no linealidad de las cámaras por encima de ≈ 2700 DN (D-065).
 
-**Sin comprobar:** `correlate` en imágenes reales con desplazamiento o deformación (sí en pares estáticos); ROI no rectangulares con movimiento grande; lectura de la calibración; ensayo real completo para R-D5; imagen de 4504 × 4504 px en `.rdic.h5` (T-16 de la etapa 1, opcional).
+**Sin comprobar:** `correlate` en imágenes reales con desplazamiento o deformación (sí en pares estáticos); ROI no rectangulares con movimiento grande; lectura de una calibración real de formato 2 o de las DMK; ensayo real completo para R-D5; imagen de 4504 × 4504 px en `.rdic.h5` (T-16 de la etapa 1, opcional).
 
 Para retomar en una conversación nueva (flujo de cada tarea, comandos y trampas del entorno): `docs/retomar.md`. Actualizar este apartado al cerrar cada etapa.
