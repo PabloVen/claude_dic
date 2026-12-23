@@ -32,7 +32,7 @@ Cambia el estado de cada etapa en la columna Estado; las tareas detalladas está
 | 0 | Especificación metrológica | 2–3 sem | Documento de requisitos con cifras objetivo | Completada |
 | 1 | Infraestructura y generador sintético | 3–4 sem | Compilación, tests y CI funcionando | Completada |
 | 2 | Núcleo de correlación 2D | 8–10 sem (≈ 10–13 según `plan_etapa2.md`) | DIC Challenge 2D a nivel de códigos publicados (concretado en C-1 a C-10, D-030) | Completada |
-| 3 | Calibración metrológica | 6–8 sem | Incertidumbre de parámetros y escala verificada | Pendiente |
+| 3 | Calibración metrológica | 6–8 sem | Incertidumbre de parámetros y escala verificada (concretado en C-1 a C-10, `plan_etapa3.md`) | Pendiente (plan aprobado) |
 | 4 | Correlación estéreo y 3D | 8–10 sem | Stereo-DIC Challenge y traslación rígida superados | Pendiente |
 | 5 | Deformaciones y posprocesado | 5–6 sem | Deformación nula y homogénea recuperadas dentro del ruido | Pendiente |
 | 6 | Robustez | 6–8 sem | Ensayos reales hasta rotura sin pérdida de datos injustificada | Pendiente |
@@ -76,6 +76,8 @@ Tareas detalladas (T-01 a T-30) y criterio de salida concretado (C-1 a C-10): `d
 - [x] Validación con DIC Challenge 1.0 y resolución espacial con 2.0
 
 ### 3. Calibración metrológica (evolución de richelieu\_calibration)
+
+Tareas detalladas (T-01 a T-21) y criterio de salida concretado (C-1 a C-10): `docs/plan_etapa3.md`.
 
 - [ ] Ajuste de haces conjunto con refinamiento de la geometría del patrón
 - [ ] Selección del modelo de distorsión por criterios estadísticos
@@ -162,6 +164,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 23-12-2026 | 3 | **Aprobado `docs/plan_etapa3.md`:** tareas T-01 a T-21, criterio de salida C-1 a C-10, decisiones previas DE-1 a DE-9 y avisos A-1 a A-9. La calibración (detector, ajuste, covarianza y modelo) se hace en richelieu\_calibration, y aquí la lectura, las sintéticas con verdad, la verificación de la escala y la corrección de extrínsecos con speckle. La escala saldrá de desplazamientos de un centro de mecanizado cuya incertidumbre hay que comprobar primero (T-02). Solo documentación |
 | 23-12-2026 | 2 | **Etapa 2 completada; versión 0.3.0.** Criterio de salida C-1 a C-10 cumplido, con evidencia en `docs/plan_etapa2.md` §10. En sintéticas, ruido de 0,0051 px y sesgo ≤ 0,0007 px (R-U1 y R-U3); deformación, 102 µε con VSG 73 px y 414 µε con VSG 37 px (R-E1 y R-E2); con speckle real en pares estáticos, ruido ≤ 0,0089 px. DIC Challenge 1.0 y 2.0, dentro del intervalo de los códigos publicados (con las condiciones de D-059). La línea base de R-T3 se ha repetido con el código final. Siguiente: etapa 3 (calibración) |
 | 23-12-2026 | 2 | **T-26 hecha:** ruido real de las dos DMK 38UX541 (≈ 0,415 DN/e⁻ y 2,1 e⁻ de lectura, D-065) y umbral definitivo de R-S5, `MIG/σ_ruido ≥ 3,9` (D-066). Ruido estático con speckle real ≤ 0,0089 px. Hallazgo: las cámaras no son lineales por encima de ≈ 2700 DN. Siguiente: T-28 (cierre de la etapa) |
 | 13-12-2026 | 2 | **T-30 hecha:** el paquete lee los TIFF Mono16 de la cámara y los normaliza a 0–4095 (`io.load_camera_tiff`). Corregida D-064: la cámara satura en 4094 (P-14 resuelto, a confirmar en la T-26). Siguiente: T-26, con las series del usuario |

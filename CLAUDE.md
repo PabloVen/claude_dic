@@ -27,7 +27,7 @@ validacion/               datos.py (lector y verdad del DIC Challenge), inventar
 datasets/                 DIC Challenge 2D 1.0 y 2.0 y sus artículos; series de las DMK 38UX541 (fuera de git)
 .github/workflows/ci.yml  CI en Linux y Windows
 docs/                     api.md, convenciones.md, formato_proyecto.md y decisiones.md
-                          (de richelieu_dic), más el Plan, plan_etapa1.md, plan_etapa2.md,
+                          (de richelieu_dic), más el Plan, plan_etapa1.md, plan_etapa2.md, plan_etapa3.md,
                           validacion_etapa2.md, retomar.md (cómo retomar en una conversación nueva),
                           la Etapa 0 e instrucciones_proyecto.md
 ```
@@ -87,7 +87,7 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 3. No linealidad de las cámaras por encima de ≈ 2700 DN: efecto con cambios de luz sin concluir (D-065, etapa 8). El ruido de las cámaras ya está medido (≈ 0,415 DN/e⁻, 2,1 e⁻, negro 240); `Camera()` conserva sus valores por defecto (10 000 e⁻ y 2,5 e⁻), que dan casi lo mismo.
 
 ## Estado (23-12-2026)
-**Etapas 0, 1 y 2 completadas; versión 0.3.0.** Siguiente: etapa 3 (calibración metrológica), sin plan todavía. El detalle está en `docs/plan_etapa2.md` §10 (registro por tarea), `docs/validacion_etapa2.md` (cifras de cada campaña) y `docs/decisiones.md` (hasta D-066; siguiente libre, D-067).
+**Etapas 0, 1 y 2 completadas; versión 0.3.0.** Siguiente: etapa 3 (calibración metrológica), con el plan aprobado en `docs/plan_etapa3.md` y sin tareas empezadas. El detalle de la etapa 2 está en `docs/plan_etapa2.md` §10 (registro por tarea), `docs/validacion_etapa2.md` (cifras de cada campaña) y `docs/decisiones.md` (hasta D-066; siguiente libre, D-067).
 
 **Qué hay en la 0.3.0**
 - `dic2d.correlate` (API, D-050): IC-GN con ZNSSD en C++, B-spline cúbica (por defecto) o quíntica, funciones de forma de orden 1 y 2, semillas automáticas (FFT o características, D-046, D-062), propagación por fiabilidad con ROI (D-047) y series con `initial` (D-057). Por defecto: subset 25, paso 8, orden 1, `tol = 1e-4`, `max_iter = 35` (D-045); margen al borde de 6 px con la cúbica y 10 px con la quíntica (D-041).
