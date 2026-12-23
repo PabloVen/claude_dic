@@ -101,6 +101,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-071 | Contrato del `.npz` de calibración: formato 2 con covarianza | 3 | Vigente (confirma y modifica D-020; sin implementar) |
 | D-072 | Montaje de la calibración | 3 | Vigente |
 | D-073 | Lenguaje, dependencias y versiones de la etapa 3 | 3 | Vigente |
+| D-074 | Residuo epipolar, puntos no calculables y pesos de la triangulación (etapa 3, T-04) | 3 | Vigente |
 
 ---
 
@@ -1453,6 +1454,30 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - Al cerrar la etapa, versión 0.4.0 y formato `.rdic.h5` 0.3. El 0.3 guarda la calibración en `/calibration`; los ficheros
     0.1 y 0.2 se siguen abriendo.
 - **Consecuencias:** hasta el cierre la versión sigue siendo 0.3.0 (como en D-036).
+
+## D-074 · Residuo epipolar, puntos no calculables y pesos de la triangulación (etapa 3, T-04)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente
+- **Decisión:**
+  - **Residuo epipolar:** el de Sampson, con signo y en px sin distorsión: `x2ᵀ·E·x1` dividido por la norma de su gradiente
+    respecto a las cuatro coordenadas de imagen. Con ruido σ independiente en cada coordenada, su desviación típica es σ, y
+    su valor absoluto es, a primer orden, la norma del residuo de la triangulación.
+  - **Punto no calculable:** `NaN`, solo en ese punto. Son los puntos detrás de una cámara, los de rayos paralelos y los de
+    distorsión sin convergencia o más allá del pliegue (donde `r·L(r)` deja de crecer). Una forma o un parámetro incorrectos
+    dan `ValueError`.
+  - **Pesos:** el refinado de la triangulación pesa igual las cuatro coordenadas.
+  - **Par estéreo:** un vector de 24 parámetros en el orden de D-071, el mismo de la covarianza.
+- **Justificación:**
+  - Los límites en px de C-8 se leen directamente. La distancia a la recta epipolar de una sola cámara da ≈ √2·σ y depende de
+    la cámara que se elija.
+  - El `NaN` es el criterio del núcleo 2D (D-038). OpenCV devuelve en esos casos un número que parece válido.
+- **Aviso para la T-15:** el residuo epipolar casi no ve el giro alrededor del eje vertical. Con el montaje de referencia, un
+  giro de 0,1 mrad deja un residuo medio de 0,88 px alrededor de X, −0,20 px alrededor de Z y **0,003 px alrededor de Y**
+  (máximo, 0,06 px). Cumplir la parte de C-8 de residuo medio ≤ 0,01 px no demuestra que ese giro esté corregido; lo cubre
+  su otro límite, ≤ 20 ppm de escala.
+- **Pendiente (etapa 4):** pesos distintos si el ruido de las dos cámaras difiere o si las coordenadas están correlacionadas.
+- **Verificación:** `src/tests/test_stereo_geometry.py`. Desviación del residuo con ruido / σ dentro de 1 ± 0,05. Las cifras del
+  giro son de un prototipo con 147 puntos en 300 × 300 × 60 mm, no conservado; la T-15 las repite.
 
 ---
 

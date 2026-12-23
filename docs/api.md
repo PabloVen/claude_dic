@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/`: `test_core`, `test_bspline`, `test_icgn`, `test_propagation`) | Windows (2026-12-23, 0.3.0): MSVC 19.52 (VS 2026) en Release, `ctest` 4/4 y 0 avisos con `/W4`; g++ 8.3 con `-Wall -Wextra -Wpedantic`, los cuatro OK y 0 avisos. Linux y Windows, en la CI |
-| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10 |
+| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con `richelieu_dic.stereo` (etapa 3, T-04), **924 pasan, 0 omitidos** |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`. Con la 0.3.0 (2026-12-23), `_core.version()` = `0.3.0`. Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -22,8 +22,8 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 
 Cualquier cambio en ella se anota en la sección 8.
 
-1. Módulos `richelieu_dic.core`, `richelieu_dic.synthetic` y `richelieu_dic.io`:
-   - `synthetic` e `io` son paquetes: cuentan los nombres exportados en su `__init__` (`__all__`).
+1. Módulos `richelieu_dic.core`, `richelieu_dic.synthetic`, `richelieu_dic.io`, `richelieu_dic.dic2d` y `richelieu_dic.stereo`:
+   - Todos menos `core` son paquetes: cuentan los nombres exportados en su `__init__` (`__all__`).
    - `core` es un módulo (`core.py`, sin `__init__`): cuentan las funciones y constantes que define sin `_` inicial, es decir, `zncc`, `znssd`, `zncc_ref`, `znssd_ref` y `HAVE_CORE`. Los módulos que importa (`np`) no cuentan.
 2. Funciones de `rdic` en `cpp/include/rdic/core.hpp`.
 3. Formato `.rdic.h5` (`docs/formato_proyecto.md`) y su versión de formato.
@@ -497,6 +497,38 @@ La calibración guarda además su proyecto en `.rcproj` (JSON, esquema 1). riche
 - **Detector de círculos y calibración con las DMK 38UX541:** no existen todavía (T-09, T-16 y T-17).
 - **Centro del píxel de `cornerSubPix`** (P4 y D17 de la calibración): una prueba previa apunta a que coincide con D-016; falta el test (T-06).
 
+### 5.5 `richelieu_dic.stereo`: geometría del par (T-04)
+
+Referencia NumPy, en `float64`. Marco, unidades y ecuaciones en `convenciones.md` §2.3 y §3; criterios en D-074. Es API lo que exporta `stereo/__init__.py`. Llegará con la 0.4.0; todavía no lee ninguna calibración (T-05).
+
+```python
+from richelieu_dic.stereo import pack_camera_params, triangulate_ref, triangulation_jac_ref
+
+params = pack_camera_params(mtx1, dist1, mtx2, dist2, R, T)     # (24,), orden de CAMERA_PARAM_NAMES
+res = triangulate_ref(x1, x2, params)                           # res.X en mm, marco de la cámara 1
+G, D = triangulation_jac_ref(res.X, params)
+cov = sigma**2 * G @ G.swapaxes(-1, -2) + D @ camera_cov @ D.swapaxes(-1, -2)
+```
+
+| Nombre | Devuelve |
+|---|---|
+| `CAMERA_PARAM_NAMES` | Los 24 nombres, en el orden de `camera_param_names` (§5.2) |
+| `pack_camera_params(mtx1, dist1, mtx2, dist2, R, T)` | `(24,)`. `ValueError` si hay sesgo entre ejes, si la distorsión no tiene 5 coeficientes o si `R` no es una rotación (tolerancia 1e-9) |
+| `unpack_camera_params(params)` | `(mtx1, dist1, mtx2, dist2, R, T)`, con las formas del `.npz` |
+| `rotation_matrix_ref(rvec)`, `rotation_vector_ref(R)` | Rodrigues en los dos sentidos; ángulo en [0, π] |
+| `project_ref(X, intrinsics, rvec=0, T=0)` | `(..., 2)` px. `intrinsics` = `(fx, fy, cx, cy, k1, k2, p1, p2, k3)` |
+| `project_jac_ref(X, intrinsics, rvec=0, T=0)` | Proyección y derivadas respecto a `X` `(..., 2, 3)`, a los intrínsecos `(..., 2, 9)` y a la pose `(rvec, T)` `(..., 2, 6)` |
+| `undistort_ref(x, intrinsics)` | `(..., 2)`, coordenadas normalizadas `(X/Z, Y/Z)` |
+| `triangulate_linear_ref(x1, x2, params)` | `(..., 3)` mm. Valor inicial; no minimiza el residuo en px |
+| `triangulate_ref(x1, x2, params)` | `Triangulation`: `X` `(..., 3)` mm, `residual` `(..., 4)` px (observado menos proyectado) e `iterations` |
+| `triangulation_jac_ref(X, params)` | `dX_dobs` `(..., 3, 4)` y `dX_dparams` `(..., 3, 24)`, a primer orden |
+| `epipolar_residual_ref(x1, x2, params)` | `(...)` px, residuo de Sampson con signo |
+
+- `x1` y `x2` son puntos de imagen **con** distorsión, tal como se miden.
+- Un punto no calculable da `NaN` solo en él. El resultado de un punto no depende de los demás del lote.
+- La parte de la covarianza que viene de las cámaras está correlacionada entre puntos. Para una longitud hay que restar las dos `dX_dparams` antes de propagar; tratarlas como independientes da otra cifra (lo comprueba un test).
+- `cv2.undistortPoints`, con sus iteraciones por defecto, deja hasta 0,5 px en el borde con una focal corta y distorsión fuerte. Aquí no se usa.
+
 ## 6. Compilación y entrega
 
 - `pip install -e ".[dev]"` compila la extensión (scikit-build-core, pybind11, CMake ≥ 4.2; si el del sistema es más antiguo, scikit-build-core instala uno en el entorno de compilación, D-022). Hay que repetirlo tras cambiar C++. Dependencias en `pyproject.toml`: NumPy, SciPy, h5py, tifffile y `opencv-python-headless` (solo la estimación inicial por características, T-11, D-033); Python ≥ 3.10. El extra `dev` añade pytest, matplotlib, ruff y openpyxl (este último para la verdad del DIC Challenge en `validacion/`, D-033).
@@ -517,6 +549,7 @@ Lo de las etapas 1 y 2 está hecho (sección 8).
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-23 | 0.4.0 (en desarrollo) | Nuevo `richelieu_dic.stereo` (etapa 3, T-04; D-074; §5.5): proyección Brown-Conrady con derivadas, corrección de la distorsión, triangulación lineal y refinada con sus sensibilidades, y residuo epipolar. Ampliación compatible; la versión del paquete sigue siendo 0.3.0 hasta el cierre de la etapa (D-073) |
 | 2026-12-23 | 0.3.0 | Sin cambios de código. Sección 5: contrato de entrada de la calibración decidido, con el formato 2 del `.npz` y su covarianza (etapa 3, T-01; D-071). El lector sigue sin implementar (T-05) |
 | 2026-12-23 | 0.3.0 | **Versión 0.3.0** (D-036), cierre de la etapa 2. Reúne los cambios de las filas siguientes con versión 0.3.0. Añade API sin romper la de la 0.2.0; los cambios de comportamiento de `correlate` con `initial` (D-057) y de las semillas (D-062) son dentro de la propia 0.3.0 |
 | 2026-12-13 | 0.3.0 | `richelieu_dic.io`: nuevo `load_camera_tiff` (T-30, D-064; §4.1). `image_sha256` ya no depende del orden de bytes; las huellas de arrays little-endian no cambian. Dependencia nueva: `imagecodecs>=2025.3.30` |

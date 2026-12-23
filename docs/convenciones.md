@@ -52,7 +52,17 @@ El plan prevé «alineación con la probeta» (etapa 5). No hay definición de e
 ## 3. Modelo de cámara (heredada)
 
 - Pinhole con distorsión Brown-Conrady de OpenCV, sin sesgo. Intrínsecos `(fx, fy, cx, cy, k1, k2, p1, p2, k3)`; en OpenCV, `d = (k1, k2, p1, p2, k3)` con forma `(1, 5)`.
-- Las ecuaciones de proyección son las de la sección 3 de las convenciones de richelieu_calibration.
+- Proyección (implementada en `richelieu_dic.stereo`, T-04; igual a `cv2.projectPoints`). Con `x = X/Z`, `y = Y/Z` y `r² = x² + y²` en ejes de cámara:
+
+  ```
+  L  = 1 + k1·r² + k2·r⁴ + k3·r⁶
+  x' = x·L + 2·p1·x·y + p2·(r² + 2·x²)        u = fx·x' + cx
+  y' = y·L + p1·(r² + 2·y²) + 2·p2·x·y        v = fy·y' + cy
+  ```
+
+- El modelo solo es invertible hasta el radio en que `r·L(r)` deja de crecer. Más allá, el punto es `NaN` (D-074).
+- **Parámetros del par:** 24, en el orden de `camera_param_names` (D-071): los 9 intrínsecos de cada cámara, el vector de Rodrigues de `R` (rad) y `T` (mm).
+- **Residuo epipolar:** el de Sampson, con signo y en px sin distorsión (D-074). Con ruido σ por coordenada, su desviación típica es σ.
 - El modelo `synthetic.Camera` es **del sensor** (integración en el píxel, desenfoque, ruido), no de la óptica: no incluye distorsión ni proyección.
 
 ## 4. Cinemática y deformaciones (fijada en el código 0.1.0)

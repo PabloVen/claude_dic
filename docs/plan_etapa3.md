@@ -1,6 +1,6 @@
 # Plan de la etapa 3 — Calibración metrológica
 
-**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01 hecha (2026-12-23) ·
+**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01 y T-04 hechas (2026-12-23) ·
 **Código de partida:** 0.3.0 (commit `84a94cc`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta la fila de la etapa 3 del
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta
 de salida, «incertidumbre de parámetros y escala verificada», se concreta aquí en las condiciones medibles C-1 a C-10 (§4).
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`, R-C1 a R-C8, R-G1 a R-G4, R-D4 y R-D5.
-- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-074**. Afectan a D-012,
+- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-075**. Afectan a D-012,
   D-016, D-017 y D-020 y a los pendientes P-2, P-5, P-8 y P-11.
 - API: `api.md` (§5, contrato de entrada de la calibración; §8, registro de cambios).
 - Formato: `formato_proyecto.md` (0.2; esta etapa lo lleva a 0.3).
@@ -165,7 +165,7 @@ DE-6, D-070; DE-7, D-071; DE-8, D-072, y DE-9, D-073. Si hay diferencias, vale l
 
 ### Bloque B — Geometría y lectura (C-1, C-2)
 
-#### [ ] T-04 · Modelo de cámara y triangulación de referencia
+#### [x] T-04 · Modelo de cámara y triangulación de referencia
 - **Cubre:** C-1 · **Depende de:** nada.
 - **Ficheros:** `src/richelieu_dic/stereo/geometry.py` (nuevo) y `src/tests/test_stereo_geometry.py`.
 - **Contenido (`_ref`, NumPy, `float64`):** proyección Brown-Conrady con sus derivadas, corrección de la distorsión,
@@ -173,6 +173,8 @@ DE-6, D-070; DE-7, D-071; DE-8, D-072, y DE-9, D-073. Si hay diferencias, vale l
 - **Aceptación:** proyección = `cv2.projectPoints` a ≤ 1e-9 px; ida y vuelta de la distorsión ≤ 1e-9 px en toda la imagen;
   triangulación sin ruido ≤ 1e-8 mm; derivadas = diferencias finitas a 1e-6 relativo; con ruido, dispersión = covarianza
   propagada al 5 %.
+- **Hecho (23-12-2026):** `richelieu_dic.stereo`, con 76 tests (D-074; cifras en §10). Añadido al plan, con el visto bueno
+  del usuario: las sensibilidades de la triangulación a las observaciones y a los 24 parámetros, que necesita la T-18.
 
 #### [ ] T-05 · Lectura de la calibración y formato 0.3
 - **Cubre:** C-1, C-10 · **Depende de:** T-01, T-04.
@@ -265,6 +267,9 @@ solo constan lo que se pide y cómo se acepta.
   covarianza, el residuo antes y después y el aumento de incertidumbre de la escala.
 - **Aceptación:** la parte sintética de C-8, a campo lleno y en una probeta de 40 × 240 mm (A-5). Sin perturbación, no
   introduce una corrección significativa. Con datos insuficientes devuelve los extrínsecos originales y lo dice.
+- **Aviso (T-04, D-074):** el residuo epipolar casi no ve el giro alrededor del eje vertical (0,1 mrad deja 0,003 px de
+  media). El límite de residuo de C-8 no basta para darlo por corregido: hay que comprobar el de escala (≤ 20 ppm) y
+  comparar el giro con la verdad.
 
 ### Bloque F — Ensayo real (C-5 a C-9)
 
@@ -366,6 +371,7 @@ T-02, T-03, T-13 → T-16 → T-17 → T-18, T-19 → T-20 → T-21
 | --- | --- | --- |
 | 23-12-2026 | — | Plan aprobado por el usuario, con DE-1 a DE-9. Sin código y sin entradas nuevas en `decisiones.md` (T-01) |
 | 23-12-2026 | T-01 | D-067 a D-073 y `requisitos_calibracion.md`; `api.md` §5, `convenciones.md` §2.4 y Etapa 0 al día. P-2 resuelto, P-11 y P-5 acotados, D-020 vigente. Comprobado: las 357 coordenadas y las tres marcas coinciden con el SVG; el orden de los 24 parámetros, con el código de la calibración (`4dbd5be`); las 13 claves nuevas tienen forma, tipo, unidad y comportamiento si faltan. Simulado con el ajuste actual que basta escalar el bloque de `T` (D-071). Solo documentación: el formato 2 no existe todavía en ningún repositorio |
+| 23-12-2026 | T-04 | `stereo/geometry.py` y 76 tests. Montaje de las DMK y focal corta con distorsión fuerte (el peor de los dos): proyección = `cv2.projectPoints` a 2,3e-12 px; ida y vuelta de la distorsión, 9e-13 px en toda la imagen; triangulación sin ruido, 5e-13 mm; derivadas frente a diferencias finitas, 1e-8 relativo, y sensibilidades de la triangulación, 5e-8; dispersión / covarianza propagada, 0,991–1,007 con 20 000 realizaciones; residuo epipolar sin ruido, 5e-13 px. A 0,02 px, un punto en el centro del campo tiene u = 1,6, 1,1 y 5,1 µm en X, Y y Z (formal, solo ruido). 17 errores introducidos a propósito, todos detectados. Batería completa en Windows: 924 pasan, 0 omitidos; `ruff` sin avisos |
 
 ## Anexo A — Campañas de validación
 

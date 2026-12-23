@@ -13,7 +13,8 @@ cpp/src/                  implementación, sin dependencia de Python (core.cpp, 
 cpp/bindings/module.cpp   módulo richelieu_dic._core (pybind11)
 cpp/tests/                tests C++ (ctest; macros en check.hpp)
 src/richelieu_dic/        paquete Python: core.py (+ referencias _ref), dic2d/ (núcleo 2D: interpolación,
-                          funciones de forma, IC-GN, estimación inicial y propagación), synthetic/, io/
+                          funciones de forma, IC-GN, estimación inicial y propagación), stereo/ (geometría del par),
+                          synthetic/, io/
 src/tests/                pytest (dentro de src/, junto al paquete; no se empaqueta)
 examples/                 generar_serie_traccion.py
 validacion/               datos.py (lector y verdad del DIC Challenge), inventario_datasets.json, tiempos_bspline.py
@@ -88,7 +89,7 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 3. No linealidad de las cámaras por encima de ≈ 2700 DN: efecto con cambios de luz sin concluir (D-065, etapa 8). El ruido de las cámaras ya está medido (≈ 0,415 DN/e⁻, 2,1 e⁻, negro 240); `Camera()` conserva sus valores por defecto (10 000 e⁻ y 2,5 e⁻), que dan casi lo mismo.
 
 ## Estado (23-12-2026)
-**Etapas 0, 1 y 2 completadas; versión 0.3.0.** Etapa 3 (calibración metrológica) en curso, con el plan en `docs/plan_etapa3.md`: hecha la T-01 (D-067 a D-073 y `docs/requisitos_calibracion.md`), sin código todavía; pendientes del usuario, la T-02 (incertidumbre de la máquina) y la T-03 (toma de prueba). El detalle de la etapa 2 está en `docs/plan_etapa2.md` §10 (registro por tarea), `docs/validacion_etapa2.md` (cifras de cada campaña) y `docs/decisiones.md` (hasta D-066 la etapa 2; siguiente libre, D-074).
+**Etapas 0, 1 y 2 completadas; versión 0.3.0.** Etapa 3 (calibración metrológica) en curso, con el plan en `docs/plan_etapa3.md`: hechas la T-01 (D-067 a D-073 y `docs/requisitos_calibracion.md`) y la T-04 (`richelieu_dic.stereo`: proyección, distorsión, triangulación y residuo epipolar en NumPy, D-074; 924 tests en total); pendientes del usuario, la T-02 (incertidumbre de la máquina) y la T-03 (toma de prueba). El detalle de la etapa 2 está en `docs/plan_etapa2.md` §10 (registro por tarea), `docs/validacion_etapa2.md` (cifras de cada campaña) y `docs/decisiones.md` (hasta D-066 la etapa 2; siguiente libre, D-075).
 
 **Qué hay en la 0.3.0**
 - `dic2d.correlate` (API, D-050): IC-GN con ZNSSD en C++, B-spline cúbica (por defecto) o quíntica, funciones de forma de orden 1 y 2, semillas automáticas (FFT o características, D-046, D-062), propagación por fiabilidad con ROI (D-047) y series con `initial` (D-057). Por defecto: subset 25, paso 8, orden 1, `tol = 1e-4`, `max_iter = 35` (D-045); margen al borde de 6 px con la cúbica y 10 px con la quíntica (D-041).
