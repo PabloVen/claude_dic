@@ -1,6 +1,6 @@
 # Validación de la etapa 2 — Núcleo de correlación 2D
 
-**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §12 completos (T-02, T-06, T-10, T-12, T-17 a T-24 y T-27) · **Plan:** `docs/plan_etapa2.md`
+**Fecha:** 2026-12-09 · **Etapa:** 2 · **Estado:** §1 a §14 completos (T-02, T-06, T-10, T-12, T-17 a T-24, T-26 y T-27) · **Plan:** `docs/plan_etapa2.md`
 
 Resumen de las campañas de validación de la etapa 2: datos, cifras, semillas y commit de cada resultado. Los
 scripts están en `validacion/`, las salidas completas en `salida/` (fuera de git) y la línea base para R-T3 en
@@ -21,7 +21,8 @@ de `plan_etapa2.md` §10.
     2022).
   - `datasets/stereo_dic_challenge_1/`: vacía; es para la etapa 4.
 - **Inventario:** `validacion/inventario_datasets.json` (en git): 267 TIFF con SHA-256, forma, `dtype` y rango.
-  Solo cubre el DIC Challenge; las imágenes de la cámara (`datasets/camara/`, `datasets/dmk38ux541/`) quedan fuera.
+  Solo cubre el DIC Challenge; las imágenes de la cámara (`datasets/camara/`, `datasets/dmk38ux541/`) quedan fuera;
+  las series de la T-26 tienen el suyo (`inventario_dmk38ux541.json`, §13.1).
   Se regenera con `python validacion/datos.py inventario`. Se ha generado con tifffile y se ha contrastado con
   una lectura independiente con PIL en el PC del usuario: los 267 SHA-256, formas y rangos coinciden.
 - **Lector:** `validacion/datos.py` (no forma parte del paquete ni de la API):
@@ -517,8 +518,8 @@ campañas con `python validacion/ruido_sesgo.py --linea-base` y compara.
 - 100 % de POI válidos;
 - también frente a los objetivos de 0,01 y 0,005 px.
 
-Las sintéticas usan un ruido de cámara orientativo (A-4, P-9). La verificación con imágenes reales es la de T-26 y la
-de las etapas 4 y 10.
+Las sintéticas usan un ruido de cámara orientativo (A-4). Con el ruido medido de las dos cámaras, E-1 da 0,0052 y
+0,0051 px (§13.4); con imágenes reales estáticas, ≤ 0,0089 px (§14). Falta la verificación de las etapas 4 y 10.
 
 ## 5. Ruido de deformación y deformaciones conocidas (T-20; E-3 a E-5)
 
@@ -616,8 +617,8 @@ cámara por defecto, motas de 4 px y regla de D-035 (k = 2) con la dispersión e
 - el VSG figura en cada resultado (R-E6).
 
 Los objetivos de R-E1 y R-E2 (100 y 300 µε) no se alcanzan con estas configuraciones: hacen falta VSG mayores o
-menos ruido de imagen. Las sintéticas usan el ruido de cámara orientativo (A-4, P-9); la verificación con imágenes
-reales es de T-26 y de las etapas 4 y 10.
+menos ruido de imagen. Las sintéticas usan el ruido de cámara orientativo (A-4), parecido al medido en la T-26 (§13);
+la verificación de la deformación con imágenes reales es de las etapas 4 y 10.
 
 ### 5.6 Qué no se ha medido aquí
 
@@ -855,8 +856,8 @@ Sin verdad (la fracción válida es sobre todos los POI):
   - la única opción por conjunto es la ROI de la 16, que es un dato del conjunto (como el recorte de la 14);
   - los conjuntos con verdad que no se correlan bien son los dos cuyo patrón no cumple R-S5.
 - **El umbral de `zncc_min` (0,8)** se mantiene (D-056).
-- **Sample14 cumple al 100 %** aunque su MIG/σ = 3,0 está por debajo de 3,9. El umbral de R-S5 es provisional y
-  conservador (se ajustó para σ_u ≤ 0,01 px, D-052); su σ_u es 0,017 px.
+- **Sample14 cumple al 100 %** aunque su MIG/σ = 3,0 está por debajo de 3,9. El umbral de R-S5 es
+  conservador (se calcula con el `k_P95` para σ_u ≤ 0,02 px, D-052 y D-066); su σ_u es 0,017 px.
 - **Sample3b:** lejos del escalón (filas a más de 13 px de y = 256), el error medio es ≤ 0,0020 px y su σ ≤ 0,0024 px.
   - En los subsets que lo cortan, el error llega a ≈ 0,8 veces el salto: 0,038 px con 0,05 px y 0,405 px con
     0,5 px.
@@ -1313,7 +1314,7 @@ hasta ±10°, solas y combinadas, con 100 % de semillas correctas y ≥ 99,9 % d
 - Deformaciones no rígidas grandes, discontinuidades (solo el salto de 5 px de los tests), motas de 3 y 5 px.
 - Imágenes reales y tiempos en el PC de producción.
 
-## 12. MIG frente al ruido y umbral provisional de R-S5 (T-17, E-9)
+## 12. MIG frente al ruido y umbral de R-S5 (T-17, E-9)
 
 Para C-6 de `plan_etapa2.md`. Decisión: **D-052**. Script: `validacion/mig_umbral.py` (salida en
 `salida/e9/resultados.json`). Commit de la medida: `1a12433` más los cambios de la T-17 (los del commit
@@ -1361,7 +1362,7 @@ Para C-6 de `plan_etapa2.md`. Decisión: **D-052**. Script: `validacion/mig_umbr
 - POI válidos: 100 % en todos los conformes. En los no conformes, desde 18,9 % (7 px, cobertura 0,20, contraste
   0,25 y ruido ×2): allí `σ_u` se calcula sobre pocos POI.
 
-### 12.3 Umbral provisional
+### 12.3 Umbral
 
 `σ_u ≤ σ_objetivo` con `k = k_P95 = 0,0774`:
 
@@ -1370,8 +1371,8 @@ Para C-6 de `plan_etapa2.md`. Decisión: **D-052**. Script: `validacion/mig_umbr
 | 0,02 px (R-U1) | **3,9** | 110 DN/px |
 | 0,01 px (objetivo; A-7) | 7,7 | 219 DN/px |
 
-Provisional (A-3): el ruido de la cámara sintética es orientativo (punto abierto 3 de `CLAUDE.md`) y falta medir con
-imágenes reales de las DMK (T-26). El patrón de referencia (4 px, 50 %, contraste 0,75) da MIG ≈ 390 DN/px y
+**Confirmado con imágenes reales en la T-26 (§14, D-066).** Era provisional (A-3) porque el ruido de la
+cámara sintética es orientativo y faltaba medir con imágenes reales de las DMK. El patrón de referencia (4 px, 50 %, contraste 0,75) da MIG ≈ 390 DN/px y
 MIG/σ_ruido ≈ 13,8: cumple con margen.
 
 ### 12.4 Comprobación con el DIC Challenge
@@ -1396,6 +1397,147 @@ MIG/σ_ruido ≈ 13,8: cumple con margen.
 
 ### 12.5 Qué no se ha medido aquí
 
-- Imágenes reales de las DMK 38UX541 (T-26): el umbral queda provisional.
+- Imágenes reales de las DMK 38UX541: medidas después, en la T-26 (§14), que confirma el umbral.
 - Otros subsets (la relación es para 25 px; el artículo predice `k ∝ 1/N`), otros interpolantes y orden 2.
 - Ruido no gaussiano o con correlación espacial (salvo el de la Star, heterocedástico).
+
+## 13. Ruido real de las DMK 38UX541 (T-26, E-15)
+
+Decisión: **D-065**. Script: `validacion/camara_real.py`, commit `907f308` sin cambios locales, 8 procesos, 410 s con la
+§14 (Windows, Python 3.11.9, NumPy 2.4.6, OpenCV 5.1.0); salida en `salida/t26/resultados.json`.
+
+### 13.1 Imágenes
+
+- Dos cámaras, 127 imágenes cada una, del 22-12-2026, en `datasets/dmk38ux541/` (fuera de git). Las 254 huellas SHA-256
+  están en `validacion/inventario_dmk38ux541.json`.
+- Ajustes comprobados en los ficheros de IC Capture, guardados con la serie B5: Mono16, ganancia 0 dB, gamma 1, nivel de
+  negro 240; automáticos, nitidez, reducción de ruido, tabla de intensidad y mapa de tonos, desactivados.
+
+| Serie | Qué | Exposición (ms) | Imágenes por cámara |
+| --- | --- | --- | --- |
+| A1 | Objetivo tapado | 0,001 | 10 |
+| A2 | Objetivo tapado | 200 | 10 |
+| A3 | Superficie blanca uniforme, a 70 cm | 10; 20; 40; 62,5; 83,3; 100; 125; 142,8; 166,6; 200; 250 | 2 de cada |
+| A4 | Ídem | 100 | 20 |
+
+### 13.2 Método
+
+- Modelo `DN = negro + K·e⁻`. En bloques de 32 × 32 px de cada par de la A3, `v = var(b − a)/2` y `m` = media.
+- `K = Σ(v − v₀)/Σ(m − negro)`, con los bloques de `m ≤ 2000 DN`; `v₀` es la varianza en oscuro. El valor es la media de
+  las 11 exposiciones y `u(K)`, su dispersión entre √11.
+- Lectura = `√(v₀ − 1/12)/K`; el 1/12 es la cuantización.
+- Con pares sintéticos de parámetros conocidos, el método recupera la ganancia al 1 % y la lectura al 5 % (test).
+
+### 13.3 Resultados
+
+| Magnitud (± 2u) | Cámara 1 | Cámara 2 |
+| --- | --- | --- |
+| Nivel de negro (DN) | 239,66 | 239,84 |
+| `K` (DN/e⁻) | 0,4178 ± 0,0014 | 0,4134 ± 0,0012 |
+| Ruido de lectura (e⁻) | 2,13 ± 0,12 | 2,11 ± 0,01 |
+| Señal hasta la saturación (e⁻, nominal) | 9224 | 9323 |
+| Saturación (DN); píxeles saturados a 250 ms | 4094; 2 730 273 | 4094; 2 678 715 |
+| Codo de la no linealidad, 1 % (DN) | 2738 | 2726 |
+| Correlación entre píxeles vecinos, máx. | 0,0016 | 0,0013 |
+| Varianza de la A4 entre la predicha | 1,0016 | 1,0013 |
+| Ruido fijo con luz, PRNU (información) | 0,35 % | 0,35 % |
+
+- **Ruido blanco:** los píxeles vecinos no están correlacionados, como supone el generador.
+- **Comprobación independiente:** la A4 no interviene en el ajuste y coincide al 0,2 %.
+- **Sin corriente oscura apreciable:** el negro no sube entre 0,001 y 200 ms.
+- **`K` crece algo con la exposición:** de 0,412 a 0,420 en la cámara 1 y de 0,408 a 0,416 en la 2, un 2 %. La causa no
+  está identificada; está dentro de la dispersión que da `u(K)`.
+- **Serie A1 de la cámara 1:** varianza un 7 % mayor que en la A2 y algunos píxeles aislados altos (hasta 435 DN),
+  repartidos por toda la imagen. Causa sin identificar. Es lo que da a su ruido de lectura una incertidumbre mayor.
+
+**Linealidad.** Desviación respecto a la recta:
+
+| Nivel (DN) | ≤ 2370 | 2625 | 2875 | 3112 | 3375 | 3610 | 3874 | 4017 |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Cámara 1 | ≤ 0,04 % | −0,5 % | −1,6 % | −3,2 % | −5,0 % | −6,9 % | −8,8 % | −9,7 % |
+| Cámara 2 | ≤ 0,06 % | −0,5 % | −1,7 % | −3,3 % | −5,2 % | −6,9 % | −8,6 % | −9,5 % |
+
+### 13.4 E-1 con el ruido medido
+
+Los mismos 20 patrones y semillas de la §4.2, con la ganancia, la lectura y el negro medidos (sin la no linealidad):
+
+| Cámara | σ̂_u + 2u (px) | σ̂_v + 2u (px) | POI válidos |
+| --- | --- | --- | --- |
+| Por defecto (§4.2) | 0,0051 | 0,0051 | 100 % |
+| Cámara 1 | 0,0052 | 0,0051 | 100 % |
+| Cámara 2 | 0,0051 | 0,0051 | 100 % |
+
+**R-U1 se cumple** y las cifras sintéticas de la etapa siguen siendo representativas.
+
+## 14. Speckle real y umbral de R-S5 (T-26, E-16)
+
+Decisión: **D-066**. Misma ejecución que la §13.
+
+### 14.1 Método
+
+- Hoja A4 impresa (`validacion/hoja_speckle.py`), a 1 m, con tres zonas de motas de 0,23, 0,30 y 0,38 mm.
+- La escala real es de ≈ 0,07 mm/px, medida a ojo en la imagen. Las motas nominales son de ≈ 3,2, 4,2 y 5,4 px.
+- Pares de imágenes consecutivas sin repetir ninguna, tomadas a una por segundo. En cada zona (≈ 2450 × 1000 px):
+  `correlate` por defecto (subset 25, paso 8, orden 1, cúbica) y las definiciones de la §12.
+- σ espacial restando solo la media; `σ̂` y `u(σ̂)` con la regla de D-035.
+- Los criterios se escribieron tras explorar 2–3 pares por serie. Los límites son los de la Etapa 0, D-035 y D-052.
+
+| Serie | Diafragma | Exposición (ms) | Pares por cámara |
+| --- | --- | --- | --- |
+| B1 | f/8 | 111,11 (normal) | 12 |
+| B2 | f/8 | 27,77 (÷ 4) | 5 |
+| B3 | f/8 | 6,94 (÷ 16) | 5 |
+| B4 | f/8 | 3,08 (÷ 36) | 5 |
+| B5 | f/5,6 | 58,8 (normal) | 5 |
+
+### 14.2 Ruido estático con exposición normal (R-U1)
+
+Máximo de `σ̂ + 2u` entre `u` y `v`, en px:
+
+| Serie | Cámara | Zona 1 | Zona 2 | Zona 3 |
+| --- | --- | --- | --- | --- |
+| B1 | 1 | 0,0053 | 0,0049 | 0,0054 |
+| B1 | 2 | 0,0050 | 0,0045 | 0,0046 |
+| B5 | 1 | 0,0055 | 0,0065 | **0,0089** |
+| B5 | 2 | 0,0052 | 0,0046 | 0,0045 |
+
+- **R-U1 se cumple** en imágenes reales estáticas: máximo 0,0089 px frente a 0,02, y también el objetivo de 0,01 px.
+- 100 % de POI válidos y ningún píxel saturado en las zonas.
+- El peor caso se debe sobre todo a un par (σ_u de 0,0104 px; 0,0066 sin el plano): un movimiento suave entre las dos
+  imágenes, no ruido de la cámara.
+- La imagen entera se desplaza hasta 0,06 px entre imágenes consecutivas. Es movimiento del montaje y se resta con la media.
+
+### 14.3 `k` y umbral
+
+| Serie | MIG/σ_ruido | σ̂ + 2u máx. (px) | `k` medio por zona |
+| --- | --- | --- | --- |
+| B1 | 15,2–18,4 | 0,0054 | 0,070–0,085 |
+| B5 | 15,3–19,7 | 0,0089 | 0,075–0,114 |
+| B2 | 7,6–9,2 | 0,0097 | 0,068–0,071 |
+| B3 | 3,8–4,6 | 0,0190 | 0,070–0,072 |
+| B4 | 2,6–3,1 | 0,0298 | 0,074–0,076 |
+
+- **`k` real** (90 pares de B2 a B4): mediana 0,072 y banda P5–P95 de 0,068–0,076, dentro de la sintética (0,063–0,077).
+- **Umbral:** `k_P95/0,02` = 3,8; con la regla de D-066 queda en **3,9**.
+- **Comprobación:** 157 pares por encima, con σ_u ≤ 0,0171 px; 35 por debajo, con σ_u ≥ 0,0183 px.
+- En B1 y B5, `k` sube porque queda un resto ajeno a la cámara: ≈ 0,003 px en la cámara 1 y ≈ 0,001 px en la 2.
+
+### 14.4 Efecto de la no linealidad
+
+Última imagen de B1 (blanco por encima del codo en las zonas 2 y 3) frente a la primera de B2 (toda en la zona lineal). Entre paréntesis, la σ_u
+que daría solo el ruido de las dos:
+
+| Cámara | Zona 1 (px) | Zona 2 (px) | Zona 3 (px) |
+| --- | --- | --- | --- |
+| 1 | 0,0068 (0,0069) | 0,0062 (0,0063) | 0,0071 (0,0066) |
+| 2 | 0,0097 (0,0072) | 0,0078 (0,0064) | 0,0067 (0,0061) |
+
+**No es concluyente:** hay un solo par por zona, separado unos dos minutos. El mayor aumento (cámara 2, zona 1) no puede
+venir de la no linealidad, porque allí el blanco no llega al codo; apunta al montaje. En las zonas 2 y 3 no se separan.
+
+### 14.5 Qué no se ha medido aquí
+
+- Conformidad completa de la hoja: la zona 1 tiene una cobertura de negro del 62 % (R-S2: ≤ 60 %) y un contraste del
+  46–48 % en B1 (R-S3: ≥ 50 %); la zona 3 pasa algo de 5 px (R-S1). La zona 2 cumple las tres.
+- Una probeta pintada, sesgo con desplazamientos reales y medida estéreo (etapas 4 y 10).
+- Efecto del ruido fijo del sensor: en un par estático no se ve, porque no se mueve respecto a la imagen.

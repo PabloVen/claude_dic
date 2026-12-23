@@ -162,6 +162,7 @@ Añade una fila por hito o decisión, la más reciente arriba.
 
 | Fecha | Etapa | Hito o decisión |
 | --- | --- | --- |
+| 23-12-2026 | 2 | **T-26 hecha:** ruido real de las dos DMK 38UX541 (≈ 0,415 DN/e⁻ y 2,1 e⁻ de lectura, D-065) y umbral definitivo de R-S5, `MIG/σ_ruido ≥ 3,9` (D-066). Ruido estático con speckle real ≤ 0,0089 px. Hallazgo: las cámaras no son lineales por encima de ≈ 2700 DN. Siguiente: T-28 (cierre de la etapa) |
 | 13-12-2026 | 2 | **T-30 hecha:** el paquete lee los TIFF Mono16 de la cámara y los normaliza a 0–4095 (`io.load_camera_tiff`). Corregida D-064: la cámara satura en 4094 (P-14 resuelto, a confirmar en la T-26). Siguiente: T-26, con las series del usuario |
 | 13-12-2026 | 2 | **D-064:** analizado un TIFF Mono16 de la cámara. Es LZW, sin pérdidas, y big-endian, con los 12 bit en los bits altos. P-12 y P-13 resueltos; P-14 nuevo (nivel de saturación). Tarea de código T-30 planificada en `docs/plan_etapa2.md`, requisito previo de la T-26. Solo documentación |
 | 13-12-2026 | 0 (afecta a la 8) | **D-063:** formato de píxel Mono16 e imágenes TIFF de 16 bit sin pérdidas; el `.rdic.h5` las referenciará por ruta y SHA-256, sin duplicarlas. Pendientes P-12 (alineación de los bits en Mono16) y P-13 (compresión), que se comprobarán con un TIFF de la cámara. Solo documentación |

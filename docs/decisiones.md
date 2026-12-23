@@ -1,6 +1,6 @@
 # Registro de decisiones de richelieu_dic
 
-**Fecha:** 2026-12-13 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
+**Fecha:** 2026-12-23 · **Original:** `docs/decisiones.md` del repositorio (no hay copia en el Contexto del Proyecto).
 
 Este documento recoge **por qué** el proyecto es como es. El **qué** está en otros documentos:
 
@@ -92,6 +92,8 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-062 | Semilla por características en imágenes grandes (T-27; corrige D-046) | 2 | Vigente |
 | D-063 | Formato de píxel Mono16 e imágenes en TIFF | 0 | Vigente (P-12 y P-13 resueltos por D-064) |
 | D-064 | Lectura de los TIFF Mono16 de la cámara: bits altos, LZW y big-endian | 2 | Vigente (implementada en T-30; corregida: la cámara satura en 4094, P-14) |
+| D-065 | Ruido medido de las DMK 38UX541 (T-26, E-15) | 2 | Vigente |
+| D-066 | Umbral definitivo de R-S5: MIG/σ_ruido ≥ 3,9 (T-26, E-16) | 2 | Vigente (cierra lo provisional de D-052) |
 
 ---
 
@@ -759,7 +761,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-052 · MIG con diferencias centrales y umbral provisional de R-S5 (T-17, E-9)
 
-- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente; el **umbral es provisional** hasta medirlo con imágenes reales (T-26, A-3)
+- **Fecha:** 2026-12-11 · **Etapa:** 2 · **Estado:** vigente; el umbral, provisional aquí, se confirma con imágenes reales en **D-066**
 - **Contexto:** R-S5 pide medir el MIG y fijar un umbral en la etapa 2 (C-6). La definición es la de Pan, Lu y Xie, *Opt. Lasers Eng.* 48 (2010) 469–477, ec. 5 (en `datasets/j.optlaseng.2009.08.010.pdf`): `δ_f = Σ|∇f|/(W·H)`, con derivadas «calculadas con un operador habitual (p. ej., diferencias centrales o Prewitt)». El artículo no dice cuál usó en su tabla 1 ni cómo trata el borde. Su ec. 4 y 6 dan `σ_u ≈ √2·σ/(N·δ_f)`.
 - **Decisión:**
   - **Diferencias centrales** `(f[j+1] − f[j−1])/2`: el primer operador que nombra el artículo, exacto en una rampa y sin suavizado. Prewitt (÷6) también es exacto en una rampa, pero promedia tres filas y baja el MIG de motas finas.
@@ -1245,12 +1247,66 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   entrada decía que la imagen no tiene ninguna zona saturada, y no es así: los 215 píxeles a 4094 están en 90 grupos de
   hasta 17 píxeles contiguos, en brillos, y no hay ningún valor entre 4086 y 4093 ni a 4095. Eso es un recorte.
   - Un control de saturación (R-S4) debe buscar valores ≥ 4094. El paquete todavía no tiene ninguno.
-  - Es una sola imagen, con una configuración que el TIFF no guarda. Lo confirmará la serie A3 de la T-26 a 230 ms.
+  - Confirmado en la T-26 con las dos cámaras (D-065).
 - **Detalles fijados en la T-30:**
   - `io.load_camera_tiff` da también `ValueError` si algún valor no cabe en 12 bit tras desplazar, lo que solo puede
     pasar con `bit_shift` < 4.
   - `imagecodecs >= 2025.3.30`, la última versión con Python 3.10.
 - **Verificación:** T-30 de `plan_etapa2.md` (`test_io_camera.py`).
+
+## D-065 · Ruido medido de las DMK 38UX541 (T-26, E-15; resuelve P-9)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 2 · **Estado:** vigente
+- **Contexto:** el generador usa un ruido de cámara orientativo (D-014, A-4). El usuario ha hecho las series A y B con las
+  dos cámaras del par estéreo (127 imágenes por cámara, 22-12-2026).
+- **Valores medidos** (ganancia 0 dB, gamma 1, negro 240; ± es 2u; detalle en `validacion_etapa2.md` §13):
+
+| Magnitud | Cámara 1 | Cámara 2 | `Camera()` por defecto |
+| --- | --- | --- | --- |
+| Ganancia `K` (DN/e⁻) | 0,4178 ± 0,0014 | 0,4134 ± 0,0012 | 0,4095 |
+| Ruido de lectura (e⁻) | 2,13 ± 0,12 | 2,11 ± 0,01 | 2,5 |
+| Nivel de negro (DN) | 239,7 | 239,8 | 0 |
+| Saturación (DN) | 4094 | 4094 | 4095 |
+| Señal hasta la saturación, `(4094 − negro)/K` (e⁻) | 9224 | 9323 | 10 000 |
+| Codo de la no linealidad, 1 % (DN) | 2738 | 2726 | no lo modela |
+
+- **Decisión:**
+  1. **P-9 queda resuelto** con esos valores. No es una caracterización EMVA 1288 completa.
+  2. **`Camera()` no cambia.** Sus valores por defecto se parecen a los medidos y E-1 da casi lo mismo con unos y con
+     otros (0,0052 y 0,0051 px frente a 0,0051 px). Cambiarlos invalidaría la línea base de R-T3 y las cifras sintéticas.
+     Para simular estas cámaras: `Camera(full_well=4095/K, read_noise=…, black_level=240)`.
+  3. **P-14 confirmado:** 2,7 millones de píxeles saturados por cámara a 250 ms, todos a 4094.
+  4. **La no linealidad no se modela ni se corrige.** Por encima de ≈ 2700 DN la señal se queda corta: 1,6–1,7 % a
+     2875 DN, 5 % a 3375 y 9,6 % cerca de la saturación. Las dos cámaras se comportan igual.
+  5. La hoja de speckle impresa sustituye a la probeta pintada de D-037 (desviación aceptada por el usuario).
+- **Aviso (no linealidad):** con la exposición normal, el blanco pasa del codo en las zonas 2 y 3 (p99 de 3000 a 3190 DN
+  en B1), no en la 1 (≈ 2450). La ZNSSD solo compensa cambios lineales de intensidad, así que un cambio de luz entre estados podría añadir error.
+  - El único par por zona medido (B1 frente a B2, luz ÷ 4) no es concluyente: la σ_u sale entre un 2 % menor y un 35 %
+    mayor de lo que daría solo el ruido, y entre las dos imágenes pasaron unos dos minutos. El mayor aumento está en una
+    zona cuyo blanco no llega al codo, así que ahí la causa es otra.
+  - Punto abierto para la etapa 8: si conviene limitar el blanco a ≈ 2700 DN. Con el negro de la hoja a ≈ 530 DN, el
+    contraste sería del 53 %, dentro de R-S3.
+- **Alternativas descartadas:** poner los valores medidos por defecto (punto 2); corregir la respuesta con una tabla
+  (haría falta calibrarla, y con luz estable no hay un beneficio medido).
+- **Verificación:** `validacion/camara_real.py` y `src/tests/test_camara_real.py`. La varianza temporal de la serie A4,
+  que no interviene en el ajuste, coincide con la predicha al 0,2 %.
+
+## D-066 · Umbral definitivo de R-S5: MIG/σ_ruido ≥ 3,9 (T-26, E-16; cierra lo provisional de D-052)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 2 · **Estado:** vigente
+- **Regla, fijada antes de la campaña:** el umbral es el mayor entre 3,9 (D-052) y `k_P95/0,02`, redondeado hacia arriba a
+  una décima. `k_P95` se calcula con los pares reales de las series B2 a B4, donde domina el ruido de la cámara.
+- **Resultado:** 90 pares reales dan `k` de 0,072 de mediana y 0,068–0,076 de banda P5–P95 (sintéticas: 0,070 y
+  0,063–0,077). `k_P95/0,02` = 3,8, así que **el umbral queda en `MIG/σ_ruido ≥ 3,9`** y deja de ser provisional.
+- **Comprobación directa:** los 157 pares por encima del umbral tienen σ_u ≤ 0,0171 px (límite, 0,02). Los 35 que quedan
+  por debajo tienen σ_u de 0,018 px o más.
+- **Límites:**
+  - Vale para subset 25, orden 1 y cúbica, y junto con R-S1 a R-S3, como en D-052.
+  - Predice solo el ruido de la cámara. Con mucha luz queda un resto de ≈ 0,003 px (cámara 1) y 0,001 px (cámara 2) que no
+    viene de ella, compatible con vibraciones o aire caliente. Por eso en B1 y B5 `k` llega a 0,11.
+  - Las imágenes son estáticas: no ven el ruido fijo del sensor ni el sesgo con desplazamientos.
+- **Consecuencias:** C-6 queda cumplida sin la reserva de A-3.
+- **Verificación:** `validacion_etapa2.md` §14; `src/tests/test_camara_real.py`.
 
 ---
 
@@ -1266,9 +1322,9 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | ~~P-6~~ | Qué cuenta como API pública. **Resuelto por D-027** | Antes de la 0.2.0 | `api.md` §1 |
 | ~~P-7~~ | Guardar el patrón de speckle completo con la verdad de referencia. **Resuelto por D-034** (se implementa en T-13 y T-14) | Etapa 2 | `api.md` §3.4 |
 | P-8 | Proveedor del patrón de calibración y de la barra | Compra antes de fin de mes | D-012 |
-| P-9 | Valores reales de ruido de las DMK 38UX541 (caracterización tipo EMVA 1288) | Etapa 2: T-26, que se hace (D-037) | D-014 |
+| ~~P-9~~ | Valores reales de ruido de las DMK 38UX541. **Resuelto por D-065** (transferencia de fotones; no es una EMVA 1288 completa) | Etapa 2: T-26 (D-037) | D-014 |
 | ~~P-10~~ | Comportamiento de `append_frames` cuando `timestamps` no tiene la misma longitud que las imágenes. **Resuelto por D-024** | Antes de la etapa 8 | `api.md` §4.2 |
 | P-11 | Cómo cumplir R-C2 con la escala de la calibración (paso tecleado, referencias sin incertidumbre certificada) y confirmar D-020 | Etapa 3 | D-020, `api.md` §5 |
 | ~~P-12~~ | Alineación de los 12 bit dentro de Mono16 (bits altos o bajos) y cómo se normalizan al leer. **Resuelto por D-064** (bits altos; se desplazan 4 bits) | Antes de la T-26 y de la etapa 8 | D-063 |
 | ~~P-13~~ | Compresión de los TIFF de la cámara (se cree que LZW); comprobar con un fichero real. **Resuelto por D-064** (LZW, sin pérdidas) | Antes de la etapa 8 | D-063 |
-| ~~P-14~~ | Nivel de saturación de la DMK 38UX541 en Mono16, para R-S4. **Resuelto: 4094** (medido en una imagen, D-064); se confirma con la serie A3 de la T-26 | T-26 y etapa 8 | D-064 |
+| ~~P-14~~ | Nivel de saturación de la DMK 38UX541 en Mono16, para R-S4. **Resuelto: 4094** (D-064), confirmado con las dos cámaras en la T-26 (D-065) | T-26 y etapa 8 | D-064 |

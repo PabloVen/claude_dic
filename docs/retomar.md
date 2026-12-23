@@ -1,66 +1,37 @@
 # Cómo retomar la etapa 2 en una conversación nueva
 
-Estado al 13-12-2026, tras la T-30 (último commit en `origin/main`; CI en verde en el run #61, ver §3). Este
+Estado al 23-12-2026, tras la T-26 (último commit en `origin/main`; CI en verde en el run #63, ver §3). Este
 documento complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y
 los detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 
 ## 0. Cómo empezar en una conversación nueva
 
-Basta con escribir: «Lee docs/retomar.md y sigue con la T-26». Claude debe:
+Basta con escribir: «Lee docs/retomar.md y sigue con la T-28». Claude debe:
 1. leer este documento entero y, de `plan_etapa2.md`, la tarea, sus anexos y las decisiones que cite;
 2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
 3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
 
-Tareas hechas: T-01 a T-25, T-27, T-29 y T-30. Pendientes de la etapa 2: T-26 y T-28 (orden en `plan_etapa2.md` §7).
+Tareas hechas: T-01 a T-27, T-29 y T-30. Pendiente de la etapa 2: T-28 (orden en `plan_etapa2.md` §7).
 
 ## 1. Dónde está cada cosa
 
 | Qué | Dónde |
 | --- | --- |
 | Plan de la etapa, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
-| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §8 E-8, §9 códigos publicados, §10 E-12, §11 E-13, §12 E-9) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-062 y D-064. **Siguiente libre: D-065** |
+| Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §8 E-8, §9 códigos publicados, §10 E-12, §11 E-13, §12 E-9, §13 E-15, §14 E-16) |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-062 y D-064 a D-066. **Siguiente libre: D-067** |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
-| Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-8 y T-24, con semilla (las sintéticas) y commit |
-| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-7 (T-22 y T-24; las muestras 14 y 15, con subset 31, D-059), C-8 (T-21, T-23 y T-24) y C-9 (T-25) |
+| Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-8, T-24, E-15 y E-16, con semilla (las sintéticas) y commit |
+| Criterios de salida cumplidos | C-4 (T-19), C-5 (T-20), C-6 (T-17 y T-26), C-7 (T-22 y T-24; las muestras 14 y 15, con subset 31, D-059), C-8 (T-21, T-23 y T-24) y C-9 (T-25) |
 
-## 2. Siguiente tarea: T-26 (imágenes reales de la cámara)
+## 2. Siguiente tarea: T-28 (cierre de la etapa)
 
-- **T-26:** fija el umbral definitivo de R-S5 y el ruido real de la cámara (P-9). Necesita las series de abajo, que hace
-  el usuario: preguntar si están en `datasets/dmk38ux541/`. Se leen con `io.load_camera_tiff` (T-30).
-- **T-28 no depende de la T-26:** C-6 admite un umbral provisional (A-3). Si se cierra sin ella, hace falta una entrada
-  en `decisiones.md`, porque D-037 decía que se hace.
-- **T-28:** cierre de la etapa (documentación y versión 0.3.0), al final. Especificación en `plan_etapa2.md`.
-- **Puntos abiertos que deja la T-27:** tiempos en el PC de producción (`python validacion/tiempos.py`, sin cambios) y
-  coste de descartar semillas imposibles en imágenes de 4504 px (límites de D-062).
-
-**Series de la T-26** (acordadas con el usuario el 13-12-2026; las hace con IC Capture):
-
-- **Ajustes comunes:** Mono16 y TIFF; ganancia 0 dB; exposición y ganancia automáticas desactivadas; gamma 1; nitidez,
-  reducción de ruido y filtros desactivados; nivel de negro sin tocar; cámara encendida 30 min; montaje rígido; luz LED
-  en continua. Los TIFF no guardan estos ajustes: el usuario los anota en `ajustes.txt`.
-- **Carpeta y nombres:** `datasets/dmk38ux541/`, con serie, exposición y número (p. ej. `A3_100ms_01.tiff`).
-- **Grupo A, sin probeta** (64 imágenes; hoja blanca mate desenfocada, con 200 ms al ≈ 95 % del fondo de escala):
-
-| Serie | Qué | Imágenes |
-| --- | --- | --- |
-| A1 | Objetivo tapado, exposición mínima | 10 |
-| A2 | Objetivo tapado, 200 ms | 10 |
-| A3 | Hoja a 10, 20, 40, 60, 80, 100, 120, 140, 160, 180, 200 y 230 ms (la última satura: confirma P-14) | 2 de cada |
-| A4 | Hoja a 100 ms, una por segundo | 20 |
-
-- **Grupo B, con la hoja de speckle impresa** (65 imágenes; 35 mm, ≈ 1 m, una por segundo). La hoja sustituye a la
-  probeta pintada de D-037: es una desviación que hay que registrar. Está en `salida/t26/speckle_T26_A4.pdf`, con su
-  script `hoja_speckle.py` al lado (fuera de git; pasarlo a `validacion/` con tests en la T-26):
-
-| Serie | Diafragma | Exposición | Imágenes | MIG/ruido simulado |
-| --- | --- | --- | --- | --- |
-| B1 | f/8 | normal (blanco al 80–90 %) | 25 | 22–24 |
-| B2 | f/8 | normal ÷ 4 | 10 | 11–12 |
-| B3 | f/8 | normal ÷ 16 | 10 | 5,6–6,0 |
-| B4 | f/8 | normal ÷ 36 | 10 | 3,7–4,0 |
-| B5 | f/5,6 | reajustada al 80–90 % | 10 | sin simular |
+- **T-28:** cierre de la etapa (documentación y versión 0.3.0). Especificación en `plan_etapa2.md`. Es la única pendiente.
+- **Puntos abiertos** (no impiden el cierre):
+  - tiempos en el PC de producción (`python validacion/tiempos.py`, sin cambios; T-27);
+  - coste de descartar semillas imposibles en imágenes de 4504 px (límites de D-062);
+  - no linealidad de las cámaras por encima de ≈ 2700 DN y su efecto con cambios de luz (D-065; etapa 8).
 
 ## 3. Estado del código relevante
 
@@ -87,6 +58,9 @@ Tareas hechas: T-01 a T-25, T-27, T-29 y T-30. Pendientes de la etapa 2: T-26 y 
     los scripts de MATLAB de los autores y mapas; `datos.Conjunto.roi_columnas` (ROI fija de la Sample16);
   - `tiempos.py` (E-12, T-27): `imagen` genera imágenes grandes por teselas sin los 7,7 GiB del generador
     (≈ 80 s por imagen de 4504 px con 4 procesos); `pico_memoria` y `equipo`;
+  - `camara_real.py` (E-15 y E-16, T-26): series reales de `datasets/dmk38ux541/` (254 imágenes, huellas en
+    `inventario_dmk38ux541.json`), zonas de la hoja por cámara y `camara_medida`; ≈ 7 min con 8 procesos;
+  - `hoja_speckle.py`: PDF A4 de speckle para imprimir;
   - `movimiento_rigido.observables` (POI cuyo subset deformado queda dentro del margen; `holgura` opcional, D-055);
   - importación entre scripts: `try: from validacion import x` / `except ImportError: import x`.
 - `src/richelieu_dic/synthetic/`: `Quadratic` (coeficientes de DE-3 alrededor de `center`) y
@@ -107,7 +81,8 @@ Tareas hechas: T-01 a T-25, T-27, T-29 y T-30. Pendientes de la etapa 2: T-26 y 
     de la ROI, 7 divergido.
 - **Tiempo:** 0,2–0,4 ms por POI en un hilo (i7-11800H).
 - **Comprobado:**
-  - 828 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 540 s, 160 de ellos el de 4504 px; en segundo plano);
+  - 845 tests pytest con `RDIC_REQUIRE_CORE=1`, 0 omitidos (≈ 540 s seguidos; ≈ 280 s repartidos en cuatro procesos por
+    ficheros, con `test_tiempos.py` solo en uno y `-p no:cacheprovider`; en segundo plano);
   - `ctest` 4/4, 0 avisos con MSVC `/W4` y g++ 8.3;
   - `ruff` sin avisos.
   - CI vista en el navegador integrado: runs #14 a #47 en verde (OpenCV se instala en Linux y Windows); el #47
@@ -174,7 +149,7 @@ Tareas hechas: T-01 a T-25, T-27, T-29 y T-30. Pendientes de la etapa 2: T-26 y 
 - **Edición de ficheros:** con la herramienta Edit o con scripts de Python en UTF-8, nunca con `Set-Content` de
   PowerShell (cambia la codificación).
 - **Commits:** mensaje con heredoc (`git commit -F -`), terminado en
-  `Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>`.
+  la línea `Co-Authored-By` que indique la sesión (cambia con el modelo).
 - **Sin `gh`:** el resultado de la CI se mira en el navegador integrado (el usuario tiene la sesión de GitHub
   abierta): `https://github.com/PabloVen/claude_dic/actions`; los tiempos por job, en `…/runs/<id>/usage`.
 - **Comprobar la CI en el navegador integrado:**

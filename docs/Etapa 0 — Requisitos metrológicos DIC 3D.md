@@ -89,7 +89,7 @@ A 0,0755 mm/px, las motas deben medir entre 0,23 y 0,38 mm (3 a 5 px). Si son m�
 | R-S2 | Cobertura de negro | 40–60 % |
 | R-S3 | Contraste: rango de grises usado | ≥ 50 % del rango de 12 bit, sin saturación |
 | R-S4 | Píxeles saturados en la ROI | 0 % |
-| R-S5 | Gradiente medio de intensidad (MIG) | Se mide y se reporta; umbral fijado en la etapa 2 con imágenes reales |
+| R-S5 | Gradiente medio de intensidad (MIG) | Se mide y se reporta; `MIG/σ_ruido ≥ 3,9` con subset de 25 px (D-066, confirmado con imágenes reales) |
 | R-S6 | Iluminación | LED con alimentación continua estabilizada y difusor; uniforme, sin reflejos especulares en ninguna cámara |
 | R-S7 | Estabilidad de la iluminación | Variación de intensidad media < 1 % durante el ensayo |
 | R-S8 | Tiempo de exposición | Desenfoque por movimiento < 0,01 px durante la exposición |

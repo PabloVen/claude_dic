@@ -14,7 +14,7 @@ La geometría 3D hereda las convenciones de la calibración. Si allí cambian, a
 | Coordenadas de imagen, desplazamientos de correlación, tamaños de subset | píxeles | Fijada |
 | Ángulos | radianes en el núcleo; grados solo en la GUI | Heredada. También en el generador sintético (`rotation`, `angle`) desde D-026 |
 | Deformación | Adimensional en el código (0,005 = 5000 µε); µε en requisitos e informes | Fijada |
-| Intensidad | Niveles digitales `uint16`. Adquisición en Mono16 (12 bit útiles) y ficheros TIFF de 16 bit sin pérdidas (D-063). Las sintéticas y el formato `.rdic.h5` usan 0–4095. La irradiancia ideal es fracción del pozo lleno, 0–1 | Fijada. En Mono16 los 12 bit van en los bits altos (0–65 520, en saltos de 16); al leer se pasa a `<u2` y se desplazan 4 bits (`io.load_camera_tiff`, D-064). La cámara satura en 4094, no en 4095 (P-14) |
+| Intensidad | Niveles digitales `uint16`. Adquisición en Mono16 (12 bit útiles) y ficheros TIFF de 16 bit sin pérdidas (D-063). Las sintéticas y el formato `.rdic.h5` usan 0–4095. La irradiancia ideal es fracción del pozo lleno, 0–1 | Fijada. En Mono16 los 12 bit van en los bits altos (0–65 520, en saltos de 16); al leer se pasa a `<u2` y se desplazan 4 bits (`io.load_camera_tiff`, D-064). La cámara satura en 4094, no en 4095; su nivel de negro es 240 (ajuste de IC Capture) y deja de ser lineal por encima de ≈ 2700 DN (D-065) |
 | Distorsión, `E`, `F`, `R` | sin unidades | Heredada |
 
 Tipos: arrays del núcleo en `float64`; imágenes en `uint16` sin pérdidas, nunca 8 bit (R-D1). Las de la cámara, en TIFF Mono16, una por fichero (D-063); esos TIFF usan LZW, sin pérdidas, y son big-endian (D-064).
