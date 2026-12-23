@@ -153,6 +153,8 @@ Un cambio en el enfoque o en el diafragma invalida la calibración. Las ópticas
 
 ### Especificación de compra del patrón
 
+Nota (2026-12-23, D-068 y D-069): en la etapa 3 se usa una placa impresa con este mismo diseño, sin certificar, con su geometría estimada en el ajuste. Los desplazamientos de un centro de mecanizado sustituyen a la barra de escala. Los requisitos R-C1 a R-C8 no cambian. Esta especificación sigue vigente para la compra (P-8).
+
 Una placa de unos 300 × 250 mm con una rejilla de círculos de 3 mm a paso de 12 mm, cuyas posiciones vengan medidas y certificadas. El patrón debe llenar la mayor parte del campo para que el modelo de distorsión quede bien determinado.
 
 | Característica | Especificación |
@@ -184,7 +186,7 @@ Una rejilla regular de círculos iguales tiene simetría de giro de 180°, así 
 - **X**: 3 pasos a la derecha de O; fija el sentido del eje X.
 - **Y**: 2 pasos por encima de O; fija el sentido del eje Y.
 
-Como los dos brazos tienen distinta longitud, ninguna rotación ni reflexión deja la disposición igual. Las marcas ocupan posiciones de la rejilla y su centro también se usa como punto de calibración. En el plano aparecen resaltadas en naranja; en la placa son círculos negros como el resto.
+Como los dos brazos tienen distinta longitud, ninguna rotación ni reflexión deja la disposición igual. Las marcas ocupan posiciones de la rejilla, pero solo sirven para orientar: su centro **no** se usa como punto de calibración, porque su excentricidad es mayor (≈ 0,050 px a 30°, frente a ≈ 0,012 px con Ø 3 mm; D-069, que corrige la versión anterior de este documento). En el plano aparecen resaltadas en naranja; en la placa son círculos negros como el resto.
 
 | Capa del SVG | Contenido | Uso |
 | --- | --- | --- |

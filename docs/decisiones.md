@@ -39,15 +39,15 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-009 | Ensayos cuasiestáticos de aluminio y CFRP; R-E4 ≥ 20 % | 0 | Vigente |
 | D-010 | Iluminación LED en continua; sin halógenos | 0 | Vigente |
 | D-011 | Cálculo offline con objetivos de tiempo orientativos | 0 | Vigente |
-| D-012 | Patrón de calibración de círculos de 300 × 250 mm con marcas O/X/Y | 0 | Vigente (compra pendiente) |
+| D-012 | Patrón de calibración de círculos de 300 × 250 mm con marcas O/X/Y | 0 | Vigente (compra pendiente), modificada por D-068 y D-069 |
 | D-013 | Nombre `richelieu_dic` y estructura del repositorio | 1 | Vigente (la ubicación de los tests la sustituye D-019) |
 | D-014 | Generador sintético con speckle analítico, sin interpolación | 1 | Vigente |
 | D-015 | Reproducibilidad: compilación y semillas | 1 | Vigente |
 | D-016 | Centro del píxel `(fila r, columna c)` en `(x = c, y = r)` | 1 | Vigente (falta verificar con la calibración) |
-| D-017 | richelieu_calibration como dependencia externa | 1 | Vigente (copias actualizadas por D-020) |
+| D-017 | richelieu_calibration como dependencia externa | 1 | Vigente (copias actualizadas por D-020; ampliada por D-067) |
 | D-018 | Unidades: mm, px y µε; radianes en el núcleo | 1 | Vigente (excepción cerrada por D-026) |
 | D-019 | Tests Python en `src/tests/` | 1 | Vigente |
-| D-020 | Calibración 2.4.1: contrato de entrada y conflicto con R-C2 | 3 | Propuesta |
+| D-020 | Calibración 2.4.1: contrato de entrada y conflicto con R-C2 | 3 | Vigente, modificada por D-071 (el conflicto lo trata D-068) |
 | D-021 | Visual Studio 2026 (MSVC 14.52) como compilador de referencia en Windows | 1 | Vigente |
 | D-022 | Instalación editable: repetir `pip install -e` tras cambiar C++; CMake ≥ 4.2 en `pyproject.toml` | 1 | Vigente |
 | D-023 | ZNSSD y ZNCC aceptan entradas de forma distinta con igual número de elementos | 1 | Vigente |
@@ -94,6 +94,13 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-064 | Lectura de los TIFF Mono16 de la cámara: bits altos, LZW y big-endian | 2 | Vigente (implementada en T-30; corregida: la cámara satura en 4094, P-14) |
 | D-065 | Ruido medido de las DMK 38UX541 (T-26, E-15) | 2 | Vigente |
 | D-066 | Umbral definitivo de R-S5: MIG/σ_ruido ≥ 3,9 (T-26, E-16) | 2 | Vigente (cierra lo provisional de D-052) |
+| D-067 | Reparto de la etapa 3 entre richelieu_calibration y richelieu_dic | 3 | Vigente (amplía D-017) |
+| D-068 | La escala la fija la máquina, con un factor sobre `T` y su incertidumbre | 3 | Vigente (modifica D-012; depende de la T-02) |
+| D-069 | Placa impresa, papel de los círculos de Ø 6 mm y marco del patrón | 3 | Vigente (modifica D-012; resuelve P-2) |
+| D-070 | Corrección de extrínsecos con speckle: con información previa y desactivada por defecto | 3 | Vigente |
+| D-071 | Contrato del `.npz` de calibración: formato 2 con covarianza | 3 | Vigente (confirma y modifica D-020; sin implementar) |
+| D-072 | Montaje de la calibración | 3 | Vigente |
+| D-073 | Lenguaje, dependencias y versiones de la etapa 3 | 3 | Vigente |
 
 ---
 
@@ -224,7 +231,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-012 · Patrón de calibración de círculos de 300 × 250 mm con marcas O/X/Y
 
-- **Fecha:** 2026-11-15 · **Etapa:** 0 · **Estado:** vigente; compra pendiente (prevista antes de fin de noviembre de 2026)
+- **Fecha:** 2026-11-15 · **Etapa:** 0 · **Estado:** vigente; compra pendiente (prevista antes de fin de noviembre de 2026). En la etapa 3 se usa la placa impresa (D-069) y la máquina en lugar de la barra (D-068)
 - **Decisión:**
   - Placa de ≈ 300 × 250 mm con 21 × 17 círculos de Ø 3 mm a paso de 12 mm. El área útil, 240 × 192 mm, es ≈ 70 % del campo.
   - Exactitud de posición ±10 µm y planitud ≤ 50 µm.
@@ -242,7 +249,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Proveedores valorados:** Graticules Optics, Applied Image, Correlated Solutions, ZEISS y fabricación propia más medición en un laboratorio ENAC.
 - **Pendiente:**
   - Comprobar que el detector de círculos distingue Ø 6 mm de Ø 3 mm.
-  - Fijar la traducción entre el marco del patrón (Y hacia arriba) y el marco de cámara (Y hacia abajo); ver `docs/convenciones.md` §2.4.
+  - ~~Fijar la traducción entre el marco del patrón (Y hacia arriba) y el marco de cámara (Y hacia abajo).~~ Resuelto por D-069.
 
 ## D-013 · Nombre `richelieu_dic` y estructura del repositorio
 
@@ -322,14 +329,14 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 
 ## D-020 · Calibración 2.4.1: contrato de entrada y conflicto con R-C2
 
-- **Fecha:** 2026-12-07 · **Etapa:** 3 · **Estado:** propuesta (actualiza lo que D-017 dice de la versión de las copias; D-017 sigue vigente)
+- **Fecha:** 2026-12-07 · **Etapa:** 3 · **Estado:** vigente desde el 2026-12-23, modificada por D-071 (se admite también el formato 2). Era una propuesta; actualiza lo que D-017 dice de la versión de las copias, y D-017 sigue vigente
 - **Contexto:** el usuario actualizó el 2026-12-07 las copias del Contexto: `richelieu calibration api.md`, `richelieu calibration convenciones.md` y `richelieu calibration decisiones.md` (calibración 2.4.1, con la 2.5.0 en desarrollo). Respecto a la 2.3.0, el `.npz` gana `format_version` (= 1), `image_set_sha256` y `richelieu_version`; las claves de la 2.3.0 no cambian. El proyecto `.rcproj` (JSON, esquema 1) es API pública de la calibración.
-- **Decisión (propuesta):**
-  - richelieu_dic consume el `.npz`, no el `.rcproj`. Rechaza un fichero sin `format_version` o con una versión distinta de 1, y guarda `richelieu_version`, `format_version` e `image_set_sha256` junto a la calibración leída (`docs/api.md` §5).
+- **Decisión:**
+  - richelieu_dic consume el `.npz`, no el `.rcproj`. Rechaza un fichero sin `format_version` o con una versión distinta de 1 (desde D-071, distinta de 1 y de 2), y guarda `richelieu_version`, `format_version` e `image_set_sha256` junto a la calibración leída (`docs/api.md` §5).
   - Las copias del Contexto no llevan prefijo `claude/` y llevan la fecha de la copia. Si hay duda, la referencia es `docs/` del proyecto Fotogrametría Calibración.
-- **Conflicto con los requisitos (hay que decidirlo):**
+- **Conflicto con los requisitos (se trata en D-068, la escala, y en D-071, la covarianza):**
   - **R-C2 (error de longitud ≤ 0,01 % = 100 ppm):** en la calibración la escala depende del paso tecleado; con un tablero anisótropo (f12) la ambigüedad es de ≈ 53 ppm si el paso tecleado es el de X y ≈ 150 ppm si es el de Y, sin contar la incertidumbre del propio paso.
-  - **Referencias:** la cruz PONTOS tiene certificado de 2012 sin incertidumbre; el patrón de círculos de la calibración está impreso y verificado con calibre, no certificado. La especificación de compra de DIC exige ±10 µm y barra certificada (D-012), y esa placa sigue pendiente de compra. Mientras tanto, una comparación mide el acuerdo, no la conformidad.
+  - **Referencias:** la cruz PONTOS tiene certificado de 2012 sin incertidumbre (corregido el 2026-12-23: declara 0,01 mm sin factor k; D-068); el patrón de círculos de la calibración está impreso y verificado con calibre, no certificado. La especificación de compra de DIC exige ±10 µm y barra certificada (D-012), y esa placa sigue pendiente de compra. Mientras tanto, una comparación mide el acuerdo, no la conformidad.
   - **R-C6:** la covarianza está decidida (D7 de la calibración) y no implementada; las `std_*` son formales y optimistas.
   - **Sistema de cámaras:** las DMK 38UX541 (las de DIC) no tienen dataset en la calibración, y los parámetros en píxeles se fijaron con las DFK 33GX264e.
 - **Consecuencias:** sin escala verificable y sin covarianza no se puede cerrar la etapa 3 ni propagar incertidumbre en la etapa 4 con garantías. No cambia ningún código de la 0.1.0.
@@ -1308,6 +1315,145 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Consecuencias:** C-6 queda cumplida sin la reserva de A-3.
 - **Verificación:** `validacion_etapa2.md` §14; `src/tests/test_camara_real.py`.
 
+## D-067 · Reparto de la etapa 3 entre richelieu_calibration y richelieu_dic (T-01; amplía D-017)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente (DE-1 de `plan_etapa3.md`)
+- **Decisión:**
+  - **En richelieu_calibration:** detector de círculos, ajuste de haces, corrección de la excentricidad, covarianza, selección
+    del modelo de distorsión, exportación e informe de calibración.
+  - **En richelieu_dic:** lectura y validación del `.npz`, sintéticas estéreo con verdad, aceptación de cada versión
+    entregada, escala (D-068) y corrección de extrínsecos con speckle (D-070).
+  - Aquel repositorio no se edita desde aquí (D-017). Lo que se le pide está en `docs/requisitos_calibracion.md`. Un fallo de
+    aceptación se devuelve con el conjunto de datos que lo reproduce.
+  - Su trabajo empieza ya, sin esperar a su dataset f12b (decidido por el usuario).
+- **Justificación:** una sola implementación de la calibración, y quien la acepta no es quien la escribe.
+- **Alternativa descartada:** calibrar dentro de richelieu_dic. Duplicaría el ajuste de haces, que ya existe y está probado.
+- **Consecuencias:** el camino crítico de la etapa está en otro repositorio (aviso A-8).
+
+## D-068 · La escala la fija la máquina, con un factor sobre `T` y su incertidumbre (T-01; modifica D-012 y acota P-11)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente; depende de la T-02 (incertidumbre de la máquina, sin conocer)
+- **Contexto:** R-C2 pide ≤ 0,01 % (25 µm en 250 mm). La placa impresa solo está verificada con calibre (40–80 ppm) y no hay
+  barra certificada. El usuario dispone de un centro de mecanizado con certificado y de LVDT calibrados.
+- **Decisión:**
+  - La escala la fija un subconjunto de los desplazamientos de la máquina. La verifican otros, de otros ejes y profundidades,
+    que no comparten posiciones con los primeros. El reparto se escribe antes de medir.
+  - Se aplica en richelieu_dic como un factor `λ` sobre la traslación, con incertidumbre típica relativa `u_λ`:
+
+    ```
+    T' = λ·T
+    Cov'(T, T) = λ²·Cov(T, T) + u_λ²·T'·T'ᵀ        Cov'(T, resto) = λ·Cov(T, resto)
+    ```
+
+    `R` y los intrínsecos no cambian. `u_λ` sustituye a `scale_u_rel` del `.npz` (D-071); no se suman.
+  - Se guardan `λ`, `u_λ` y su origen. La calibración original se conserva sin modificar.
+  - El LVDT comprueba los desplazamientos cortos. La cruz PONTOS mide solo el acuerdo: su certificado le da 0,01 mm, sin
+    factor k, y su última calibración es de junio de 2006 (aviso A-6).
+- **Modifica D-012:** en esta etapa los desplazamientos de la máquina sustituyen a la barra de ≈ 250 mm.
+- **Choque con los requisitos:** R-C2 solo se puede demostrar si la máquina da U ≤ 8 µm (k = 2) en 250 mm. Si no llega, se
+  miden los ejes con una referencia trazable o se lleva la placa a un laboratorio (A-2). **R-C2 no se relaja.**
+- **Consecuencias:** el error común de la máquina afecta igual a la escala y a su verificación, así que entra entero en U.
+  P-11 queda decidido en el método y se cierra con la T-18.
+- **Verificación:** documental. La fórmula se prueba en la T-05 y la escala, en la T-18 (E-22).
+
+## D-069 · Placa impresa, papel de los círculos de Ø 6 mm y marco del patrón (T-01; modifica D-012 y resuelve P-2)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente
+- **Placa:** se usa la impresa sobre CFRP, con su geometría estimada en el ajuste. No cumple la especificación de compra de
+  D-012 (sin certificar); lo compensan esa estimación y la escala de la máquina (D-068). La placa certificada (P-8) queda
+  como salida si la máquina no alcanza.
+- **Círculos de Ø 6 mm:** solo orientan; **no entran en el ajuste**. A 30° y 1 m, la excentricidad es de ≈ 0,050 px, frente a
+  ≈ 0,012 px con Ø 3 mm (A-4). Corrige la Etapa 0, que los usaba también como puntos de calibración. Quedan 354 puntos.
+- **Marco del patrón (P-2):**
+  - Origen en el centro del primer círculo, arriba a la izquierda con la placa vista de frente y las marcas en su posición.
+  - X hacia la derecha, en el sentido de O a la marca X. Y hacia abajo, **contrario** al sentido de O a la marca Y. Z hacia
+    dentro de la placa, alejándose de quien la mira.
+  - Es dextrógiro. Con la placa de frente, sus ejes son paralelos a los de la cámara y la pose es `X1 = Rb·Xb + t`, con
+    `det Rb = +1`. Una vista que solo encaja con determinante −1 es una placa mal numerada: error, nunca una pose.
+  - Índice = fila · 21 + columna, desde 0. Coordenadas nominales `(12·columna, 12·fila, 0)` mm.
+  - Las coordenadas del plano, con origen en la esquina de la placa, pasan a este marco restando (30, 29) mm.
+
+  | Círculo | Columna, fila (desde 0) | Índice | Coordenadas (mm) |
+  | --- | --- | --- | --- |
+  | Primero | (0, 0) | 0 | (0, 0, 0) |
+  | Marca Y | (10, 6) | 136 | (120, 72, 0) |
+  | Marca O | (10, 8) | 178 | (120, 96, 0) |
+  | Marca X | (13, 8) | 181 | (156, 96, 0) |
+  | Último | (20, 16) | 356 | (240, 192, 0) |
+
+- **Justificación:** es el criterio del marco del tablero de richelieu_calibration, así que el ajuste y las poses no cambian
+  de convención, y no hay reflexión.
+- **Alternativa descartada:** Y hacia la marca Y. Con Z hacia la cámara también es dextrógiro, pero obligaría a mantener dos
+  convenciones, una por patrón.
+- **Verificación:** las 357 coordenadas y las tres marcas, comparadas con el SVG de producción. Falta el test en código (T-06).
+
+## D-070 · Corrección de extrínsecos con speckle: con información previa y desactivada por defecto (T-01)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente
+- **Decisión:**
+  - Se ajustan 5 grados de libertad (3 de giro y 2 de dirección de la base). `‖T‖` queda fija: el speckle no informa de la
+    escala absoluta.
+  - La información previa es la covarianza de la calibración más la deriva admitida.
+  - Desactivada por defecto. Si se aplica, quedan en el resultado la corrección, su covarianza y el residuo epipolar antes y
+    después.
+  - Si los datos no bastan, devuelve los extrínsecos originales y lo dice.
+- **Justificación:** sin información previa puede estropear la escala. Con 2025 puntos a 0,02 px, añade ≈ 14 ppm a campo
+  lleno, pero ≈ 105 ppm en una probeta de 40 × 240 mm, más que R-C2 (A-5; cálculo formal, sin imágenes).
+- **Consecuencias:** sin covarianza en el `.npz` no hay información previa, y la corrección no se ofrece.
+- **Verificación:** pendiente (T-15 y T-19; C-8).
+
+## D-071 · Contrato del `.npz` de calibración: formato 2 con covarianza (T-01; confirma y modifica D-020)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente; **sin implementar** (allí, T-12; aquí, T-05)
+- **Decisión:**
+  - richelieu_dic lee el `.npz`, no el `.rcproj` (D-020), y admite `format_version` 1 y 2. Otra versión, o ninguna, se
+    rechaza.
+  - **Formato 2:** las claves del 1 siguen igual y se añaden las de `api.md` §5.2. Si falta una obligatoria, error.
+  - **Formato 1** (richelieu_calibration 2.4.x): se lee con aviso. Sin covarianza, no se propaga incertidumbre. Las `std_*`
+    no se usan para suplirla, porque no tienen las correlaciones.
+  - La covarianza es de 24 × 24, con el orden de parámetros del ajuste actual (D7 de la calibración), a 1σ, multiplicada por
+    `sigma0²` y con `T` ya escalada.
+  - **La covarianza no incluye la incertidumbre de la escala**, que va aparte en `scale_u_rel`. Si la incluyera, al aplicar
+    `λ` (D-068) se contaría dos veces.
+  - Un coeficiente que el modelo no usa se exporta con valor 0, con `camera_params_free` en `False` y con su fila y su
+    columna de la covarianza a cero.
+  - Se añaden a lo previsto en DE-7 el tipo de patrón, los puntos usados, el modelo de distorsión y si se corrigió la
+    excentricidad. Sin ellos no se puede comprobar aquí D-069.
+  - El modelo de cámara y el de óptica se guardan **sin números de serie** (el repositorio es público, D-061).
+- **Escalar `T` en la covarianza basta.** El ajuste fija la escala al llevar el patrón estimado al tamaño del nominal con una
+  semejanza de factor `s`, que también depende de los datos. Comprobado con el ajuste actual (commit `4dbd5be`; tablero
+  sintético de 9 × 7, 16 vistas, base de 440 mm, detección de 0,02 px): σ de la base de 7,95 µm con el bloque multiplicado
+  por `s²` (y los cruzados por `s`), 7,82 µm si se propaga también `s`, y 8,15 µm de dispersión en 185 repeticiones (±5 %).
+  El código no se ha conservado; con la placa de círculos lo comprueba la T-13.
+- **Justificación de subir la versión:** con el 2, la ausencia de una clave es un error de quien escribe; con el 1, es un
+  fichero antiguo. Sin el cambio no se distinguirían.
+- **Consecuencias:** D-020 pasa a vigente, salvo «rechaza una versión distinta de 1». Queda resuelta la parte de P-5 sobre la
+  covarianza. El lector de richelieu_estimation no mira la versión, así que las claves nuevas no lo afectan (leído en su
+  código, no ejecutado).
+- **Verificación:** documental. El orden de los 24 parámetros, comparado con el código de la calibración.
+
+## D-072 · Montaje de la calibración (T-01; aplica D-007, D-008 y D-065)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente
+- **Decisión:** base de ≈ 440 mm (25°), 1 m, ópticas de 35 mm, f/8, Mono16, ganancia de 0 dB, gamma 1 y el **blanco de la
+  placa a ≤ 2700 DN** (en la escala de 0–4095). El mismo montaje para calibrar, para la escala y para el speckle.
+- **Justificación:** por encima de ≈ 2700 DN las cámaras no son lineales (D-065), y eso desplaza los bordes de los círculos.
+  Con f/8 se tiene la mayor profundidad de campo que admite D-008.
+- **Aviso:** a f/8, la placa inclinada ±30° (R-C5) sale de la zona nítida (A-3). El efecto se mide en la T-08; si hay que
+  bajar la inclinación, será con otra entrada.
+- **Consecuencias:** las series de speckle del 22-12-2026, con base de 36,5 cm, valen para la viabilidad (T-14), no para
+  cerrar C-8.
+
+## D-073 · Lenguaje, dependencias y versiones de la etapa 3 (T-01)
+
+- **Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** vigente
+- **Decisión:**
+  - Solo NumPy y SciPy, sin dependencias nuevas. OpenCV, que ya es dependencia (D-033), sirve de contraste en los tests.
+  - La triangulación en C++ es de la etapa 4; la de NumPy (T-04) será su referencia (D-002).
+  - Al cerrar la etapa, versión 0.4.0 y formato `.rdic.h5` 0.3. El 0.3 guarda la calibración en `/calibration`; los ficheros
+    0.1 y 0.2 se siguen abriendo.
+- **Consecuencias:** hasta el cierre la versión sigue siendo 0.3.0 (como en D-036).
+
 ---
 
 ## Pendientes de decisión
@@ -1315,16 +1461,16 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | # | Cuestión | Necesaria para | Documento |
 | --- | --- | --- | --- |
 | ~~P-1~~ | Grados o radianes en el generador sintético. **Resuelto por D-026** | Antes de ampliar la API de `synthetic` | `convenciones.md` §1 |
-| P-2 | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión | Etapa 3 | `convenciones.md` §2.4 |
+| ~~P-2~~ | Traducción entre el marco del patrón de círculos y el marco de pose, sin reflexión. **Resuelto por D-069** (test en la T-06) | Etapa 3 | `convenciones.md` §2.4 |
 | P-3 | Ejes, origen y eje de carga del marco de la probeta | Etapa 5 | `convenciones.md` §2.5 |
 | ~~P-4~~ | Funciones de forma y orden de sus parámetros. **Resuelto por D-032** | Etapa 2 | `convenciones.md` §6 |
-| P-5 | Esquema definitivo de `.rdic.h5`, con las imágenes TIFF externas referenciadas por ruta y SHA-256 (D-063), y cómo se intercambia la covarianza de la calibración (el `.npz` ya está versionado) | Etapas 3 y 4 | `api.md` §5 |
+| P-5 | Esquema definitivo de `.rdic.h5`, con las imágenes TIFF externas referenciadas por ruta y SHA-256 (D-063). El intercambio de la covarianza de la calibración está **resuelto por D-071** | Etapas 3 y 4 | `api.md` §5 |
 | ~~P-6~~ | Qué cuenta como API pública. **Resuelto por D-027** | Antes de la 0.2.0 | `api.md` §1 |
 | ~~P-7~~ | Guardar el patrón de speckle completo con la verdad de referencia. **Resuelto por D-034** (se implementa en T-13 y T-14) | Etapa 2 | `api.md` §3.4 |
-| P-8 | Proveedor del patrón de calibración y de la barra | Compra antes de fin de mes | D-012 |
+| P-8 | Proveedor del patrón de calibración y de la barra. En la etapa 3 no hace falta, salvo que la máquina no alcance (D-068, D-069) | Compra sin fecha | D-012 |
 | ~~P-9~~ | Valores reales de ruido de las DMK 38UX541. **Resuelto por D-065** (transferencia de fotones; no es una EMVA 1288 completa) | Etapa 2: T-26 (D-037) | D-014 |
 | ~~P-10~~ | Comportamiento de `append_frames` cuando `timestamps` no tiene la misma longitud que las imágenes. **Resuelto por D-024** | Antes de la etapa 8 | `api.md` §4.2 |
-| P-11 | Cómo cumplir R-C2 con la escala de la calibración (paso tecleado, referencias sin incertidumbre certificada) y confirmar D-020 | Etapa 3 | D-020, `api.md` §5 |
+| P-11 | Cumplir R-C2. El método está decidido (D-068) y D-020, confirmada (D-071). **Abierto** hasta conocer la incertidumbre de la máquina (T-02) y verificar la escala (T-18) | Etapa 3 | D-020, `api.md` §5 |
 | ~~P-12~~ | Alineación de los 12 bit dentro de Mono16 (bits altos o bajos) y cómo se normalizan al leer. **Resuelto por D-064** (bits altos; se desplazan 4 bits) | Antes de la T-26 y de la etapa 8 | D-063 |
 | ~~P-13~~ | Compresión de los TIFF de la cámara (se cree que LZW); comprobar con un fichero real. **Resuelto por D-064** (LZW, sin pérdidas) | Antes de la etapa 8 | D-063 |
 | ~~P-14~~ | Nivel de saturación de la DMK 38UX541 en Mono16, para R-S4. **Resuelto: 4094** (D-064), confirmado con las dos cámaras en la T-26 (D-065) | T-26 y etapa 8 | D-064 |

@@ -38,11 +38,13 @@ X2 = R · X1 + T
 
 `R` es `(3, 3)` y `T` es `(3, 1)` en mm. Con cámaras casi paralelas se espera `T_x < 0`; `T_x > 0` indica cámaras o ficheros cruzados. En la configuración de referencia la base es ≈ 440 mm (ángulo estéreo de 25°). richelieu_dic 0.1.0 no usa todavía este marco: solo trabaja en imagen.
 
-### 2.4 Patrón de calibración de círculos (fijada por la especificación de compra; abierta en la calibración)
-- 21 × 17 círculos de Ø 3 mm, paso 12,00 mm, placa de ≈ 300 × 250 mm. Origen de las coordenadas certificadas en la esquina superior izquierda de la placa; el primer círculo está en (30, 29) mm.
-- Marcas de Ø 6 mm: **O** en la columna 11, fila 9; **X** a 3 pasos a la derecha de O; **Y** a 2 pasos por encima de O.
-- La calibración describe el mismo diseño (D27 de su registro): rejilla de 21 × 17 círculos de Ø 3 mm, paso 12 mm, primer centro en (30, 29) mm y tres círculos de Ø 6 mm en L, en (columna, fila) = (10, 6), (10, 8) y (13, 8) contando desde 0 (equivalen a Y, O y X de arriba). Su placa real está impresa a tamaño real, verificada con calibre y pegada sobre CFRP, **no certificada**; no es la placa de ±10 µm de la especificación de compra. Allí el marco del patrón y la numeración de los círculos siguen sin definir.
-- **Abierta:** en el plano del patrón Y apunta «hacia arriba» y en el marco de cámara hacia abajo. Hay que fijar la traducción al marco de pose (`X1 = Rb·Xb + t`) y comprobar que no introduce una reflexión. El marco del tablero de ajedrez de la calibración no sirve tal cual.
+### 2.4 Patrón de calibración de círculos (fijada por D-069; sin código todavía)
+- 21 × 17 círculos de Ø 3 mm, paso 12,00 mm, placa de ≈ 300 × 250 mm. En el plano y en el SVG las coordenadas tienen el origen en la esquina superior izquierda de la placa, y el primer círculo está en (30, 29) mm.
+- Marcas de Ø 6 mm: **O** en la columna 11, fila 9; **X** a 3 pasos a la derecha de O; **Y** a 2 pasos por encima de O. **Solo orientan**: no entran en el ajuste.
+- **Marco del patrón:** origen en el centro del primer círculo (arriba a la izquierda); X hacia la derecha, de O a la marca X; **Y hacia abajo**, contrario al sentido de O a la marca Y; Z hacia dentro de la placa. Es dextrógiro y sigue el criterio del marco del tablero de la calibración, así que la pose es `X1 = Rb·Xb + t` con `det Rb = +1`, sin reflexión.
+- **Numeración:** índice = fila · 21 + columna, con fila y columna desde 0. Coordenadas nominales `(12·columna, 12·fila, 0)` mm; las del plano pasan a este marco restando (30, 29) mm.
+- En (columna, fila) desde 0, las marcas son O = (10, 8), X = (13, 8) e Y = (10, 6), con índices 178, 181 y 136.
+- La placa real está impresa a tamaño real, verificada con calibre y pegada sobre CFRP, **no certificada**: su geometría se estima en el ajuste y la escala no sale de ella (D-068).
 
 ### 2.5 Marco de la probeta (abierta)
 El plan prevé «alineación con la probeta» (etapa 5). No hay definición de ejes, origen ni eje de carga.
@@ -110,11 +112,11 @@ Valores exigidos (1σ): desplazamiento en el plano ≤ 0,02 px; fuera del plano 
 ## 9. Puntos abiertos
 
 1. Verificar con richelieu_calibration que `cornerSubPix` sigue la convención de la sección 2.2, y aplicarla al detector de círculos.
-2. Traducción entre el marco del patrón de círculos y el marco de pose (sección 2.4).
+2. ~~Traducción entre el marco del patrón de círculos y el marco de pose~~: resuelto (D-069, sección 2.4). Falta el test en código (etapa 3, T-06).
 3. Ejes y origen del marco de la probeta (sección 2.5).
 4. ~~Grados frente a radianes en el generador sintético~~: resuelto, radianes (D-026).
 5. ~~Orden de los parámetros de las funciones de forma~~: resuelto (D-032, §6).
-6. Esquema final de `.rdic.h5` (hoy 0.2) y cómo se intercambia la covarianza de la calibración (D7 de la calibración: decidida, no implementada).
-7. Escala absoluta y referencias de longitud frente a R-C2 (D-020, P-11).
+6. Esquema final de `.rdic.h5` (hoy 0.2). El intercambio de la covarianza de la calibración está decidido (D-071), sin implementar.
+7. Escala absoluta frente a R-C2: método decidido (D-068); falta conocer la incertidumbre de la máquina y verificar la escala (P-11).
 8. ~~Alineación de los 12 bit dentro de Mono16 y compresión de los TIFF de la cámara~~: resuelto (D-064), con el nivel de saturación, 4094 (P-14).
 9. No linealidad de las cámaras por encima de ≈ 2700 DN: si conviene limitar la exposición (D-065; etapa 8).

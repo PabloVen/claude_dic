@@ -439,9 +439,13 @@ Observaciones (los tests de `Project` pasan en Windows con h5py 3.16 / HDF5 2.0.
 - Resuelto (T-14): `open` cerraba el fichero antes de leer la versión para el mensaje de error y lanzaba `KeyError` en vez de `ValueError` con una versión mayor distinta.
 - Un fichero 0.1 admite resultados 2D y patrón y conserva su `format_version`.
 
-## 5. Entrada desde richelieu_calibration (contrato propuesto; no implementado)
+## 5. Entrada desde richelieu_calibration (contrato decidido; no implementado)
 
-richelieu_dic 0.3.0 **no lee** todavía el `.npz` de calibración. Referencia: richelieu_calibration 2.4.1, con la 2.5.0 en desarrollo (copia de solo lectura de 2026-12-07 en el Contexto; si hay duda, manda `docs/` del proyecto Fotogrametría Calibración). Las claves necesarias para triangular no han cambiado de nombre, forma ni valor desde la 2.3.0:
+richelieu_dic 0.3.0 **no lee** todavía el `.npz` de calibración: el lector es la T-05 de `plan_etapa3.md`. El contrato está decidido en D-020 y D-071. Lo que se pide a richelieu_calibration, con su aceptación, está en `docs/requisitos_calibracion.md`. Referencia: commit `4dbd5be` de richelieu_calibration (2.4.1 publicada, 2.5.0 en desarrollo). Si hay duda, manda su `docs/`.
+
+### 5.1 Formato 1 (richelieu_calibration 2.4.x)
+
+Claves necesarias para triangular. No han cambiado de nombre, forma ni valor desde la 2.3.0:
 
 | Clave | Forma | Unidad | Nota |
 |---|---|---|---|
@@ -450,20 +454,48 @@ richelieu_dic 0.3.0 **no lee** todavía el `.npz` de calibración. Referencia: r
 | `R` | `(3, 3)` | — | `X2 = R·X1 + T`, marco de la cámara 1 (izquierda) |
 | `T` | `(3, 1)` | mm | Se espera `T_x < 0` |
 | `image_size` | `(2,)` int32 | px | `(ancho, alto)` |
-| `format_version` | escalar int32 | — | Nuevo en la 2.4.0: vale `1`. Si falta, el fichero es anterior a la 2.4.0 |
-| `image_set_sha256` | escalar str | — | Nuevo en la 2.4.0: huella del conjunto de pares usado en el ajuste estéreo |
+| `format_version` | escalar int32 | — | `1` o `2`. Si falta, el fichero es anterior a la 2.4.0 y se rechaza |
+| `image_set_sha256` | escalar str | — | Huella del conjunto de pares usado en el ajuste estéreo |
 | `richelieu_version` | escalar str | — | Versión de la aplicación, **no** del formato |
 
-Condiciones propuestas: cargar con `allow_pickle=False`, rechazar si falta una clave o si `format_version` no es `1`, avisar si `T_x > 0` y guardar la calibración leída en `/calibration` junto con `richelieu_version`, `format_version` e `image_set_sha256` para trazarla (R-D4). La calibración solo exporta el `.npz` con el estéreo calculado con la configuración actual; hasta la 2.3.0 podía escribir arrays de objeto que `np.load` rechaza.
+### 5.2 Formato 2: claves nuevas (D-071)
 
-Además, la calibración guarda su proyecto en `.rcproj` (JSON, esquema 1, API pública desde la 2.4.0). richelieu_dic no lo lee: el contrato de entrada es el `.npz`.
+Mantiene las del formato 1 y añade:
 
-Lo que la calibración sigue sin dar y la etapa 3 debe resolver antes de la 4 (ver D-020):
-- **Covarianza (R-C6):** decidida (D7: submatriz de cámara 24 × 24 con formato versionado) pero no implementada; el `.npz` solo guarda desviaciones típicas formales (`std_*`), que son optimistas.
-- **Escala verificable (R-C2):** la escala depende del paso tecleado y, con un tablero anisótropo, hay una ambigüedad de ≈ 53–150 ppm en f12; el requisito es ≤ 100 ppm.
-- **Incertidumbre de las referencias de longitud:** la cruz PONTOS no tiene incertidumbre certificada (certificado de 2012) y el patrón de círculos de la calibración está impreso y verificado con calibre, no certificado.
-- **Sistema de cámaras:** las DMK 38UX541 (las de DIC, sistema B) no tienen todavía ningún dataset en la calibración; sus parámetros en píxeles se fijaron con las DFK 33GX264e (sistema A).
-- **Convención del píxel:** la calibración no ha fijado si el centro del píxel superior izquierdo es `(0, 0)` o `(0,5; 0,5)` en `cornerSubPix` (P4, D17).
+| Clave | Forma y tipo | Unidad | Contenido | Si falta |
+| --- | --- | --- | --- | --- |
+| `camera_param_names` | `(24,)` str | — | Nombres, en este orden: `fx1 fy1 cx1 cy1 k1_1 k2_1 p1_1 p2_1 k3_1`, `fx2 fy2 cx2 cy2 k1_2 k2_2 p1_2 p2_2 k3_2`, `rx ry rz`, `tx ty tz` | error |
+| `camera_params` | `(24,)` float64 | px, —, rad y mm | Valores en ese orden. Coinciden con `mtx1/2`, `dist1/2`, `R` (como vector de Rodrigues) y `T` | error |
+| `camera_cov` | `(24, 24)` float64 | producto de las dos unidades | Covarianza a 1σ, multiplicada por `sigma0²`, con `T` ya escalada y **sin** la incertidumbre de la escala. Filas y columnas a cero en los parámetros fijados | error |
+| `camera_params_free` | `(24,)` bool | — | `False`: fijado, no estimado | error |
+| `camera_cov_dof` | escalar int32 | — | Grados de libertad del ajuste | error |
+| `scale_source` | escalar str | — | `nominal_pattern` (tamaño nominal del patrón) o `reference_length` (longitud medida) | error |
+| `scale_u_rel` | escalar float64 | — | Incertidumbre típica relativa (1σ) de la escala; `NaN` si no se conoce | error |
+| `distortion_model` | escalar str | — | `none`, `k1`, `k1k2`, `k1k2p1p2` o `k1k2p1p2k3` | error |
+| `pattern_type` | escalar str | — | `chessboard` o `circles` | error |
+| `pattern_used` | `(n,)` bool | — | Puntos que entran en el ajuste, en el orden de `board_nominal`. `False` en las tres marcas de Ø 6 mm | error |
+| `eccentricity_corrected` | escalar bool | — | `True` si el ajuste corrige la excentricidad de los círculos | error |
+| `camera_model` | escalar str | — | Modelo de las cámaras, **sin número de serie**. Vacío si no se conoce | aviso |
+| `lens_model` | escalar str | — | Modelo de las ópticas, **sin número de serie**. Vacío si no se conoce | aviso |
+
+Con `pattern_type = "circles"`, `pattern_size` es `[21, 17]`, y `board_nominal` y `board_points` son `(357, 3)`, en mm y en el marco de D-069 (`convenciones.md` §2.4). En los puntos no usados, `board_points` lleva el valor nominal.
+
+### 5.3 Qué hará el lector
+
+- Cargar con `allow_pickle=False`. Rechazar una versión que no sea 1 o 2, una clave obligatoria ausente o una forma distinta de la del contrato.
+- Comprobar que `R` es una rotación, que `camera_cov` es simétrica y semidefinida positiva, y que `camera_params` coincide con las matrices.
+- Avisar si `T_x > 0`, si el fichero es de formato 1 (sin covarianza: **no se propaga incertidumbre**, y las `std_*` no la suplen) o si `scale_u_rel` es `NaN`.
+- Guardar la calibración en `/calibration` del `.rdic.h5` 0.3, sin modificar, con la huella del `.npz`, `richelieu_version`, `format_version` e `image_set_sha256` (R-D4).
+- Aplicar aparte el factor de escala `λ` de D-068, con su incertidumbre y su origen registrados.
+
+La calibración guarda además su proyecto en `.rcproj` (JSON, esquema 1). richelieu_dic no lo lee.
+
+### 5.4 Lo que falta y dónde se resuelve
+
+- **Covarianza (R-C6) y formato 2:** sin implementar en richelieu_calibration (T-10 y T-12). Hoy el `.npz` solo tiene `std_*`, formales y optimistas.
+- **Escala (R-C2):** la fija y la verifica la máquina (D-068). Está pendiente su incertidumbre (T-02).
+- **Detector de círculos y calibración con las DMK 38UX541:** no existen todavía (T-09, T-16 y T-17).
+- **Centro del píxel de `cornerSubPix`** (P4 y D17 de la calibración): una prueba previa apunta a que coincide con D-016; falta el test (T-06).
 
 ## 6. Compilación y entrega
 
@@ -485,6 +517,7 @@ Lo de las etapas 1 y 2 está hecho (sección 8).
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-23 | 0.3.0 | Sin cambios de código. Sección 5: contrato de entrada de la calibración decidido, con el formato 2 del `.npz` y su covarianza (etapa 3, T-01; D-071). El lector sigue sin implementar (T-05) |
 | 2026-12-23 | 0.3.0 | **Versión 0.3.0** (D-036), cierre de la etapa 2. Reúne los cambios de las filas siguientes con versión 0.3.0. Añade API sin romper la de la 0.2.0; los cambios de comportamiento de `correlate` con `initial` (D-057) y de las semillas (D-062) son dentro de la propia 0.3.0 |
 | 2026-12-13 | 0.3.0 | `richelieu_dic.io`: nuevo `load_camera_tiff` (T-30, D-064; §4.1). `image_sha256` ya no depende del orden de bytes; las huellas de arrays little-endian no cambian. Dependencia nueva: `imagecodecs>=2025.3.30` |
 | 2026-12-13 | 0.3.0 | `estimate_seed` y `correlate`: la semilla por características ya no falla con `cv2.error` en imágenes grandes (D-062; §2.4). Firmas iguales; con lado ≤ 512 px, resultados iguales bit a bit; en imágenes mayores pueden cambiar por debajo de la tolerancia del IC-GN |
