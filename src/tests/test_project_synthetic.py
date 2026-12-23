@@ -65,7 +65,7 @@ def test_synthetic_series_roundtrip(tmp_path, series):
 
     with Project.open(path) as p:
         assert p.f.attrs["format"] == FORMAT_NAME == "richelieu_dic"
-        assert p.f.attrs["format_version"] == FORMAT_VERSION == "0.2"
+        assert p.f.attrs["format_version"] == FORMAT_VERSION == "0.3"
         prov = json.loads(p.f.attrs["provenance"])
         assert prov["software"] == "richelieu_dic"
         assert prov["software_version"] == __version__

@@ -1,16 +1,18 @@
-"""Formato de proyecto HDF5 (versión 0.2; abre también la 0.1). Esquema en docs/formato_proyecto.md.
+"""Formato de proyecto HDF5 (versión 0.3; abre también la 0.1 y la 0.2). Esquema en docs/formato_proyecto.md.
 
 Un proyecto es un único fichero ``.rdic.h5`` con imágenes, señales, calibración,
 verdad de referencia (si es sintético) y resultados. Toda escritura de resultados guarda
 la versión del software y los parámetros usados (requisito R-D4 de trazabilidad).
 
 La 0.2 (D-034, D-049) añade los resultados 2D como datasets en ``/results/dic2d_NNN`` y el patrón de
-speckle completo en ``/ground_truth/pattern``. Es aditiva: un fichero 0.1 los admite y conserva su
-atributo ``format_version``.
+speckle completo en ``/ground_truth/pattern``. La 0.3 (D-073, D-076) añade la calibración estéreo en
+``/calibration/stereo``. Las dos son aditivas: un fichero anterior las admite y conserva su atributo
+``format_version``.
 """
 
 from __future__ import annotations
 
+import hashlib
 import json
 import platform
 import re
@@ -20,11 +22,12 @@ from pathlib import Path
 import numpy as np
 
 from .. import __version__, core
+from ..stereo.calibration import StereoCalibration
 from ..synthetic.speckle import SpecklePattern
 from .images import image_sha256
 
 FORMAT_NAME = "richelieu_dic"
-FORMAT_VERSION = "0.2"
+FORMAT_VERSION = "0.3"
 
 # Parámetros que todo resultado 2D debe guardar con su valor efectivo (C-9, D-049); se admiten más.
 DIC2D_PARAMETERS = ("subset", "step", "order", "degree", "tol", "max_iter", "zncc_min", "grid_origin")
@@ -249,6 +252,57 @@ class Project:
                 "i_black": g.attrs["i_black"],
             }
         )
+
+    # -- calibración estéreo (formato 0.3) ------------------------------------------------------
+    def set_calibration(self, calibration: StereoCalibration, overwrite: bool = False) -> None:
+        """Guarda la calibración en /calibration/stereo: los bytes del ``.npz``, su huella y la escala (D-076).
+
+        ``ValueError`` si ya hay una y no ``overwrite``. La nueva se escribe en un grupo temporal y solo
+        después sustituye a la anterior: si algo falla, el fichero queda como estaba.
+        """
+        if not isinstance(calibration, StereoCalibration):
+            raise TypeError("calibration debe ser una StereoCalibration (stereo.load_calibration)")
+        parent = self.f.require_group("calibration")
+        if "stereo" in parent and not overwrite:
+            raise ValueError("el proyecto ya tiene una calibración (use overwrite=True)")
+        tmp = "_stereo_nueva"
+        if tmp in parent:
+            del parent[tmp]
+        g = parent.create_group(tmp)
+        try:
+            _dataset(g, "npz", np.frombuffer(calibration.raw, dtype=np.uint8))
+            g.attrs["sha256"] = calibration.sha256
+            g.attrs["format_version"] = calibration.format_version
+            for k in ("richelieu_version", "image_set_sha256"):
+                g.attrs[k] = str(calibration.data[k])
+            if calibration.scale is not None:
+                g.attrs["scale_factor"] = calibration.scale.factor
+                g.attrs["scale_u_rel"] = calibration.scale.u_rel
+                g.attrs["scale_source"] = calibration.scale.source
+            g.attrs["provenance"] = json.dumps(_provenance())
+        except BaseException:
+            del parent[tmp]
+            raise
+        if "stereo" in parent:
+            del parent["stereo"]
+        parent.move(tmp, "stereo")
+
+    def calibration(self) -> StereoCalibration | None:
+        """Calibración guardada con ``set_calibration``, con su escala, o ``None`` si no hay.
+
+        Se valida como al leer el ``.npz``, con los mismos avisos. ``ValueError`` si la huella no coincide.
+        """
+        parent = self.f.get("calibration")
+        if parent is None or "stereo" not in parent:
+            return None
+        g = parent["stereo"]
+        raw = g["npz"][()].tobytes()
+        if hashlib.sha256(raw).hexdigest() != g.attrs["sha256"]:
+            raise ValueError("la calibración guardada está alterada: su huella SHA-256 no coincide")
+        cal = StereoCalibration(raw)
+        if "scale_factor" in g.attrs:
+            cal = cal.with_scale(*(g.attrs[k] for k in ("scale_factor", "scale_u_rel", "scale_source")))
+        return cal
 
     # -- resultados --------------------------------------------------------------------------
     def _next_result_name(self, kind: str) -> str:

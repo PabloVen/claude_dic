@@ -239,7 +239,7 @@ def test_fichero_01_admite_resultados_y_patron(tmp_path):
 
 def test_version_de_ficheros_nuevos_y_mayor_distinta(tmp_path):
     with Project.create(tmp_path / "a.rdic.h5") as p:
-        assert p.f.attrs["format_version"] == "0.2"
+        assert p.f.attrs["format_version"] == "0.3"
         p.f.attrs["format_version"] = "1.0"
     with pytest.raises(ValueError, match="incompatible"):
         Project.open(tmp_path / "a.rdic.h5")
