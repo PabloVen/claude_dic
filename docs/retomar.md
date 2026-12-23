@@ -1,18 +1,18 @@
 # Cómo retomar el proyecto en una conversación nueva
 
 Estado al 23-12-2026, con la etapa 2 cerrada (versión 0.3.0, etiqueta `Version-0.3.0`; CI en verde en el run #66, ver §3)
-y el plan de la etapa 3 aprobado (`docs/plan_etapa3.md`), sin ninguna tarea empezada. Este
+y la etapa 3 en curso (`docs/plan_etapa3.md`), con la T-01 hecha. Este
 documento complementa a `CLAUDE.md` (que se carga solo) con lo que no está en él: el flujo de trabajo de cada tarea y
 los detalles prácticos del entorno. Las reglas generales están en `docs/plan_etapa2.md` §9.
 
 ## 0. Cómo empezar en una conversación nueva
 
-Basta con escribir: «Lee docs/retomar.md y empieza la T-01 de la etapa 3». Claude debe:
+Basta con escribir: «Lee docs/retomar.md y empieza la T-04 de la etapa 3». Claude debe:
 1. leer este documento entero y, si ya hay plan de la etapa, la tarea, sus anexos y las decisiones que cite;
 2. seguir el flujo del §4 (empieza en modo Plan: nada de código antes de que el usuario apruebe los criterios);
 3. no repetir el trabajo ya hecho: el registro de §10 del plan y `validacion_etapa2.md` tienen las cifras.
 
-Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, ninguna.
+Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, la T-01.
 
 ## 1. Dónde está cada cosa
 
@@ -21,7 +21,8 @@ Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, ninguna.
 | Plan de la etapa 3 | `docs/plan_etapa3.md` (§3 avisos, §4 criterio de salida, §5 decisiones previas, §6 tareas, §7 orden, §10 registro, Anexo A campañas) |
 | Plan de la etapa 2, tareas y criterios | `docs/plan_etapa2.md` (§6 tareas, §7 orden, §10 registro, Anexo A especificación, Anexo B campañas) |
 | Resultados de las campañas | `docs/validacion_etapa2.md` (§2 E-11, §3 E-10, §4.1 E-14, §4.2 E-1, §4.3 E-2, §5 E-3 a E-5, §6 E-6, §7 E-7, §8 E-8, §9 códigos publicados, §10 E-12, §11 E-13, §12 E-9, §13 E-15, §14 E-16, §15 repetición con la 0.3.0) |
-| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-062 y D-064 a D-066. **Siguiente libre: D-067** |
+| Decisiones | `docs/decisiones.md`; las de la etapa 2 son D-030 a D-062 y D-064 a D-066; las de la 3, desde D-067. **Siguiente libre: D-074** |
+| Lo que se pide a richelieu_calibration | `docs/requisitos_calibracion.md` (T-09 a T-12, formato 2 del `.npz` y marco del patrón) |
 | API | `docs/api.md` (§2 núcleo 2D, §2.6 `correlate`, §2.7 gradiente, §2.8 MIG, §8 historial de cambios, §9 API propuesta) |
 | Estado resumido | `CLAUDE.md`, apartado «Estado» |
 | Línea base de R-T3 | `validacion/linea_base_etapa2.json` (en git): E-1 a E-8, T-24, E-15 y E-16, con semilla (las sintéticas) y commit |
@@ -29,8 +30,9 @@ Tareas hechas: todas las de la etapa 2 (T-01 a T-30). De la etapa 3, ninguna.
 
 ## 2. Siguiente: etapa 3 (calibración metrológica)
 
-- **Plan aprobado el 23-12-2026:** `docs/plan_etapa3.md`. Primero, la T-01 (decisiones desde D-067 y especificación para
-  richelieu_calibration), la T-02 y la T-03.
+- **Plan aprobado el 23-12-2026:** `docs/plan_etapa3.md`. Hecha la T-01 (D-067 a D-073 y especificación para
+  richelieu_calibration). Aquí se puede seguir con la T-04 y la T-06, que no dependen de nada pendiente.
+- **En richelieu_calibration** ya pueden empezar las T-09 a T-12, con `docs/requisitos_calibracion.md`.
 - **Pendiente del usuario:** la incertidumbre del centro de mecanizado y de los LVDT (T-02), que decide si R-C2 se puede
   demostrar, y la toma de prueba con la placa (T-03).
 - **Numeración:** los T, C, A y DE de `plan_etapa3.md` son de esa etapa. En los commits se cita la etapa: «Etapa 3, T-04».

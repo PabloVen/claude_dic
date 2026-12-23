@@ -1,6 +1,6 @@
 # Plan de la etapa 3 — Calibración metrológica
 
-**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** plan aprobado por el usuario (2026-12-23); ninguna tarea empezada ·
+**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01 hecha (2026-12-23) ·
 **Código de partida:** 0.3.0 (commit `84a94cc`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta la fila de la etapa 3 del
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta
 de salida, «incertidumbre de parámetros y escala verificada», se concreta aquí en las condiciones medibles C-1 a C-10 (§4).
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`, R-C1 a R-C8, R-G1 a R-G4, R-D4 y R-D5.
-- Decisiones: `decisiones.md`. Las de esta etapa empiezan en **D-067** y se escriben en la T-01 (§5). Afectan a D-012,
+- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-074**. Afectan a D-012,
   D-016, D-017 y D-020 y a los pendientes P-2, P-5, P-8 y P-11.
 - API: `api.md` (§5, contrato de entrada de la calibración; §8, registro de cambios).
 - Formato: `formato_proyecto.md` (0.2; esta etapa lo lleva a 0.3).
@@ -112,7 +112,8 @@ causa y se propone un remedio con una entrada D-NNN; no se cambia el requisito p
 
 ## 5. Decisiones previas
 
-Decididas el 2026-12-23 al aprobar el plan. La T-01 las pasa a `decisiones.md` (desde D-067).
+Decididas el 2026-12-23 al aprobar el plan. En `decisiones.md` (T-01): DE-1 es D-067; DE-2, D-068; DE-3, DE-4 y DE-5, D-069;
+DE-6, D-070; DE-7, D-071; DE-8, D-072, y DE-9, D-073. Si hay diferencias, vale la entrada D-NNN.
 
 | ID | Cuestión | Decisión |
 | --- | --- | --- |
@@ -130,7 +131,7 @@ Decididas el 2026-12-23 al aprobar el plan. La T-01 las pasa a `decisiones.md` (
 
 ### Bloque A — Preparación
 
-#### [ ] T-01 · Decisiones y especificación para richelieu_calibration
+#### [x] T-01 · Decisiones y especificación para richelieu_calibration
 - **Cubre:** C-10 · **Depende de:** nada.
 - **Ficheros:** `decisiones.md` (D-067 y siguientes; D-020 confirmada; P-2 y P-11 resueltos o acotados), `api.md` §5,
   `convenciones.md` §2.4, `Etapa 0` (DE-4) y `docs/requisitos_calibracion.md` (nuevo).
@@ -138,6 +139,9 @@ Decididas el 2026-12-23 al aprobar el plan. La T-01 las pasa a `decisiones.md` (
   T-09 a T-12 con su aceptación, las claves del `.npz` (nombre, forma, unidad y orden), el marco del patrón y el aviso A-6.
 - **Aceptación:** cada clave nueva tiene nombre, forma, tipo, unidad y comportamiento si falta; ningún documento contradice
   DE-1 a DE-9.
+- **Hecho (23-12-2026):** D-067 a D-073 y `docs/requisitos_calibracion.md`. Concretado al hacerla, y aprobado por el usuario:
+  el `.npz` pasa a formato 2 y se sigue leyendo el 1 con aviso; la incertidumbre de la escala va fuera de la covarianza; y se
+  añaden claves para el patrón, los puntos usados, el modelo de distorsión y la excentricidad.
 
 #### [ ] T-02 · Incertidumbre de la referencia de longitud **[usuario]**
 - **Cubre:** C-7 · **Depende de:** nada. **Es lo primero, junto con la T-01.**
@@ -175,7 +179,7 @@ Decididas el 2026-12-23 al aprobar el plan. La T-01 las pasa a `decisiones.md` (
 - **Ficheros:** `stereo/calibration.py` (`StereoCalibration`, `load_calibration`), `io/project.py`, `formato_proyecto.md`,
   `test_calibration_io.py`.
 - **Aceptación:** `allow_pickle=False`; error claro si falta una clave, si una forma no es la del contrato o si
-  `format_version` no es la admitida; aviso si `T_x > 0` o si no hay covarianza; se comprueba que `R` es una rotación y que
+  `format_version` no es 1 ni 2 (D-071); aviso si `T_x > 0` o si no hay covarianza; se comprueba que `R` es una rotación y que
   la covarianza es simétrica y semidefinida positiva; ida y vuelta por `/calibration` bit a bit; se guardan la huella del
   `.npz`, `image_set_sha256` y `richelieu_version`; los ficheros 0.1 y 0.2 se siguen abriendo.
 - **Escala (DE-2):** el factor aplicado, su incertidumbre y su origen quedan registrados, y la calibración original se
@@ -361,6 +365,7 @@ T-02, T-03, T-13 → T-16 → T-17 → T-18, T-19 → T-20 → T-21
 | Fecha | Tarea | Resultado y evidencia |
 | --- | --- | --- |
 | 23-12-2026 | — | Plan aprobado por el usuario, con DE-1 a DE-9. Sin código y sin entradas nuevas en `decisiones.md` (T-01) |
+| 23-12-2026 | T-01 | D-067 a D-073 y `requisitos_calibracion.md`; `api.md` §5, `convenciones.md` §2.4 y Etapa 0 al día. P-2 resuelto, P-11 y P-5 acotados, D-020 vigente. Comprobado: las 357 coordenadas y las tres marcas coinciden con el SVG; el orden de los 24 parámetros, con el código de la calibración (`4dbd5be`); las 13 claves nuevas tienen forma, tipo, unidad y comportamiento si faltan. Simulado con el ajuste actual que basta escalar el bloque de `T` (D-071). Solo documentación: el formato 2 no existe todavía en ningún repositorio |
 
 ## Anexo A — Campañas de validación
 
