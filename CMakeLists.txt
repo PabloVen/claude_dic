@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.20)
-project(richelieu_dic VERSION 0.2.0 LANGUAGES CXX)
+project(richelieu_dic VERSION 0.3.0 LANGUAGES CXX)
 
 option(RDIC_BUILD_PYTHON "Construir el módulo Python (pybind11)" ON)
 option(RDIC_BUILD_TESTS "Construir los tests C++ (ctest)" ON)
