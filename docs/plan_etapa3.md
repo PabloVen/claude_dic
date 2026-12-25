@@ -1,6 +1,6 @@
 # Plan de la etapa 3 — Calibración metrológica
 
-**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01 y T-04 a T-06 hechas (2026-12-23), T-07 (2026-12-24) y T-08 (2026-12-25) ·
+**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01 y T-04 a T-06 hechas (2026-12-23), T-07 (2026-12-24), T-08 y T-14 (2026-12-25) ·
 **Código de partida:** 0.3.0 (commit `84a94cc`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta la fila de la etapa 3 del
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta
 de salida, «incertidumbre de parámetros y escala verificada», se concreta aquí en las condiciones medibles C-1 a C-10 (§4).
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`, R-C1 a R-C8, R-G1 a R-G4, R-D4 y R-D5.
-- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-079**. Afectan a D-012,
+- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-080**. Afectan a D-012,
   D-016, D-017 y D-020 y a los pendientes P-2, P-5, P-8 y P-11.
 - API: `api.md` (§5, contrato de entrada de la calibración; §8, registro de cambios).
 - Formato: `formato_proyecto.md` (0.3 desde la T-05).
@@ -264,12 +264,14 @@ solo constan lo que se pide y cómo se acepta.
 
 ### Bloque E — Extrínsecos con speckle (C-8)
 
-#### [ ] T-14 · Correspondencias izquierda-derecha: viabilidad
+#### [x] T-14 · Correspondencias izquierda-derecha: viabilidad
 - **Cubre:** C-8 · **Depende de:** T-04.
 - **Ficheros:** `validacion/correspondencias_estereo.py`; generador de speckle sobre una superficie vista por dos cámaras.
 - **Aceptación:** con `dic2d.correlate` de orden 2 y semillas automáticas, a 25°, en sintéticas: ≥ 95 % de POI válidos y
   sesgo del residuo epipolar ≤ 0,01 px (p). En los pares reales B1, porcentaje de válidos y mapa del residuo (información).
 - **Si no se cumple:** se avisa; el emparejamiento pasa a la etapa 4 y C-8 se revisa con el usuario.
+- **Hecho (25-12-2026):** cumplido con los criterios sin cambios y `correlate` tal cual. Para la T-15 se recomienda el
+  orden 1, que da la mitad de ruido en el residuo epipolar (D-079).
 
 #### [ ] T-15 · Corrección de extrínsecos
 - **Cubre:** C-8 · **Depende de:** T-05, T-14.
@@ -354,7 +356,7 @@ T-02, T-03, T-13 → T-16 → T-17 → T-18, T-19 → T-20 → T-21
 | Retraso en richelieu_calibration | Los bloques B, C y E avanzan; con los conjuntos de la T-08 se acepta cada entrega por separado |
 | Vibraciones o deriva térmica en el taller | Esperas, varias imágenes por posición, estáticas intercaladas y retornos al origen |
 | La placa impresa no es estable (humedad, pegado, temperatura) | Condiciones anotadas y geometría comparada entre calibraciones |
-| `correlate` no empareja izquierda y derecha a 25° | La T-14 lo comprueba pronto; si falla, el emparejamiento pasa a la etapa 4 y C-8 se revisa con el usuario |
+| ~~`correlate` no empareja izquierda y derecha a 25°~~ | Descartado en la T-14 con sintéticas (D-079); con imágenes reales, comprobado a ≈ 21° |
 | El error común de la máquina afecta igual a la escala y a su verificación | Entra entero en U; LVDT y cruz como contraste |
 | Reflejos en la placa inclinada | Se ven en la toma de prueba (T-03); se cambia la luz antes de la sesión |
 
@@ -387,6 +389,7 @@ T-02, T-03, T-13 → T-16 → T-17 → T-18, T-19 → T-20 → T-21
 | 23-12-2026 | T-05 | `stereo/calibration.py`, formato `.rdic.h5` 0.3 y 164 tests. Cada comprobación del contrato se provoca por separado. Covarianza sintética de 24 parámetros (σ de 4e-6 a 0,2): se acepta (autovalor mínimo de la correlación, 2,0e-6) y se rechaza con un solo término un 20 % mayor (−0,086). Ida y vuelta bit a bit por el proyecto; fórmula de `λ` frente a 200 000 muestras, dentro de ± 2 % en σ y ± 0,02 en correlación. Fichero real de formato 1 (2.4.1, tablero, 2448 × 2048 px): se lee con aviso y la proyección coincide con `cv2.projectPoints` a 9,1e-13 px; el real de la 2.3.0, sin versión, se rechaza. 26 errores introducidos a propósito, todos detectados. Batería completa en Windows: 1115 pasan, 0 omitidos; `ruff` sin avisos. C-1 cubierto, salvo un formato 2 real (T-13). **No basta con la CI para los ficheros reales:** están en `datasets/calibracion/`, fuera de git |
 | 24-12-2026 | T-07 | `synthetic/plate.py`, campaña E-17 y 31 tests (D-077). E-17 con las dos cámaras, 0, ±15 y ±30°, 900, 1000 y 1100 mm y distorsión nula y de cinco coeficientes (60 vistas): error frente al centroide analítico, ≤ 5,3e-6 px en los 357 círculos; frente a la malla, en cuatro círculos por vista, 6,7e-4, 7,4e-5 y 1,4e-5 px con 3, 9 y 27 subpíxeles por lado (límite, 0,002 px). Excentricidad, hasta 0,071 px; el desenfoque que varía dentro del círculo lo mueve hasta 0,0076 px, y por eso se incluye. 4504 × 4504 px con ruido: ≈ 4 s por imagen y pico de 371 MB por par (límite, 500 MB). Mismos bits en otro proceso y con 1, 2 y 8 hilos; niveles y ruido dentro de ± 2 %; la verdad sobrevive al JSON y repite la imagen. 31 errores introducidos a propósito, todos detectados. Batería completa en Windows: 1146 pasan, 0 omitidos; `ruff` sin avisos. **Corregido de la T-05:** en el montaje sintético de `test_calibration_io.py` la cámara 2 miraba hacia fuera (signo del giro); solo afectaba a los datos del test. Sin comprobar: el generador frente a una imagen real de la placa (T-03) |
 | 25-12-2026 | T-08 | `validacion/aceptacion_calibracion.py`, su inventario y 30 tests (D-078). Cuatro conjuntos de 25 pares de 4504 × 4504 px (200 TIFF, ≈ 5 GB, 312 s con 4 procesos) y uno de 50 realizaciones de centros. Releídas todas las huellas (14 s) y regenerados cuatro pares, idénticos. **Evaluador:** con la verdad, 1,2e-9 ppm y error normalizado de 1e-17; `T` + 100 ppm, 100 ppm; placa escalada y `T` no, detectado; medio píxel, solo por el error normalizado; tres numeraciones equivocadas, identificadas. Con un ajuste lineal de referencia, 50 realizaciones suman 1180, en [1106; 1298], y el error de longitud máximo es de 10,9 ppm; con σ un 10 % optimista o pesimista, rechazado. Doce errores puestos a propósito en el código: once detectados a la primera y el otro, la escala en la covarianza de `T`, con un test nuevo. 1176 tests, 0 omitidos; `ruff` sin avisos. **Sin probar:** con una calibración de richelieu_calibration, que aún no exporta el formato 2 |
+| 25-12-2026 | T-14 | `synthetic/surface.py` (`SurfaceView`), `validacion/correspondencias_estereo.py` y 49 tests (D-079). **Sintéticas** a 25° (diez superficies, planas de 0 a 45°, cilindros de 100 mm de radio y esfera de 150 mm, en el centro y en la esquina; 58 869 POI con orden 2): 100 % de POI válidos en los 20 casos (límite, 95 %) y sesgo del residuo epipolar ≤ 0,0006 px, 0,0021 px con 2u (límite, 0,01 px). Con orden 1, también 100 %, la mitad de ruido y hasta 0,016 px de sesgo a lo largo de la línea epipolar en las curvas. A 52° empareja; a 60° no encuentra semilla. Error propio del generador, 3e-12 px. **B1** (pares 0, 12 y 24; información): 6853 de 6853 POI válidos, ZNCC mediana 0,998, disparidad de 104 a 167 px, 13 s por par; posición relativa ajustada con intrínsecos nominales, 21,2°. Mapa del residuo del par 0 (px; zonas 1 a 3 de arriba abajo, cinco columnas de izquierda a derecha): 0,000, −0,004, 0,005, 0,001, −0,010; −0,003, 0,001, 0,004, 0,002, 0,006; 0,008, 0,002, −0,011, −0,010, 0,012. Se repite en los otros dos pares a ≤ 0,0025 px. 20 errores introducidos a propósito: 18 detectados a la primera y los otros dos (superficie detrás de la cámara y origen de la segunda ventana), con casos nuevos. 1225 tests, 0 omitidos; `ruff` sin avisos. **Sin probar:** desenfoque, brillos, luz distinta entre cámaras y pares reales a 25° |
 
 ## Anexo A — Campañas de validación
 

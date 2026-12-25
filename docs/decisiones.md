@@ -106,6 +106,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-076 | Calibración en el `.rdic.h5` 0.3 y covarianza con la escala (etapa 3, T-05) | 3 | Vigente (concreta D-068, D-071 y D-073) |
 | D-077 | Generador de la placa: integración por el contorno de cada círculo (etapa 3, T-07) | 3 | Vigente |
 | D-078 | Aceptación de la calibración: «escala conocida», y se mantienen las vistas a ±30° (etapa 3, T-08) | 3 | Vigente |
+| D-079 | `correlate` empareja izquierda y derecha a 25°; orden 1 para la corrección de extrínsecos (etapa 3, T-14) | 3 | Vigente |
 
 ---
 
@@ -1596,6 +1597,42 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
     placa son las mismas. Se detecta con la placa «real» y, en las imágenes, con las marcas (D-075, E-18).
   - La placa «real» (flecha de 0,3 mm, +300 y −200 ppm, 0,02 mm por círculo) es un supuesto, no una medida.
 - **Verificación:** `src/tests/test_aceptacion_calibracion.py` (30 tests) y `validacion/aceptacion_calibracion.py`.
+
+## D-079 · `correlate` empareja izquierda y derecha a 25°; orden 1 para la corrección de extrínsecos (etapa 3, T-14)
+
+- **Fecha:** 2026-12-25 · **Etapa:** 3 · **Estado:** vigente
+- **Contexto:** C-8 necesita puntos emparejados entre las dos cámaras. `dic2d.correlate` se escribió para imágenes de una
+  misma cámara, y a 25° cada una ve la superficie deformada de otra forma. Si no servía, el emparejamiento pasaba a la etapa 4.
+- **Decisión:**
+  - **`correlate` se usa sin cambios** para las correspondencias de la T-15, con semillas automáticas.
+  - **Orden 1 para la T-15.** Da la mitad de ruido que el 2 en el residuo epipolar y un sesgo igual de pequeño. Donde se
+    equivoca es a lo largo de la línea epipolar, que es la profundidad y no entra en ese residuo.
+  - **Orden 2 para medir la forma** de superficies curvas, donde ese error sí cuenta.
+- **Medido** (sintéticas a 25° y 1 m, ruido de las DMK, subset 25; diez superficies en el centro y en la esquina del sensor):
+
+  | | Orden 1 | Orden 2 |
+  | --- | --- | --- |
+  | POI válidos | 100 % | 100 % |
+  | Sesgo del residuo epipolar, peor caso | 0,0007 px | 0,0006 px (0,0021 px con 2u) |
+  | σ del residuo epipolar | 0,004–0,008 px | 0,007–0,016 px |
+  | Sesgo a lo largo de la línea epipolar, superficies planas | ≤ 0,004 px | ≤ 0,0007 px |
+  | Ídem, radio de 100 a 150 mm | hasta 0,016 px | ≤ 0,0007 px |
+
+- **Imágenes reales** (tres pares de B1, ≈ 21°, hoja casi plana): 6853 de 6853 POI válidos en cada uno, ≈ 13 s por par. Las
+  cámaras no están calibradas: se ajusta su posición relativa con intrínsecos nominales y queda un residuo suave de 0,012 px
+  RMS (máximo, 0,08 px), que se repite en los tres pares, y 0,005 px de ruido con orden 1. El residuo suave se atribuye a la
+  óptica sin calibrar; no está demostrado.
+- **Generador:** la superficie es una `Deformation` (`SurfaceView`), así que se reutiliza `render_image` y la correspondencia
+  exacta sale de la geometría, sin interpolar. Alternativa descartada: deformar la imagen izquierda para obtener la derecha,
+  que no permite dar el mismo trato a las dos cámaras.
+- **Límites:**
+  - Con la superficie inclinada 52° respecto al plano perpendicular a la bisectriz empareja; a 60° no encuentra la semilla.
+  - Las sintéticas no incluyen desenfoque por profundidad, brillos ni diferencias de luz entre cámaras.
+  - Las ventanas sintéticas son de 500 × 500 px, con poca disparidad. La búsqueda a imagen completa (104 a 167 px) solo está
+    probada con B1.
+  - B1 es a ≈ 21° y no cierra C-8 (A-9).
+- **Verificación:** `src/tests/test_surface.py` (21 tests), `src/tests/test_correspondencias_estereo.py` (28) y campaña
+  `validacion/correspondencias_estereo.py`.
 
 ---
 
