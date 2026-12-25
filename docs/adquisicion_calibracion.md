@@ -193,10 +193,11 @@ Con las imágenes en su carpeta, el resto de la T-03 se hace en el repositorio:
 3. Medir el ancho del borde de los círculos en el centro (P01), en los extremos de profundidad (P11 y P12) y en las
    posiciones inclinadas, y compararlo con el del generador sintético (T-07).
 4. Con E01, comprobar que no hay deriva ni parpadeo. La dispersión de los centros se medirá con el detector (T-09).
-5. Corregir este documento con lo aprendido.
+5. Copiar los pares con los nombres que empareja richelieu_calibration (`camera1image0.tiff`), para probar el detector.
+6. Corregir este documento con lo aprendido.
 
-**Queda para la T-16,** y se añadirá aquí cuando esté decidido: la inclinación máxima útil (sale de la T-08), las ≥ 25 vistas por
-calibración y la referencia de longitud (T-02).
+**Queda para la T-16,** y se añadirá aquí cuando esté decidido: las ≥ 25 vistas por calibración y la referencia de longitud (T-02). La
+inclinación máxima sigue siendo ±30° (T-08, D-078).
 
 ## 11. Qué está comprobado y qué no
 

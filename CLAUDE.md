@@ -24,13 +24,14 @@ validacion/               datos.py (lector y verdad del DIC Challenge), inventar
                           deformacion.py (E-3 a E-5), resolucion.py (E-6), challenge_1.py (E-7),
                           challenge_2.py (E-8), comparacion_codigos.py (T-24), tiempos.py (E-12),
                           camara_real.py (E-15 y E-16), hoja_speckle.py, inventario_dmk38ux541.json y
-                          linea_base_etapa2.json (línea base de R-T3), error_generador_placa.py (E-17, etapa 3);
+                          linea_base_etapa2.json (línea base de R-T3), error_generador_placa.py (E-17, etapa 3),
+                          aceptacion_calibracion.py e inventario_aceptacion_calibracion.json (T-08, etapa 3);
                           después, las campañas de la etapa 2 (salidas en salida/)
 datasets/                 DIC Challenge 2D 1.0 y 2.0 y sus artículos; series de las DMK 38UX541 (fuera de git)
 .github/workflows/ci.yml  CI en Linux y Windows
 docs/                     api.md, convenciones.md, formato_proyecto.md y decisiones.md
                           (de richelieu_dic), más el Plan, plan_etapa1.md, plan_etapa2.md, plan_etapa3.md,
-                          requisitos_calibracion.md (lo que se pide a richelieu_calibration),
+                          requisitos_calibracion.md (lo que se pide a richelieu_calibration), adquisicion_calibracion.md (protocolo de la T-03),
                           patron/ (SVG de producción de la placa de círculos),
                           validacion_etapa2.md, retomar.md (cómo retomar en una conversación nueva),
                           la Etapa 0 e instrucciones_proyecto.md
@@ -82,7 +83,7 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 - Si una decisión choca con los requisitos, avísalo antes de seguir.
 - La versión está en `CMakeLists.txt`, `pyproject.toml` y el respaldo de `richelieu_dic.__version__`: cambiarla en los tres (lo comprueba `test_version.py`) y reinstalar.
 - Tareas nuevas en modo Plan; revisar el diff; commits pequeños.
-- Datos fuera de git. `.gitignore` excluye `build/`, `dist/`, `*.rdic.h5`, `salida/`, `datasets/` y artefactos de Python. Los inventarios (SHA-256 de cada imagen) sí van a git: `validacion/inventario_datasets.json` (DIC Challenge) e `inventario_dmk38ux541.json` (cámaras).
+- Datos fuera de git. `.gitignore` excluye `build/`, `dist/`, `*.rdic.h5`, `salida/`, `datasets/` y artefactos de Python. Los inventarios (SHA-256 de cada imagen) sí van a git: `validacion/inventario_datasets.json` (DIC Challenge), `inventario_dmk38ux541.json` (cámaras) e `inventario_aceptacion_calibracion.json` (sintéticas de la T-08).
 - Los tests que necesitan los datos de `datasets/` llevan el marcador `data` y se omiten sin ellos (es la única omisión admitida; la CI no tiene los datos). Marcadores registrados en `pyproject.toml` con `--strict-markers`.
 
 ## Puntos abiertos
@@ -90,8 +91,8 @@ Desplazamiento en el plano ≤ 0,02 px (objetivo 0,01); fuera del plano ≤ 0,08
 2. Marco de la probeta (el del patrón de círculos está en `stereo.CirclePattern`, D-069 y D-075); resto en `docs/convenciones.md`, sección 9.
 3. No linealidad de las cámaras por encima de ≈ 2700 DN: efecto con cambios de luz sin concluir (D-065, etapa 8). El ruido de las cámaras ya está medido (≈ 0,415 DN/e⁻, 2,1 e⁻, negro 240); `Camera()` conserva sus valores por defecto (10 000 e⁻ y 2,5 e⁻), que dan casi lo mismo.
 
-## Estado (24-12-2026)
-**Etapas 0, 1 y 2 completadas; versión 0.3.0.** Etapa 3 (calibración metrológica) en curso, con el plan en `docs/plan_etapa3.md`: hechas la T-01 (D-067 a D-073 y `docs/requisitos_calibracion.md`), la T-04 (`richelieu_dic.stereo`: proyección, distorsión, triangulación y residuo epipolar en NumPy, D-074), la T-05 (lectura de la calibración y formato 0.3, D-076), la T-06 (placa de círculos, D-075) y la T-07 (generador de la placa vista por las dos cámaras, `synthetic/plate.py`, con error ≤ 1,4e-5 px, D-077); 1146 tests en total; pendientes del usuario, la T-02 (incertidumbre de la máquina) y la T-03 (toma de prueba). El detalle de la etapa 2 está en `docs/plan_etapa2.md` §10 (registro por tarea), `docs/validacion_etapa2.md` (cifras de cada campaña) y `docs/decisiones.md` (hasta D-066 la etapa 2; siguiente libre, D-078).
+## Estado (25-12-2026)
+**Etapas 0, 1 y 2 completadas; versión 0.3.0.** Etapa 3 (calibración metrológica) en curso, con el plan en `docs/plan_etapa3.md`: hechas la T-01 (D-067 a D-073 y `docs/requisitos_calibracion.md`), la T-04 (`richelieu_dic.stereo`: proyección, distorsión, triangulación y residuo epipolar en NumPy, D-074), la T-05 (lectura de la calibración y formato 0.3, D-076), la T-06 (placa de círculos, D-075), la T-07 (generador de la placa vista por las dos cámaras, `synthetic/plate.py`, con error ≤ 1,4e-5 px, D-077) y la T-08 (conjuntos de aceptación y evaluador de la calibración, D-078); 1176 tests en total; pendientes del usuario, la T-02 (incertidumbre de la máquina) y la T-03 (toma de prueba; protocolo en `docs/adquisicion_calibracion.md`). El detalle de la etapa 2 está en `docs/plan_etapa2.md` §10 (registro por tarea), `docs/validacion_etapa2.md` (cifras de cada campaña) y `docs/decisiones.md` (hasta D-066 la etapa 2; siguiente libre, D-079).
 
 **Qué hay en la 0.3.0**
 - `dic2d.correlate` (API, D-050): IC-GN con ZNSSD en C++, B-spline cúbica (por defecto) o quíntica, funciones de forma de orden 1 y 2, semillas automáticas (FFT o características, D-046, D-062), propagación por fiabilidad con ROI (D-047) y series con `initial` (D-057). Por defecto: subset 25, paso 8, orden 1, `tol = 1e-4`, `max_iter = 35` (D-045); margen al borde de 6 px con la cúbica y 10 px con la quíntica (D-041).

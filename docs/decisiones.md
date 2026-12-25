@@ -105,6 +105,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-075 | Una numeración reflejada se detecta por la cara visible, no por el determinante (etapa 3, T-06) | 3 | Vigente (corrige D-069) |
 | D-076 | Calibración en el `.rdic.h5` 0.3 y covarianza con la escala (etapa 3, T-05) | 3 | Vigente (concreta D-068, D-071 y D-073) |
 | D-077 | Generador de la placa: integración por el contorno de cada círculo (etapa 3, T-07) | 3 | Vigente |
+| D-078 | Aceptación de la calibración: «escala conocida», y se mantienen las vistas a ±30° (etapa 3, T-08) | 3 | Vigente |
 
 ---
 
@@ -1560,6 +1561,41 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Verificación:** `src/tests/test_plate.py` (31 tests) y campaña E-17 (`validacion/error_generador_placa.py`; cifras en
   `plan_etapa3.md` §10). La variación del desenfoque está comprobada con la óptica de D-072; con diafragmas mucho más
   abiertos, el primer orden puede no bastar.
+
+## D-078 · Aceptación de la calibración: «escala conocida», y se mantienen las vistas a ±30° (etapa 3, T-08)
+
+- **Fecha:** 2026-12-25 · **Etapa:** 3 · **Estado:** vigente
+- **Contexto:** C-4 pide ≤ 30 ppm en 250 mm «con la escala conocida», sin decir cómo se conoce. Y quedaba por medir si el
+  desenfoque obliga a inclinar menos la placa (A-3) y cuánto pesa la excentricidad sin corregir (A-4).
+- **Decisión:**
+  - **Escala conocida:** el factor que lleva la placa estimada (`board_points`, círculos usados) a la verdadera, por mínimos
+    cuadrados con una semejanza, se aplica a `T`. Es la regla con la que richelieu_calibration da hoy a la placa el tamaño
+    nominal, así que solo se descuenta el tamaño.
+  - **Longitudes:** 138 segmentos de 250 mm repartidos por el volumen de R-C4 que ven las dos cámaras, en cuatro direcciones, a
+    tres profundidades y también de la cara cercana a la lejana. Cuenta el peor.
+  - **Covarianza:** la suma de los errores normalizados de ≥ 50 realizaciones, en el intervalo χ² del 95 %. Uno suelto fuera
+    del suyo no es un fallo: le pasa al 5 % de las calibraciones correctas. Sin covarianza (formato 1) no se cumple C-4.
+  - **Las vistas siguen llegando a ±30° (R-C5).** Inclinar menos no mejora nada:
+
+    | Inclinación máxima (°) | Desenfoque máx. (diámetro, px) | u(focal) (px) | u(longitud), peor caso (ppm) | Longitud sin corregir la excentricidad (ppm) |
+    | --- | --- | --- | --- | --- |
+    | 10 | 5,2 | 0,217 | 6,2 | 1,7 |
+    | 15 | 6,0 | 0,143 | 6,2 | 1,7 |
+    | 20 | 6,9 | 0,120 | 6,2 | 1,7 |
+    | 30 | 8,5 | 0,102 | 6,3 | 1,7 |
+
+  - **La excentricidad se sigue corrigiendo en el ajuste.** En la longitud pesa poco, pero desplaza algún parámetro 0,8 veces
+    su incertidumbre típica, y ese sesgo no baja al promediar.
+- **Cómo se ha calculado:** ajuste linealizado en la verdad con 25 vistas, placa libre y σ = 0,02 px en el círculo más nítido.
+  En los demás, σ crece como el límite de información de su imagen con el ruido de las DMK (de 0,0021 a 0,0039 px).
+- **Límites:**
+  - Supone un detector sin sesgo por el desenfoque: lo dirán la E-18 y las imágenes reales.
+  - **Medio píxel en el punto principal apenas se nota en las longitudes** (dentro de los 30 ppm): solo lo detecta el error
+    normalizado.
+  - **Una numeración reflejada sobre una placa perfectamente nominal no se puede detectar en el `.npz`:** las cámaras y la
+    placa son las mismas. Se detecta con la placa «real» y, en las imágenes, con las marcas (D-075, E-18).
+  - La placa «real» (flecha de 0,3 mm, +300 y −200 ppm, 0,02 mm por círculo) es un supuesto, no una medida.
+- **Verificación:** `src/tests/test_aceptacion_calibracion.py` (30 tests) y `validacion/aceptacion_calibracion.py`.
 
 ---
 

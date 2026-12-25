@@ -26,8 +26,8 @@ tareas, sus decisiones y sus versiones son de allí (D-017, D-067).
 - cambios en las claves actuales del `.npz`, que siguen con su nombre, forma, tipo y valor;
 - esperar al dataset f12b: este trabajo va en paralelo.
 
-**Qué recibe allí:** los conjuntos sintéticos con verdad de la T-08 (cuando existan) y la toma de prueba de la T-03. Hasta
-entonces se puede empezar el detector con sintéticas propias.
+**Qué recibe allí:** los conjuntos sintéticos con verdad de la T-08, que ya existen (§13), y la toma de prueba de la T-03,
+que está pendiente.
 
 ## 2. Montaje e imágenes
 
@@ -41,7 +41,8 @@ entonces se puede empezar el detector con sintéticas propias.
 | Vistas | ≥ 25 pares, con inclinaciones de hasta ±30° en los dos ejes y las esquinas del campo cubiertas |
 | Volumen | 340 × 340 × 60 mm |
 
-**Desenfoque.** A f/8, la placa inclinada ±30° sale de la zona nítida: el borde se ensancha hasta ≈ 3–5 px (A-3). El detector
+**Desenfoque.** A f/8, la placa inclinada ±30° sale de la zona nítida: el borde se ensancha ≈ 3–5 px con la placa
+centrada y hasta 8,5 px en los peores círculos de los conjuntos de §13 (D-078). El detector
 debe seguir dentro de C-3 en ese caso o declarar una σ mayor en esos círculos.
 
 ## 3. Patrón y marco (D-069)
@@ -231,6 +232,40 @@ Con el conjunto de datos que lo reproduce, la cifra medida, el límite y la vers
 | Origen de `cornerSubPix` y detección del reflejo | Tests de la T-06, con sintéticas y OpenCV 5.1.0; el origen, también con la 5.0.0 |
 | Orden de los 24 parámetros | Comparado con el código del ajuste actual, commit `4dbd5be` |
 | Bloque de `T` escalado por `s` | Simulación con el ajuste actual y tablero de 9 × 7; código no conservado |
-| Excentricidad y desenfoque | Cálculo geométrico, sin imágenes; la T-08 lo mide |
+| Excentricidad y desenfoque | Cálculo lineal con el desenfoque del generador (T-08, D-078), sin detector |
 | σ de 0,02 px alcanzable con la placa real | **Sin comprobar** (T-03, T-13) |
-| Formato 2 | **Sin implementar** en ninguno de los dos repositorios |
+| Formato 2 | El lector y el evaluador, con ficheros sintéticos (T-05, T-08). **Sin exportar todavía** en richelieu_calibration |
+
+## 13. Conjuntos de aceptación y evaluador (T-08, D-078)
+
+Se generan en el repositorio de richelieu_dic (≈ 5 GB, unos 5 minutos) y no están en git:
+
+```powershell
+.venv\Scripts\python.exe validacion\aceptacion_calibracion.py generar
+```
+
+En `datasets\aceptacion_calibracion\` quedan cinco carpetas, cada una con su `verdad.json`:
+
+| Carpeta | Contenido | Para |
+| --- | --- | --- |
+| `nominal_sin_distorsion`, `nominal_con_distorsion` | 25 pares, placa perfecta | T-09, T-10 |
+| `real_sin_distorsion`, `real_con_distorsion` | 25 pares, placa con flecha, escala distinta en X y en Y y error de posición | T-09, T-10 |
+| `centros_real_con_distorsion` | `centros.npz`: 50 realizaciones de centros con ruido de 0,02 px, sin imágenes | T-10, covarianza |
+
+- **Imágenes:** `camera1image0.tiff`, `camera2image0.tiff`…, los nombres que ya empareja `calibration_files.py`. TIFF Mono16
+  con los 12 bits en los bits altos (§2). Hay vistas de frente, inclinadas hasta ±30°, en las esquinas del campo y con la placa
+  cortada. Las tres marcas se ven siempre. El fondo es blanco, sin bordes de la placa ni texto.
+- **`centros.npz`:** `centers` `(50, 25, 2, 357, 2)` px (realización, vista, cámara, círculo en el orden de §3, `x` e `y`), con
+  `NaN` en los círculos que no se ven enteros; `sigma`, `board_nominal`, `diameters`, `pattern_used` e `image_size`. Son
+  centroides de la imagen de cada círculo, con su excentricidad: el ajuste la tiene que corregir.
+- **`verdad.json`:** en `views[i].camera1` y `camera2`, `centroids` es lo que debe dar el detector y `centers`, la proyección del
+  centro del círculo. **No debe entrar en el ajuste.**
+
+**Evaluar** uno o varios `.npz` de formato 2 (admite una carpeta):
+
+```powershell
+.venv\Scripts\python.exe validacion\aceptacion_calibracion.py evaluar cal.npz --verdad datasets\aceptacion_calibracion\real_con_distorsion\verdad.json
+```
+
+Para la covarianza hacen falta los 50 `.npz` de las realizaciones, con los **cinco** coeficientes de distorsión libres: si se
+fija uno que no es cero, los demás se sesgan y el error normalizado sube sin que la covarianza esté mal.

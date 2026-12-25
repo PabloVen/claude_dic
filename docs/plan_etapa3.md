@@ -1,6 +1,6 @@
 # Plan de la etapa 3 — Calibración metrológica
 
-**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01 y T-04 a T-06 hechas (2026-12-23) y T-07 (2026-12-24) ·
+**Fecha:** 2026-12-23 · **Etapa:** 3 · **Estado:** en curso; T-01 y T-04 a T-06 hechas (2026-12-23), T-07 (2026-12-24) y T-08 (2026-12-25) ·
 **Código de partida:** 0.3.0 (commit `84a94cc`, árbol de trabajo limpio)
 
 Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta la fila de la etapa 3 del
@@ -8,7 +8,7 @@ Documento de trabajo para ejecutar y cerrar la etapa 3 con Claude Code. Concreta
 de salida, «incertidumbre de parámetros y escala verificada», se concreta aquí en las condiciones medibles C-1 a C-10 (§4).
 
 - Requisitos: `Etapa 0 — Requisitos metrológicos DIC 3D.md`, R-C1 a R-C8, R-G1 a R-G4, R-D4 y R-D5.
-- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-078**. Afectan a D-012,
+- Decisiones: `decisiones.md`. Las de esta etapa empiezan en D-067 (§5); la siguiente libre es **D-079**. Afectan a D-012,
   D-016, D-017 y D-020 y a los pendientes P-2, P-5, P-8 y P-11.
 - API: `api.md` (§5, contrato de entrada de la calibración; §8, registro de cambios).
 - Formato: `formato_proyecto.md` (0.3 desde la T-05).
@@ -53,7 +53,7 @@ de salida, «incertidumbre de parámetros y escala verificada», se concreta aqu
 | --- | --- | --- |
 | A-1 | **La escala depende de la referencia, no del número de vistas.** Si los errores de posición de los círculos son independientes, ±10 µm por círculo dan ≈ 6 ppm en 250 mm (§3.1). Un error de escala común de la impresión, en cambio, pasa entero, y el RMS no lo ve. Un calibre de 0,01–0,02 mm sobre los 240 mm de la rejilla deja 40–80 ppm | La placa no fija la escala; la fija la máquina (DE-2) |
 | A-2 | **No se conoce la incertidumbre de la máquina.** R-C2 son 25 µm en 250 mm. Para demostrarlo hace falta U ≤ 8 µm (k = 2), un tercio del límite. Con escalas de acero, 1 K de duda son ≈ 11 ppm | T-02 es lo primero. Si no alcanza: medir los ejes con una referencia trazable o llevar la placa a un laboratorio. **R-C2 no se relaja** |
-| A-3 | **R-C5 (±30°) choca con la profundidad de campo.** La placa inclinada 30° ocupa ±60 mm y, sumada al volumen de R-C4, ±90 mm. A f/8 el desenfoque es de ≈ 3,3 y 4,8 px, frente a los 2 px del límite de ±35 mm. R-G3 solo obliga a la probeta, no a la placa | El efecto se mide en sintéticas (T-08) antes de la sesión real. Si pesa, se baja la inclinación con una entrada D-NNN |
+| A-3 | **R-C5 (±30°) choca con la profundidad de campo.** La placa inclinada 30° ocupa ±60 mm y, sumada al volumen de R-C4, ±90 mm. A f/8 el desenfoque es de ≈ 3,3 y 4,8 px, frente a los 2 px del límite de ±35 mm. R-G3 solo obliga a la probeta, no a la placa | El efecto se mide en sintéticas (T-08) antes de la sesión real. Si pesa, se baja la inclinación con una entrada D-NNN. **Medido (T-08, D-078):** el desenfoque llega a 8,5 px, pero la incertidumbre en longitud apenas cambia (6,2 → 6,3 ppm) y la de la focal baja a la mitad. Se mantienen ±30° |
 | A-4 | **Excentricidad.** El centro de la elipse no es la proyección del centro del círculo. A 30° y 1 m se desvía ≈ 0,012 px (Ø 3 mm) y ≈ 0,050 px (Ø 6 mm) | Se corrige en el ajuste, y los Ø 6 mm solo orientan (DE-4). La Etapa 0 decía que también se usan como puntos de calibración |
 | A-5 | **Corregir los extrínsecos con speckle puede estropear la escala.** Con 2025 puntos a 0,02 px, la corrección libre añade ≈ 14 ppm a campo lleno, pero ≈ 105 ppm en una probeta de 40 × 240 mm: más que R-C2 | Corrección con información previa y desactivada por defecto (DE-6) |
 | A-6 | **La cruz PONTOS sí tiene una incertidumbre declarada.** Los certificados de 2012 y 2014 son del sistema de cámaras PONTOS, que usa la cruz como patrón. En los dos, la cruz figura con 0,01 mm (sin factor k), y el de 2012 da como última calibración de la cruz junio de 2006. La D28 de la calibración atribuye las distancias al certificado de 2012 y dice que no hay incertidumbre | Solo sirve para medir acuerdo: 20 años sin calibrar y k desconocido. La distancia 13-14 (199,247 mm) cabe en el campo. Sus dianas (Ø 32 mm) tienen ≈ 1,4 px de excentricidad a 30°. La D28 se corrige allí |
@@ -216,7 +216,7 @@ DE-6, D-070; DE-7, D-071; DE-8, D-072, y DE-9, D-073. Si hay diferencias, vale l
 - **Hecho (24-12-2026):** los criterios, sin cambios. El método es otro, con el visto bueno del usuario: se integra por el
   contorno de cada círculo, sin subpíxeles ni teselas, y la malla fina solo comprueba (D-077).
 
-#### [ ] T-08 · Conjuntos de aceptación y evaluador
+#### [x] T-08 · Conjuntos de aceptación y evaluador
 - **Cubre:** C-3, C-4 · **Depende de:** T-05, T-07.
 - **Ficheros:** `validacion/aceptacion_calibracion.py` y sus tests.
 - **Contenido:**
@@ -227,6 +227,8 @@ DE-6, D-070; DE-7, D-071; DE-8, D-072, y DE-9, D-073. Si hay diferencias, vale l
 - **Aceptación:** el evaluador da cero con los parámetros verdaderos y detecta errores puestos a propósito (escala de
   100 ppm, medio píxel, `T` sin escalar, placa reflejada).
 - **Responde a A-3 y A-4:** efecto de inclinar ±15°, ±20° y ±30° con el desenfoque real, y de la excentricidad sin corregir.
+- **Hecho (25-12-2026):** los criterios, sin cambios. Una placa reflejada solo se detecta en el `.npz` si la placa no es
+  perfectamente nominal (D-078).
 
 ### Bloque D — En richelieu_calibration (C-3 a C-6) **[calibración]**
 
@@ -342,7 +344,7 @@ T-02, T-03, T-13 → T-16 → T-17 → T-18, T-19 → T-20 → T-21
 - **Camino crítico:** T-09 a T-12, en el otro repositorio, y la sesión T-16.
 - **La sesión en la máquina no se hace** hasta que la T-02 dé una cifra suficiente y la T-13 esté superada: repetirla cuesta
   más que esperar.
-- La T-08 aporta un dato que cambia la T-16: la inclinación máxima útil de la placa (A-3).
+- La T-08 ha confirmado para la T-16 la inclinación máxima de la placa, ±30° (A-3, D-078).
 
 ## 8. Riesgos y fuera de alcance
 
@@ -384,6 +386,7 @@ T-02, T-03, T-13 → T-16 → T-17 → T-18, T-19 → T-20 → T-21
 | 23-12-2026 | T-06 | `stereo/pattern.py`, SVG de producción en `docs/patron/` y 27 tests. Los 357 centros y diámetros coinciden con el SVG; pose recuperada con error de giro ≤ 2,3e-11 rad en 10 vistas; la numeración reflejada se rechaza y la correcta se acepta en 1000 poses de hasta 80° con la placa cortada (D-075). `cornerSubPix` (OpenCV 5.1.0 y, con las mismas cifras, la 5.0.0 del entorno de la calibración): sesgo + 2u ≤ 0,0029 px sin ruido y ≤ 0,0033 px con 20 DN; σ por esquina, 0,017 px; con otro origen, 0,50 px. 14 errores introducidos a propósito, todos detectados. Batería completa en Windows: 951 pasan, 0 omitidos; `ruff` sin avisos. De C-2 falta el detector de círculos (T-13) |
 | 23-12-2026 | T-05 | `stereo/calibration.py`, formato `.rdic.h5` 0.3 y 164 tests. Cada comprobación del contrato se provoca por separado. Covarianza sintética de 24 parámetros (σ de 4e-6 a 0,2): se acepta (autovalor mínimo de la correlación, 2,0e-6) y se rechaza con un solo término un 20 % mayor (−0,086). Ida y vuelta bit a bit por el proyecto; fórmula de `λ` frente a 200 000 muestras, dentro de ± 2 % en σ y ± 0,02 en correlación. Fichero real de formato 1 (2.4.1, tablero, 2448 × 2048 px): se lee con aviso y la proyección coincide con `cv2.projectPoints` a 9,1e-13 px; el real de la 2.3.0, sin versión, se rechaza. 26 errores introducidos a propósito, todos detectados. Batería completa en Windows: 1115 pasan, 0 omitidos; `ruff` sin avisos. C-1 cubierto, salvo un formato 2 real (T-13). **No basta con la CI para los ficheros reales:** están en `datasets/calibracion/`, fuera de git |
 | 24-12-2026 | T-07 | `synthetic/plate.py`, campaña E-17 y 31 tests (D-077). E-17 con las dos cámaras, 0, ±15 y ±30°, 900, 1000 y 1100 mm y distorsión nula y de cinco coeficientes (60 vistas): error frente al centroide analítico, ≤ 5,3e-6 px en los 357 círculos; frente a la malla, en cuatro círculos por vista, 6,7e-4, 7,4e-5 y 1,4e-5 px con 3, 9 y 27 subpíxeles por lado (límite, 0,002 px). Excentricidad, hasta 0,071 px; el desenfoque que varía dentro del círculo lo mueve hasta 0,0076 px, y por eso se incluye. 4504 × 4504 px con ruido: ≈ 4 s por imagen y pico de 371 MB por par (límite, 500 MB). Mismos bits en otro proceso y con 1, 2 y 8 hilos; niveles y ruido dentro de ± 2 %; la verdad sobrevive al JSON y repite la imagen. 31 errores introducidos a propósito, todos detectados. Batería completa en Windows: 1146 pasan, 0 omitidos; `ruff` sin avisos. **Corregido de la T-05:** en el montaje sintético de `test_calibration_io.py` la cámara 2 miraba hacia fuera (signo del giro); solo afectaba a los datos del test. Sin comprobar: el generador frente a una imagen real de la placa (T-03) |
+| 25-12-2026 | T-08 | `validacion/aceptacion_calibracion.py`, su inventario y 30 tests (D-078). Cuatro conjuntos de 25 pares de 4504 × 4504 px (200 TIFF, ≈ 5 GB, 312 s con 4 procesos) y uno de 50 realizaciones de centros. Releídas todas las huellas (14 s) y regenerados cuatro pares, idénticos. **Evaluador:** con la verdad, 1,2e-9 ppm y error normalizado de 1e-17; `T` + 100 ppm, 100 ppm; placa escalada y `T` no, detectado; medio píxel, solo por el error normalizado; tres numeraciones equivocadas, identificadas. Con un ajuste lineal de referencia, 50 realizaciones suman 1180, en [1106; 1298], y el error de longitud máximo es de 10,9 ppm; con σ un 10 % optimista o pesimista, rechazado. Doce errores puestos a propósito en el código: once detectados a la primera y el otro, la escala en la covarianza de `T`, con un test nuevo. 1176 tests, 0 omitidos; `ruff` sin avisos. **Sin probar:** con una calibración de richelieu_calibration, que aún no exporta el formato 2 |
 
 ## Anexo A — Campañas de validación
 
@@ -391,7 +394,7 @@ T-02, T-03, T-13 → T-16 → T-17 → T-18, T-19 → T-20 → T-21
 | --- | --- | --- | --- | --- |
 | E-17 | Error del generador de la placa | Render frente al centroide analítico y a mallas de 3, 9 y 27 subpíxeles | ≤ 0,002 px | T-07 |
 | E-18 | Detector de círculos | Sintéticas: 0 a ±30°, tres profundidades, placa cortada, ruido de D-065 | C-3 | T-13 |
-| E-19 | Ajuste y covarianza | Conjuntos de la T-08; ≥ 50 realizaciones | C-4 | T-13 |
+| E-19 | Ajuste y covarianza | Conjuntos de la T-08 (`validacion/aceptacion_calibracion.py evaluar`); ≥ 50 realizaciones | C-4 | T-13 |
 | E-20 | Corrección de extrínsecos | Sintéticas con giros de 0 a 0,5 mrad; campo lleno y franja de 40 × 240 mm | C-8 | T-15 |
 | E-21 | Calibración real y repetibilidad | ≥ 5 calibraciones de la T-16 | C-5, C-6 | T-17 |
 | E-22 | Escala | Desplazamientos de la T-16 | C-7 | T-18 |
