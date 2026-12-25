@@ -367,6 +367,10 @@ def deformation_from_dict(d: dict) -> Deformation:
         return Sinusoidal(**{k: v for k, v in d.items() if k != "type"})
     if t == "Superposition":
         return Superposition([deformation_from_dict(p) for p in d["parts"]])
+    if t == "SurfaceView":
+        from .surface import SurfaceView  # surface importa este módulo
+
+        return SurfaceView(**{k: v for k, v in d.items() if k != "type"})
     raise ValueError(f"tipo de deformación desconocido: {t}")
 
 

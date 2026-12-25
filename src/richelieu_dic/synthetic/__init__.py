@@ -22,6 +22,7 @@ from .plate import (
 )
 from .render import GroundTruth, generate_series, ground_truth, render_image, render_irradiance
 from .speckle import SpecklePattern, dark_fraction, generate_speckle
+from .surface import SurfaceView
 
 __all__ = [
     "Affine",
@@ -35,6 +36,7 @@ __all__ = [
     "Sinusoidal",
     "SpecklePattern",
     "Superposition",
+    "SurfaceView",
     "Translation",
     "dark_fraction",
     "deformation_from_dict",
