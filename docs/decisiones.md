@@ -1667,7 +1667,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Incertidumbre declarada:** la media de error²/u² es 0,91 ± 0,07 (2u) en las 1300 repeticiones de la E-20 y 0,99 ± 0,07 en otras 1680 con
   semillas distintas (no conservadas). **Se juzga con una tolerancia fija, de 0,8 a 1,2** (un 10 % en `u`). El criterio previsto,
   que el 1 cayera en el intervalo de 2u, no se cumplía en la E-20 por 0,02, y se hace más estricto cuantas más repeticiones haya:
-  acaba rechazando diferencias sin importancia. Las cifras de C-8 no cambian.
+  acaba rechazando diferencias sin importancia. Las cifras de C-8 no cambian. Cambio aceptado por el usuario el 25-12-2026.
 - **Límites:**
   - **Un cambio de la longitud de la base no se ve:** 10 µm son 24 ppm de error, y no aparecen en la incertidumbre.
   - **Un cambio de los intrínsecos se confunde con un giro:** medio píxel en el punto principal de una cámara da 95 ppm de error antes y 72
