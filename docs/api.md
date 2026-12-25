@@ -10,7 +10,7 @@ La API de **richelieu_calibration** es otra y vive en su repositorio. Su copia d
 |---|---|
 | Firmas, argumentos, valores por defecto, errores y formas | Lectura del código (`cpp/`, `src/richelieu_dic/`, `src/tests/`, `examples/`) |
 | Tests C++ (`cpp/tests/`: `test_core`, `test_bspline`, `test_icgn`, `test_propagation`) | Windows (2026-12-23, 0.3.0): MSVC 19.52 (VS 2026) en Release, `ctest` 4/4 y 0 avisos con `/W4`; g++ 8.3 con `-Wall -Wextra -Wpedantic`, los cuatro OK y 0 avisos. Linux y Windows, en la CI |
-| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con la etapa 3 hasta la T-08 y la T-14 (2026-12-25), **1225 pasan, 0 omitidos** |
+| Tests Python | Windows (2026-12-23, 0.3.0, Python 3.11.9): **848 pasan, 0 omitidos** con `RDIC_REQUIRE_CORE=1`, incluidos los 39 con datos (`data`) y los 2 lentos (`slow`). En la CI se omiten los de datos y no se seleccionan los lentos. El recuento por tarea está en `plan_etapa2.md` §10. Con la etapa 3 hasta la T-08, la T-14 y la T-15 (2026-12-25), **1257 pasan, 0 omitidos** |
 | Script `examples/generar_serie_traccion.py` | Ejecutado con `--size 192 --seed 42`: 6 TIFF y `verdad.json`. Sin h5py, así que no probó la parte HDF5 |
 | Fracción oscura del speckle por defecto | Con `generate_speckle((192, 192), rng=5)` salió 50,2 % (R-S2: 40–60 %) |
 | Extensión pybind11 con scikit-build-core, bindings reales, `import richelieu_dic.core` con `HAVE_CORE=True` | Windows (2026-12-08, T-02): `pip install -e ".[dev]"` con Python 3.11.9, pybind11 3.1.0 y CMake 4.5.1; `HAVE_CORE=True`. Con la 0.3.0 (2026-12-23), `_core.version()` = `0.3.0`. Linux: compilada e importada en la CI (Ubuntu, Python 3.10–3.13) |
@@ -591,6 +591,42 @@ cov = sigma**2 * G @ G.swapaxes(-1, -2) + D @ camera_cov @ D.swapaxes(-1, -2)
 - La parte de la covarianza que viene de las cámaras está correlacionada entre puntos. Para una longitud hay que restar las dos `dX_dparams` antes de propagar; tratarlas como independientes da otra cifra (lo comprueba un test).
 - `cv2.undistortPoints`, con sus iteraciones por defecto, deja hasta 0,5 px en el borde con una focal corta y distorsión fuerte. Aquí no se usa.
 
+### 5.6 Corrección de extrínsecos (T-15, D-070, D-080)
+
+```python
+from richelieu_dic.stereo import correct_extrinsics
+
+r = correct_extrinsics(x1, x2, cal.params, cal.cov)   # puntos de correlate con order=1, de un par estático o de varios
+X = triangulate_ref(x1, x2, r.params).X               # si no se aplica, r.params son los de cal
+```
+
+`correct_extrinsics(x1, x2, params, cov, *, drift=5e-4, max_scale_u=20e-6)` estima cuánto ha girado cada cámara alrededor de su centro desde la calibración y devuelve `ExtrinsicCorrection`. **Nada la llama por defecto.**
+
+| Argumento | Descripción |
+|---|---|
+| `x1`, `x2` | `(n, 2)`, px, con distorsión. Para juntar varios pares estáticos, se concatenan |
+| `params`, `cov` | `(24,)` y `(24, 24)` de la calibración |
+| `drift` | Giro admitido de cada cámara, 1σ por eje, rad |
+| `max_scale_u` | Incertidumbre relativa máxima (1σ) que se acepta añadir a las longitudes |
+
+| Campo | Contenido |
+|---|---|
+| `applied`, `reasons` | Si se aplica; si no, los motivos |
+| `params`, `cov` | Los que hay que usar: corregidos si `applied`, los de entrada si no |
+| `rotation1`, `rotation2` | Giro de cada cámara, `X_ahora = R(rotation)·X_calibración`, rad, en su marco. Sin la parte común alrededor de la base, que no se ve |
+| `p_value`, `significant` | Probabilidad de un giro así sin movimiento; `True` si es < 5 % |
+| `scale_u_added` | Incertidumbre relativa añadida (1σ), en la peor longitud de más de media extensión |
+| `residual_before`, `residual_after` | `mean_abs`, `mean` y `rms` del residuo epipolar, px, con la calibración y con el giro estimado |
+| `sigma`, `correlation` | Ruido de un punto, px, y cuántos puntos equivalen a uno independiente |
+| `points`, `rejected`, `zones` | Puntos recibidos, descartados y zonas de la imagen con puntos |
+| `to_dict()` | Todo lo anterior, apto para JSON |
+
+- El giro, el residuo y la incertidumbre se dan también cuando no se aplica. Con menos de 200 puntos o de 20 zonas no se estima nada y son `None`.
+- **`applied` falso con `significant` cierto:** las cámaras se han movido y estos datos no bastan para corregirlo. Hay que recalibrar o juntar más pares.
+- **`ValueError`:** `cov` es `None` (formato 1), no es simétrica y semidefinida, u otra entrada no válida.
+- **No ve** un cambio de la longitud de la base, y **confunde con un giro** un cambio de los intrínsecos (D-080).
+- ≈ 1,5 s con 25 000 puntos.
+
 ## 6. Compilación y entrega
 
 - `pip install -e ".[dev]"` compila la extensión (scikit-build-core, pybind11, CMake ≥ 4.2; si el del sistema es más antiguo, scikit-build-core instala uno en el entorno de compilación, D-022). Hay que repetirlo tras cambiar C++. Dependencias en `pyproject.toml`: NumPy, SciPy, h5py, tifffile y `opencv-python-headless` (solo la estimación inicial por características, T-11, D-033); Python ≥ 3.10. El extra `dev` añade pytest, matplotlib, ruff y openpyxl (este último para la verdad del DIC Challenge en `validacion/`, D-033).
@@ -611,6 +647,7 @@ Lo de las etapas 1 y 2 está hecho (sección 8).
 
 | Fecha | Versión | Cambio |
 |---|---|---|
+| 2026-12-25 | 0.4.0 (en desarrollo) | `richelieu_dic.stereo`: `correct_extrinsics` y `ExtrinsicCorrection` (etapa 3, T-15; D-080; §5.6). Ampliación compatible |
 | 2026-12-25 | 0.4.0 (en desarrollo) | `richelieu_dic.synthetic.SurfaceView`: superficie con speckle vista por una cámara (etapa 3, T-14; D-079; §3.6). Ampliación compatible |
 | 2026-12-24 | 0.4.0 (en desarrollo) | `richelieu_dic.synthetic`: placa de círculos vista por las dos cámaras (etapa 3, T-07; D-077; §3.5): `Plate`, `Lens`, `PlateView`, `project_plate`, `render_plate_irradiance`, `render_plate_pair` y `plate_series_truth`. Ampliación compatible |
 | 2026-12-23 | 0.4.0 (en desarrollo) | Lectura de la calibración (etapa 3, T-05; D-076): `stereo.load_calibration`, `StereoCalibration`, `ScaleFactor` y `CalibrationWarning` (§5.3); `Project.set_calibration` y `calibration` (§4.2). Formato `.rdic.h5` 0.3: los ficheros nuevos se crean con él; los 0.1 y 0.2 se siguen abriendo. Ampliación compatible |

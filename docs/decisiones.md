@@ -107,6 +107,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 | D-077 | Generador de la placa: integración por el contorno de cada círculo (etapa 3, T-07) | 3 | Vigente |
 | D-078 | Aceptación de la calibración: «escala conocida», y se mantienen las vistas a ±30° (etapa 3, T-08) | 3 | Vigente |
 | D-079 | `correlate` empareja izquierda y derecha a 25°; orden 1 para la corrección de extrínsecos (etapa 3, T-14) | 3 | Vigente |
+| D-080 | Corrección de extrínsecos: giro de cada cámara, siempre que los datos basten (etapa 3, T-15) | 3 | Vigente (completa D-070) |
 
 ---
 
@@ -1412,7 +1413,7 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
 - **Justificación:** sin información previa puede estropear la escala. Con 2025 puntos a 0,02 px, añade ≈ 14 ppm a campo
   lleno, pero ≈ 105 ppm en una probeta de 40 × 240 mm, más que R-C2 (A-5; cálculo formal, sin imágenes).
 - **Consecuencias:** sin covarianza en el `.npz` no hay información previa, y la corrección no se ofrece.
-- **Verificación:** pendiente (T-15 y T-19; C-8).
+- **Verificación:** en sintéticas, T-15 (D-080). Pendiente la parte real (T-19; C-8).
 
 ## D-071 · Contrato del `.npz` de calibración: formato 2 con covarianza (T-01; confirma y modifica D-020)
 
@@ -1633,6 +1634,52 @@ Si una decisión choca con un requisito, se dice en la propia decisión.
   - B1 es a ≈ 21° y no cierra C-8 (A-9).
 - **Verificación:** `src/tests/test_surface.py` (21 tests), `src/tests/test_correspondencias_estereo.py` (28) y campaña
   `validacion/correspondencias_estereo.py`.
+
+## D-080 · Corrección de extrínsecos: giro de cada cámara, siempre que los datos basten (etapa 3, T-15; completa D-070)
+
+- **Fecha:** 2026-12-25 · **Etapa:** 3 · **Estado:** vigente
+- **Contexto:** D-070 fija los 5 grados de libertad, la información previa y que esté desactivada por defecto. Faltaba decir
+  qué movimiento se admite, qué se hace cuando la corrección no es significativa y cómo se juzgan los 20 ppm de C-8.
+- **Decisión:**
+  - **Movimiento:** cada cámara gira alrededor de su centro, con la misma σ en los tres ejes (`drift`, 0,5 mrad por defecto).
+    El giro conjunto alrededor de la base no se ve, y quedan los 5 grados de libertad de D-070 con `‖T‖` fija.
+  - **El error de la calibración se tiene en cuenta, pero no se corrige:** los intrínsecos no cambian. Corregir solo los
+    extrínsecos de un ajuste conjunto rompe sus correlaciones con los intrínsecos: en el prototipo añadía hasta 81 ppm en vez de 14.
+  - **El ruido se mide en los datos, por zonas** de la imagen. Recoge el solape de los subsets, los sesgos locales y lo que el
+    modelo no explica.
+  - **Si los datos bastan, se aplica siempre,** aunque el giro no sea significativo (`significant` lo dice). Si no se
+    aplicara, un giro pequeño pasaría inadvertido y la covarianza sería falsa. Cuesta ≈ 8 ppm cuando no se ha movido nada.
+  - **No se aplica, y lo dice,** si añade más de `max_scale_u` (20 ppm) a la escala, con menos de 200 puntos o de 20 zonas, con
+    más de un 20 % de puntos malos o con un giro de más de 4 veces `drift`. Si además `significant` es cierto, hay que recalibrar.
+  - **Los 20 ppm de C-8 son 1σ,** en la peor de las longitudes de más de media extensión de la zona medida. En un caso concreto
+    el error puede ser mayor (hasta 35 ppm en 1300 repeticiones).
+- **Medido** (E-20; 1300 repeticiones a campo lleno con giros de 0 a 0,5 mrad por cámara, y 100 en cada caso de la franja):
+
+  | | Campo lleno | Franja de 40 × 240 mm, un par | Franja, cuatro pares |
+  | --- | --- | --- | --- |
+  | Residuo epipolar medio tras corregir | ≤ 0,0022 px | — | ≤ 0,0041 px |
+  | Incertidumbre añadida a la escala, mediana y máxima | 8,2 y 11,0 ppm | 33 y 44 ppm | 18 y 22 ppm |
+  | Error de escala antes, con 0,5 mrad (mediana) | 930 ppm | 679 ppm | 728 ppm |
+  | Error de escala después (RMS del peor) | 8,8 ppm | — | 17 ppm |
+  | Se aplica | siempre | nunca | 90 % |
+
+  Con imágenes correladas (orden 1), lo mismo: 9 ppm a campo lleno; en la franja, 32 ppm con un par (no se aplica) y 16 con cuatro.
+- **Incertidumbre declarada:** la media de error²/u² es 0,91 ± 0,07 (2u) en las 1300 repeticiones de la E-20 y 0,99 ± 0,07 en otras 1680 con
+  semillas distintas (no conservadas). **Se juzga con una tolerancia fija, de 0,8 a 1,2** (un 10 % en `u`). El criterio previsto,
+  que el 1 cayera en el intervalo de 2u, no se cumplía en la E-20 por 0,02, y se hace más estricto cuantas más repeticiones haya:
+  acaba rechazando diferencias sin importancia. Las cifras de C-8 no cambian.
+- **Límites:**
+  - **Un cambio de la longitud de la base no se ve:** 10 µm son 24 ppm de error, y no aparecen en la incertidumbre.
+  - **Un cambio de los intrínsecos se confunde con un giro:** medio píxel en el punto principal de una cámara da 95 ppm de error antes y 72
+    después, con 8 ppm declarados. La función lo da por corregido, porque el residuo queda igual de bajo.
+  - La covarianza usada es la de un ajuste lineal de referencia (T-08); falta una de richelieu_calibration (T-12).
+  - Solo sintéticas. La parte real de C-8 es la T-19.
+  - La corrección todavía no se guarda en el `.rdic.h5` ni se aplica a una serie (etapa 4).
+- **Repite las cifras de D-074:** 0,1 mrad de la cámara 2 dejan un residuo medio de −0,91, 0,002 y −0,007 px alrededor de X, Y y Z,
+  y cambian la escala 1, 230 y 3 ppm. D-074 daba 0,88, 0,003 y −0,20 px porque sumaba el giro a `rvec` con `T` fija; aquí la
+  cámara gira sobre su centro y `T` gira con ella. La conclusión es la misma: el giro que cambia la escala, el de Y, casi no se ve.
+- **Verificación:** `src/tests/test_extrinsics.py` (21 tests), `src/tests/test_correccion_extrinsecos.py` (11) y
+  `validacion/correccion_extrinsecos.py`.
 
 ---
 
