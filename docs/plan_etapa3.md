@@ -162,6 +162,8 @@ DE-6, D-070; DE-7, D-071; DE-8, D-072, y DE-9, D-073. Si hay diferencias, vale l
 - **Aceptación:** nivel del blanco ≤ 2700 DN, 0 píxeles saturados y las tres marcas visibles; ancho del borde medido en el
   centro y en los extremos de profundidad; protocolo revisado con lo aprendido.
 - Aprovecha la guía de adquisición de richelieu_calibration, que hoy supone ópticas de 12 mm y no las de 35 mm.
+- **Protocolo escrito (25-12-2026), toma pendiente del usuario:** `adquisicion_calibracion.md`. Son 12 posiciones y no 5–8,
+  porque las pedidas arriba ya suman 10; las otras dos, de frente a ± 30 mm, miden el borde en los extremos de profundidad.
 
 ### Bloque B — Geometría y lectura (C-1, C-2)
 
